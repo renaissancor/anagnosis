@@ -5,7 +5,7 @@
  */
 const NAV = [
   ['/polity/', 'Polities'], ['/territory/', 'Territories'], ['/history/', 'History'],
-  ['/graph.html', 'Graph'], ['/religion/', 'Religions'], ['/language/', 'Languages'],
+  ['/graph.html', 'Graph'], ['/strata/', 'Strata'], ['/religion/', 'Religions'], ['/language/', 'Languages'],
   ['/ethnicity/', 'Peoples'],
 ];
 
