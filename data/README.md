@@ -63,9 +63,11 @@ Flat array of directed, computed edges:
 ### Territory — `territory/<id>.json`
 
 ```json
-{ "id": "egypt", "name": "Egypt", "polity_count": 12,
+{ "id": "egypt", "name": "Egypt", "lat": 27, "lon": 31, "polity_count": 12,
   "polities": [ { "polity_id": "old_kingdom_egypt", "start_year": -2686, "end_year": -2181 } ] }
 ```
+
+`lat` and `lon` are numbers in decimal degrees, or `null` when the CSV cell is empty. They are a display anchor for the zone, not a border.
 
 ### Dynasty — `dynasty/<id>.json`
 

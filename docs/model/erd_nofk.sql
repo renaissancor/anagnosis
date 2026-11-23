@@ -24,7 +24,9 @@
 
 CREATE TABLE territory (
     id   TEXT PRIMARY KEY,
-    name TEXT NOT NULL
+    name TEXT NOT NULL,
+    lat  DOUBLE,          -- display anchor, decimal degrees; not a border
+    lon  DOUBLE
 );
 
 

@@ -44,18 +44,20 @@ A territory is not a polity, a modern country or a border. It has no dates of it
 
 ## 3. Columns
 
-Header: `id,name`
+Header: `id,name,lat,lon`
 
 ```csv
-yellow_river,yellow_river
+anatolia,anatolia,39.0,33.0
 ```
 
 | Column | Type | Required | Meaning and how to decide | Empty means | Example |
 |---|---|---|---|---|---|
 | `id` | snake_case text, primary key | yes | Stable id, referenced by `polity_territory.territory_id` | never empty | `iran_plateau` |
 | `name` | text | not enforced | Display name. In all 56 rows it is an exact copy of `id`, so the API and JSON show the snake_case string. Copy that form for a new row until OPEN 4 is settled | no row has it empty | `iran_plateau` |
+| `lat` | decimal degrees, [-90, 90], south negative | yes (warning) | A representative interior point of the zone, as the polities placed on it use it. It is the zone's display anchor in the 3D map viewer, not a border, polygon or extent. Empty only together with `lon` | warning `territory missing lat/lon` | `39.0` |
+| `lon` | decimal degrees, [-180, 180], west negative | yes (warning) | Paired with `lat` | as `lat` | `33.0` |
 
-The table has no description, parent, geometry, region or date column. The extent of each zone is written down nowhere. It is known only from the name and from the polities placed on it.
+The table has no description, parent, region or date column. `lat` and `lon` are one display point, not a geometry; the extent of each zone is still written down nowhere. It is known only from the name and from the polities placed on it.
 
 ---
 
@@ -100,6 +102,9 @@ Run `node scripts/validate.js`. `npm test` runs `make:all` first.
 - `id` non-empty and unique
 - every `polity_territory.territory_id` resolves
 - every `shared_territories` value in `derived/polity_succession.csv` resolves
+- `lat` and `lon` are both filled or both empty, and each is a number in range
+
+**Warning:** `territory missing lat/lon` when both are empty. The warning ratchet (`scripts/warning-baseline.json`) turns any new empty row into a failure.
 
 **Convention only, not checked:**
 
@@ -177,3 +182,15 @@ Each shared zone feeds the computed succession edges, so a double-counted area m
 4. **What should `name` be?** All 56 rows copy the id. Should it become a display name, such as `Yellow River`?
 5. **What naming principle applies?** Should modern-country and polity-named ids such as `germany` and `kievan_rus` stay? Renaming conflicts with the rule that ids are permanent.
 6. **What scale counts as macro?** Is there a target number of zones, and may a zone be as small as `okinawa`?
+7. **Is `patagonia` the Southern Cone?** Its holders (`mapuche_nation`, `viceroyalty_of_rio_de_la_plata`, `argentina`, `uruguay`) use it for the pampas and Río de la Plata as well. Its anchor (-38.0, -65.0) follows that use. Should the zone be renamed or split?
+8. **Should `kazan_khanate` sit on `pontic_steppe`?** Kazan is on the middle Volga, outside the steppe north of the Black Sea.
+9. **Should `portuguese_brazil`, `empire_of_brazil` and `republic_of_brazil` hold `patagonia`?** Brazil reaches no part of Patagonia proper.
+10. **Should `viceroyalty_of_new_granada`, `venezuela` and `colombia` hold `caribbean`?** It fits if the zone includes the Caribbean coast of South America, but nothing defines that (OPEN 3).
+
+---
+
+## Decision log
+
+| Date | Decision |
+|---|---|
+| 2026-11-22 | The owner approved `lat` and `lon` as a display anchor for the 3D map viewer; not a border or polygon |
