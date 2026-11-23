@@ -11,6 +11,13 @@ const TERRITORY_CSV = path.join(ROOT, 'csvs/territory.csv');
 const PERIODS_CSV   = path.join(ROOT, 'csvs/polity_territory.csv');
 const OUTPUT_DIR    = path.join(ROOT, 'data/territory');
 
+// Display anchor in decimal degrees; null when the CSV cell is empty or not a number.
+function toCoord(v) {
+  if (v === undefined || v === null || String(v).trim() === '') return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
 function main() {
   console.log(`Reading territories from: ${TERRITORY_CSV}`);
   console.log(`Reading periods from:     ${PERIODS_CSV}`);
@@ -45,7 +52,7 @@ function main() {
     const polities = periodsByTerritory.get(t.id) || [];
     // A polity can hold a territory in several periods; count it once.
     const polityCount = new Set(polities.map(p => p.polity_id)).size;
-    const territory = { id: t.id, name: t.name, polity_count: polityCount, polities };
+    const territory = { id: t.id, name: t.name, lat: toCoord(t.lat), lon: toCoord(t.lon), polity_count: polityCount, polities };
     fs.writeFileSync(path.join(OUTPUT_DIR, `${t.id}.json`), JSON.stringify(territory, null, 2) + '\n');
     created++;
   }

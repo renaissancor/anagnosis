@@ -43,8 +43,8 @@ Dynasty (192 records) is modelled as a cross-cutting tag via `polity_dynasty` �
                    ├──────────────┤
                    │ PK id        │      ┌──────────────────────────────────┐
                    │    name      │      │  polity_dynasty (junction)       │
-                   └──────────────┘      ├──────────────────────────────────┤
-                                         │ FK polity_id                     │
+                   │    lat, lon  │      ├──────────────────────────────────┤
+                   └──────────────┘      │ FK polity_id                     │
                    ┌──────────────┐      │ FK dynasty_id                    │
                    │   dynasty    │◄─────│    start_year, end_year          │
                    ├──────────────┤      └──────────────────────────────────┘

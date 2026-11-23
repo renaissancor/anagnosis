@@ -18,7 +18,7 @@
  *      every cell ethnicity ref resolves, and no entry has both keys (errors)
  *   8. source.csv: licence is allowlisted, required fields present;
  *      fact_source.csv: table, row, field, and source all resolve
- *   9. id format; year sanity
+ *   9. id format; year sanity; territory lat/lon range (empty is a warning)
  *  10. Inheritance layer: enums and references (docs/model/inheritance.md)
  *  11. Plausibility metrics (detail in data/plausibility.md)
  *
@@ -44,7 +44,7 @@ const SCHEMA = {
   'polity':            ['id', 'name', 'id_ruling_ethnicity', 'id_ruling_language', 'id_ruling_religion', 'government', 'start_year', 'end_year', 'policies', 'note', 'start_basis', 'end_basis'],
   'polity_territory':  ['territory_id', 'polity_id', 'start_year', 'end_year'],
   'polity_dynasty':    ['polity_id', 'dynasty_id', 'start_year', 'end_year'],
-  'territory':         ['id', 'name'],
+  'territory':         ['id', 'name', 'lat', 'lon'],
   'dynasty':           ['id', 'name', 'ethnicity', 'origin_region', 'note'],
   'figure':            ['polity_id', 'figure_id', 'name', 'role', 'years', 'significance'],
   'government':        ['id', 'name', 'finer_type', 'weber_legitimacy', 'description'],
@@ -338,7 +338,18 @@ for (const [name, cols] of Object.entries(YEAR_COLS)) {
 for (const r of T.city) {
   if (r.founding_year !== '' && r.abandonment_year !== '' && +r.founding_year > +r.abandonment_year) err('start after end', `city.csv ${r.id}`);
 }
-if (!groups.size) ok('all ids and years well-formed'); flush();
+// Territory display anchor (docs/model/territory.md section 3). Empty is a
+// warning so the run passes while the values are being filled.
+for (const r of T.territory) {
+  const lat = r.lat ?? '', lon = r.lon ?? '';
+  if (lat === '' && lon === '') { warn('territory missing lat/lon', r.id); continue; }
+  if (lat === '' || lon === '') { err('territory lat/lon half-filled', `${r.id}: lat "${lat}" lon "${lon}"`); continue; }
+  const DECIMAL = /^-?\d+(\.\d+)?$/;
+  const la = DECIMAL.test(lat) ? Number(lat) : NaN, lo = DECIMAL.test(lon) ? Number(lon) : NaN;
+  if (!(la >= -90 && la <= 90))    err('territory lat not a number in [-90, 90]', `${r.id}.lat = "${lat}"`);
+  if (!(lo >= -180 && lo <= 180)) err('territory lon not a number in [-180, 180]', `${r.id}.lon = "${lon}"`);
+}
+if (!groups.size) ok('all ids, years and territory coordinates well-formed'); flush();
 
 // ── 10. Inheritance layer ─────────────────────────────────────────────────────
 

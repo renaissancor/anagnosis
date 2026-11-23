@@ -29,9 +29,9 @@ DELETE FROM ethnicity;
 DELETE FROM territory;
 
 -- ─── TERRITORY ────────────────────────────────────────────
-INSERT INTO territory (id, name)
-SELECT id, name
-FROM read_csv('csvs/territory.csv', auto_detect=true);
+INSERT INTO territory (id, name, lat, lon)
+SELECT id, name, TRY_CAST(lat AS DOUBLE), TRY_CAST(lon AS DOUBLE)
+FROM read_csv('csvs/territory.csv', auto_detect=true, all_varchar=true);
 
 -- ─── ETHNICITY ────────────────────────────────────────────
 -- Insert without parent_id first, then update parent references
