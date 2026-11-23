@@ -1,6 +1,6 @@
 # Rome cluster: claim cards for the owner (PROPOSED)
 
-Drafted 2026-11-22 overnight for the owner's morning review. **Nothing here is decided.** Claims 1 and 2 (`hre_from_byzantine`, the Abbasid split) were approved on 2026-11-22 and are recorded in `docs/model/inheritance.md`, Migration status step 6. These cards cover the remaining seeds and the claims the public would ask for first. Modes marked "decided" come from the precedent table in `inheritance.md` (The mode).
+Drafted 2026-11-22 overnight for the owner's morning review. **Nothing here is decided.** Claims 1 and 2 (`hre_from_byzantine`, the Abbasid split) were approved on 2026-11-22, and card 6 on 2026-11-23, and are recorded in `docs/model/inheritance.md`, Migration status step 6. These cards cover the remaining seeds and the claims the public would ask for first. Modes marked "decided" come from the precedent table in `inheritance.md` (The mode).
 
 Each card ends with the questions only the owner can answer. Findings that look like rule breaks are collected at the end.
 
@@ -41,6 +41,7 @@ Question: the Latins styled themselves *Imperator Romaniae* and deliberately avo
 **Break:** the claim is `exclusive`, but its `title` and `political_legitimacy` rows are both `repudiated`. Check 8 needs a `title_key` row, and a contest needs an `affirmed` one. The Republic did not assert the Ottoman office; it abolished it.
 Proposed: **`shared`**, with no `title_key`. The 1920–22 Ankara and Istanbul rivalry is between the heir and the source itself, and the `seizure` mode already records it.
 Question: approve changing it to `shared`?
+**Superseded 2026-11-23:** the owner did not approve `shared`. Instead: `exclusive`, `title_key` `caliph`, title `affirmed`, with the 1924 abolition recorded as `axis_terminus` `republic_of_turkey,title,1924`. Recorded in `inheritance.md`, step 6 and the Decision log.
 
 ## 7. `russia_from_byzantine` (1547)
 
@@ -133,5 +134,33 @@ Added the same night. A second author's provisional recommendations, from the ru
 Card 12's stated reason should be "`byzantine_empire` is the latest row bearing the Roman identity before 800". The heir's own end year plays no part.
 
 **Data defects noticed (not fixed):**
-- `csvs/axis_terminus.csv:2`: `ottoman_empire,title,1924` postdates the end of `ottoman_empire` (1922).
+- ~~`csvs/axis_terminus.csv:2`: `ottoman_empire,title,1924` postdates the end of `ottoman_empire` (1922).~~ Resolved 2026-11-23: the row moved to `republic_of_turkey`.
 - The same-id `ruling_ethnicity` and `dynasty` axis rows on the two Seljuk claims.
+
+---
+
+## Fact check, 2026-11-23 (source-wikipedia, local snapshot 2026-10-31)
+
+The snapshot has no separate article for Abdulmejid II, Osman I or the Empire of Thessalonica. Oldids are cited because `FETCHED.json` is missing.
+
+| Card | Finding | Verdict on the card |
+|---|---|---|
+| 3 | *Western Roman Empire* (oldid 1382787028): the regalia were in Constantinople "since the deposition of Romulus Augustulus in 476" and returned to Ravenna in 497. No date is given for an embassy. Odoacer first recognised Nepos, and Zeno insisted on it. The divided office ended in 480, after Nepos died. | Partly supported. **The single-emperor claim may date to 480, not 476.** |
+| 5 | *Latin Empire* (oldid 1382912684): Baldwin's title includes "Romanorum moderator". Under Henry, Romaniae, Romanorum and Constantinopolitani are all attested. No motive is given for using *Romania*. | Contradicted: the "deliberately avoided Romanorum" wording is unsupported. |
+| 6 | *Ottoman Empire* (oldid 1382868502): only the abolition of 3 March 1924 is stated. Who elected Abdulmejid II, and whether he was caliph without being sultan, is not covered. | Unsettled. |
+| 9 | *Sultanate of Rum* (oldid 1382953767): it seceded in 1077. Suleiman was a former contender for the throne. Malikshah recognised it as a vassal in 1084. No date is given for his first use of "sultan". | Unsettled. The 1084 recognition is a candidate datable act. |
+| 10 | *Ottoman Empire*: the drum-and-standard investiture is not mentioned. The article says only "lack of sources". | Unsettled. |
+| 13 | *Despotate of Epirus* (oldid 1376047537): he crowned himself; the article gives 1224, c. 1225 and 1227 in different places. Chomatenos is not named. | Contradicted or unsettled. |
+
+### Second check, 2026-11-23 (live English Wikipedia articles, read through web-fetch)
+
+| Card | Finding | Verdict |
+|---|---|---|
+| 6 | *Abdülmecid II*, "Tenure as caliph": "on 19 November 1922, Abdülmecid was elected caliph by the Grand National Assembly at Ankara" (cites Britannica). The sultanate was abolished on 1 November 1922. He took the title "Halîfe-i Müslimîn" rather than "Emîrü'l-Mü'minîn" (cites TDV). | Supports **transformed** (a caliphate with no sultan, created by Ankara) over rejection. |
+| 9 | *Suleiman ibn Qutalmish*: he ruled "as Seljuk Sultan of Rûm from 1077" (Peacock 2013). Malik-Shah recognised him (undated), and the caliph al-Qa'im sent a firman and a khalat. No date is given for his first use of "sultan". No 1084 recognition is mentioned. "No single record of him minting coins and delivering a khutbah" is uncited. | Unsettled. It conflicts with the *Sultanate of Rum* article on 1084. |
+| 10 | *Osman I*, "Conquest of Karacahisar": the article lists the gifts (banner, mehter drum, tuğ) as if they were fact. The lead says "Not a single written source survives from Osman's reign" and that the history was recorded only from the 15th century. | Supports treating the investiture as an unverified tradition. |
+| 13 | *Theodore Komnenos Doukas*: "the date of his actual coronation is unknown". Proposals range from 1225 to April 1228. Chomatianos, the archbishop of Ohrid, performed the coronation (Fine 1994; Varzos 1984), after Mesopotamites refused. | Supports Chomatianos, against the snapshot's "crowned himself". The date stays open, 1225–1228. |
+
+**Card 3, owner, 2026-11-23:** the 476/480 choice was judged unimportant. Parked; the working default is 476 (`handover`, the regalia sent to Zeno), with Nepos in the note. This default belongs to the separate `byzantine_empire` ← `western_roman_empire` claim from the second-reading row 3, not to `byzantine_from_roman` (395). Whether `western_roman_empire` should end in 480 is left as a curator question. Not a decision.
+
+(The snapshot has *Kingdom of Odoacer*, revid 1371192077, but it does not mention the regalia.)
