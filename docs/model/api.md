@@ -9,7 +9,7 @@ Verified on 2026-10-31 by running `node server.js` (port 3000) against a fresh `
 Layer 4 reads **only** layer 3, and only through the routes in section 2.
 
 - `server.js` loads `data/index.js` once at start-up (`loadDir` / `loadTree`) and serves it from memory. It never reads `csvs/` or `derived/`.
-- `public/**` reaches data only via `fetch('/api/...')` (through `cachedFetch` in `public/shared/cache.js`). D3 and fonts are served from `public/shared/`, so no page needs a third-party host. No page fetches a CSV, and none uses `/data/*` or `/api/db`.
+- `public/**` reaches data only via `fetch('/api/...')` (through `cachedFetch` in `public/shared/cache.js`). D3, three.js, the Natural Earth base map and fonts are served from `public/shared/` (origins in `public/shared/vendor/ORIGIN.txt`), so no page needs a third-party host. The base map is a public-domain backdrop for `/strata/`, not Anagnosis data. No page fetches a CSV, and none uses `/data/*` or `/api/db`.
 - **One exception, by design:** history panels (`panels/**/*.json`, layer 1, authored) are read directly from disk by `server.js` (`/api/panel*`). They are nested and hand-curated, so they have no built form. Treat them as an authored file with its own contract (section 2.9).
 - `data/` is gitignored and rebuilt by `npm run make:all`. `server.js` crashes or serves empty arrays if it is missing (`loadDir` returns `[]` for a missing dir). `npm start` runs `make:all` first via `prestart`.
 
@@ -44,7 +44,7 @@ Trimmed example:
  "territories":["anatolia","balkans","britannia","egypt","gaul","iberia","italy","levant","north_africa"]}
 ```
 
-Note `government` duplicates `ideology.government`. The list **omits** `policies`, `note`, `figures` (see mismatch M1). Consumers: `public/graph.js`, `public/polity/app.js` (index), `public/territory/app.js`, `public/shared/tree.js` (for `/ethnicity/`, `/language/`, `/religion/`), `public/history/app.js` (`id` and `name` only).
+Note `government` duplicates `ideology.government`. The list **omits** `policies`, `note`, `figures` (see mismatch M1). Consumers: `public/graph.js`, `public/polity/app.js` (index), `public/territory/app.js`, `public/strata/app.js` (`id, name, start, end`), `public/shared/tree.js` (for `/ethnicity/`, `/language/`, `/religion/`), `public/history/app.js` (`id` and `name` only).
 
 ### 2.2 `GET /api/polity/:id`: full detail
 
@@ -100,25 +100,28 @@ Flat array of directed edges (3736, about 1 MB, the biggest payload). Source: `d
  "shared_territory_count":8,"same_ethnicity":true,"related_ethnicity":false,"same_language":true,"same_religion":false,"temporal_gap_years":0}
 ```
 
-Consumers: `public/graph.js` and `public/territory/app.js`, both only when the reader asks for computed evidence. **No A/B/C/D type is served** (section 6).
+Consumers: `public/graph.js`, `public/territory/app.js` and `public/strata/app.js` (`from`, `to` only), all only when the reader asks for computed evidence. **No A/B/C/D type is served** (section 6).
 
 ### 2.4a Claims: decided succession
 
 Source: `data/inheritance/` through `db.inheritanceClaims` and `db.inheritanceTermini`. These routes are the only ones that state succession. `/api/succession` and the `successors` and `predecessors` of `/api/polity/:id` are computed candidates, despite their names (`graph.md`), and a page must label them as computed.
 
-- `GET /api/claim`: every claim, 9 today. Fields are those of `inheritance.md` as built by `inheritance.js` (`id, heir_polity_id, source_id, source_type, source_temporal_status, topology, mechanism, legitimacy_mode, exclusivity, temporal_gap_years, provenance, note, axes[], recognition[]`), plus `heir_name` and `source_name`, and `observer_name` on each `recognition` entry. A name falls back to the id. Consumers: `public/graph.js` and `public/index.html`, which draw each claim through `claimRowHtml` in `public/shared/site.js` (`mechanism`, `legitimacy_mode`, `temporal_gap_years`, `provenance`, `recognition[]`; empty recognition is shown as "No recognition or rejection recorded"), and `public/polity/app.js` (index), which marks and filters polities that are a claim's heir or polity source.
+- `GET /api/claim`: every claim, 10 today. Fields are those of `inheritance.md` as built by `inheritance.js` (`id, heir_polity_id, source_id, source_type, source_temporal_status, topology, mechanism, legitimacy_mode, exclusivity, temporal_gap_years, provenance, note, axes[], recognition[]`), plus `heir_name` and `source_name`, and `observer_name` on each `recognition` entry. A name falls back to the id. Consumers: `public/graph.js` and `public/index.html`, which draw each claim through `claimRowHtml` in `public/shared/site.js` (`mechanism`, `legitimacy_mode`, `temporal_gap_years`, `provenance`, `recognition[]`; empty recognition is shown as "No recognition or rejection recorded"), `public/polity/app.js` (index), which marks and filters polities that are a claim's heir or polity source, and `public/strata/app.js`, which draws each claim as an arc and shows `topology`, `mechanism`, `legitimacy_mode`, `exclusivity`, `temporal_gap_years`, `axes[]` (`axis`, `stance`, `strength`, `note`), `recognition[]` and `provenance` when the arc is clicked.
 - `GET /api/polity/:id/claims`: `{as_heir: claim[], as_source: claim[], termini: {polity_id, axis, year, note}[]}`. All three arrays may be empty, which means not curated. 404 `{"error":"Not found"}` for an unknown id. Consumer: `public/polity/app.js`.
 
 ### 2.5 Territory
 
 - `GET /api/territory`: array of all 56 territories (measured 2026-11-10) (about 55 KB). Consumer: `public/territory/app.js`, which draws bars from `polities[]`, so a bar shows the period held on that territory and not the polity's whole life. Adjoining periods of one polity are drawn as one bar. The page also takes `?year=<integer>` (BCE negative), a client-side year cursor: it lists the bars whose period includes that year, both ends inclusive, and keeps solid (period differs from the lifespan) apart from hollow (period equals the lifespan). No route reads the year.
+  `public/strata/app.js` reads `id`, `lat`, `lon` and `polities[]` to stand each territory on a map with its holdings stacked above it.
 - `GET /api/territory/:id`: one object; 404 `{"error":"Not found"}`. No frontend page calls it.
 
 ```json
-{"id":"egypt","name":"egypt","polity_count":22,
+{"id":"egypt","name":"egypt","lat":27,"lon":31,"polity_count":22,
  "polities":[{"polity_id":"old_kingdom_egypt","start_year":-2686,"end_year":-2181},
              {"polity_id":"new_kingdom_egypt","start_year":-1550,"end_year":-1070}]}
 ```
+
+`lat` and `lon` (added 2026-11-22) are numbers in decimal degrees or null; a display anchor for the zone, not a border; an addition, not a breaking change. All 56 have both today.
 
 `polities[].end_year` is **absent** (not null) when the CSV is empty. `name` is currently the lowercase id (`territory.csv` has `name == id`), so it is not display-quality. The list is sorted by `start_year`. `polity_count` counts distinct `polity_id`s.
 
@@ -164,7 +167,7 @@ Panels are the layer-1 file shape, so a change to the panel JSON schema is a dat
 
 - `GET /api/db`: the whole in-memory DB (about 1.6 MB), including the unused empty `provinces: []`. Marked "will deprecate" in `server.js`. No page uses it. Treat as unsupported.
 - `GET /data/*`: not served. `server.js` no longer mounts `data/` statically, so `/data/index.js` and the built JSON return 404. No page used it.
-- `GET /` and the static pages: `/` → `public/index.html` (home and how to read the data), `/graph.html` + `graph.js` (the one graph), `/polity/?id=`, `/territory/?id=` (and `&year=`), `/ethnicity/`, `/language/`, `/religion/`, `/history/`.
+- `GET /` and the static pages: `/` → `public/index.html` (home and how to read the data), `/graph.html` + `graph.js` (the one graph), `/polity/?id=`, `/territory/?id=` (and `&year=`), `/strata/` (and `?view=map|timeline`, `&year=`, `&polity=`, `&range=full`, all client-side), `/ethnicity/`, `/language/`, `/religion/`, `/history/`.
 
 ## 3. Built files: generator and CSV provenance
 
@@ -207,7 +210,7 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 
 **Breaking** (a frontend page stops working or silently shows wrong data):
 
-1. Removing or renaming any field or route listed in section 2 that a page reads: `polity.{id,name,start,end,ruling_ethnicity,cultural_language,ideology.religion,ideology.government,territories,policies,note,figures}`; succession `{from,to,same_ethnicity,same_language,same_religion}`; `/api/polity/:id` `successors[]`/`predecessors[]` (`id,name,territorial_direction,strength,shared_territories`, and the `same_*` flags); claim fields in 2.4a; taxonomy `{id,name,parent,description,founded,status}`; government `{id,name}`; territory `{id,polities[].{polity_id,start_year,end_year}}`.
+1. Removing or renaming any field or route listed in section 2 that a page reads: `polity.{id,name,start,end,ruling_ethnicity,cultural_language,ideology.religion,ideology.government,territories,policies,note,figures}`; succession `{from,to,same_ethnicity,same_language,same_religion}`; `/api/polity/:id` `successors[]`/`predecessors[]` (`id,name,territorial_direction,strength,shared_territories`, and the `same_*` flags); claim fields in 2.4a; taxonomy `{id,name,parent,description,founded,status}`; government `{id,name}`; territory `{id,lat,lon,polities[].{polity_id,start_year,end_year}}`.
 2. Changing a type: integer years to strings, boolean `same_*` to strings, `end: null` to `0`, `territories` from array to string, `parent` from id to object.
 3. Changing the **vocabulary** of `territorial_direction` (the five values `same|expansion|contraction|displacement|unknown`). The polity page words the five values, and a sixth falls back to the `unknown` wording. The territory page no longer colours or words them.
 4. Changing id semantics (renaming or retiring a polity, territory, ethnicity, language or religion id). Ids are cross-references across responses and into `panels/`. CLAUDE.md already says ids are never reused. Retiring one also breaks every panel `polity:` reference to it.
@@ -216,7 +219,7 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 
 **Not breaking:** adding a field, adding a route, adding a new enum value that no page switches on, adding polities, edges, territories or taxonomy nodes, reordering arrays (no page relies on order except that territory `polities` and polity `territories` are sorted by start, which the territory page re-sorts anyway).
 
-**Rule for a breaking change:** (a) say so in the commit message and update this file in the same commit; (b) ship the new field **alongside** the old one for at least one commit (add, migrate the page, then remove); (c) the frontend change and the generator change land together or the old field stays; (d) run the server and open the affected pages (`/`, `/graph.html`, `/polity/?id=roman_empire`, `/territory/`, `/ethnicity/`, `/language/`, `/religion/`, `/history/`) since no test covers the frontend.
+**Rule for a breaking change:** (a) say so in the commit message and update this file in the same commit; (b) ship the new field **alongside** the old one for at least one commit (add, migrate the page, then remove); (c) the frontend change and the generator change land together or the old field stays; (d) run the server and open the affected pages (`/`, `/graph.html`, `/polity/?id=roman_empire`, `/territory/`, `/strata/`, `/ethnicity/`, `/language/`, `/religion/`, `/history/`) since no test covers the frontend.
 
 ## 6. Current state and open questions
 
@@ -224,6 +227,7 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 - **What `public/graph.js` uses.** From `/api/polity`: `id, name, start, end`. From `/api/claim`: `id, heir_polity_id, source_id, source_type, heir_name, source_name`, plus the fields `claimRowHtml` reads when a claim's line is opened. From `/api/succession`, only when the reader asks for computed evidence: `from, to`.
 - **Hardcoded polity ids in `public/`.** None found: no polity id string appears in any `public/**/*.js` or `.html` (checked for polity-id literals and for the merged and retired ids, including `kidarites` and `alchon_huns`, which exist as polities today, and `kidarite_kingdom`, which is retired). Hard-coded vocabularies that do exist: one default panel id and a few panel group names in `public/history/app.js`. A renamed panel loses only its group name, or the default if it was the default.
 - **Retired polity ids in panels.** Panel cells still reference polity ids that are not in `data/polity/` (2077 of 4191 refs; most were never polities, since panels are sparse by design, but retired and merged ids would also land here). Several panels mention `kidarites` or `alchon` (`central_asia/*`, `south_asia/*`, `persia_central_asia/iran`); those currently resolve. Settled: label-only is the intended form for a non-polity cell (section 2.9), and an unresolved `polity` stays a warning until the remaining ids are triaged.
+- **Need (2026-11-22, from `/strata/`): a claim's transfer year.** `/api/claim` has no year at which the inheritance passed, so `/strata/` draws each arc at the heir's `start` (from `/api/polity`) and says so on the claim. `temporal_gap_years` gives a gap's length but not where it sits. A served `transfer_year` (integer \| null) on each claim would place the arc; it is an addition, not a breaking change, and needs a decision in `inheritance.md` first.
 - **Open:** whether unused routes (`dynasty`, `government`, `figure`, `db`) are kept as public contract or removed; whether territory `name` should become a display name.
 
 ## 7. PROPOSED (not implemented): JSON shape check in the build

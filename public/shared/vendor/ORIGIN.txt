@@ -1,0 +1,21 @@
+Origin of the vendored files in this folder. Each is copied unmodified; no build step.
+
+ne_110m_land.geojson — Natural Earth 1:110m physical vectors, land polygons.
+
+Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.
+Natural Earth data is in the public domain; no permission is needed to use,
+modify or redistribute it (https://www.naturalearthdata.com/about/terms-of-use/).
+
+Copied unmodified on 2026-11-22 from
+https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson
+(last commit touching the file: 693f11422f4e08d2da4566b854dda53eb7c39fb3, 2018-06-01).
+sha256 9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9
+
+It is a base map for /strata/ only: a backdrop, not Anagnosis data, and not a
+source for any fact. Territory positions come from /api/territory lat and lon.
+
+three.module.min.js, three.core.min.js and three-OrbitControls.js are three.js
+0.180.0 (npm three@0.180.0: build/three.module.min.js, build/three.core.min.js,
+examples/jsm/controls/OrbitControls.js), copied unmodified; MIT, see LICENSE-three.txt.
+
+d3.v7.min.js is d3 v7; ISC, see LICENSE-d3.txt.

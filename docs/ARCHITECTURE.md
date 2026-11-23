@@ -130,7 +130,7 @@ analytical convenience, not in the serving path.
 
 `server.js` loads `data/` through `data/index.js`, serves `panels/` through
 `/api/panel`, and exposes the read-only JSON routes in `model/api.md`. `public/` is
-vanilla JS + D3. Nothing in layer 4 reads a CSV.
+vanilla JS + D3, and three.js for `/strata/`. Nothing in layer 4 reads a CSV.
 
 ## Data flow
 

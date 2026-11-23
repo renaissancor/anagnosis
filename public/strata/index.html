@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strata — Anagnosis</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/shared/reading-room.css" />
+  <link rel="stylesheet" href="/shared/strata.css" />
+  <script type="importmap">
+    { "imports": { "three": "/shared/vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+<div id="site-header"></div>
+<main id="main" tabindex="-1">
+  <div class="wide strata-intro">
+    <h1>Strata</h1>
+    <p class="lede">Each disc is a territory on the map, and time rises from it: a block for every polity recorded holding it. Green arcs are decided claims of succession.</p>
+    <div class="strata-controls">
+      <fieldset>
+        <legend>View</legend>
+        <button type="button" class="quiet-button" data-view="overview" aria-pressed="false">Overview</button>
+        <button type="button" class="quiet-button" data-view="map" aria-pressed="false">Map</button>
+        <button type="button" class="quiet-button" data-view="timeline" aria-pressed="false">Timeline</button>
+      </fieldset>
+      <label class="strata-year">Year
+        <input type="range" id="year" step="1" aria-describedby="year-help" />
+        <output id="year-out" for="year">All years</output>
+        <button type="button" class="quiet-button" id="year-clear" hidden>All years</button>
+      </label>
+      <button type="button" class="quiet-button" id="full-range" aria-pressed="false">Full range</button>
+      <label class="strata-check"><input type="checkbox" id="candidates" /> Show computed overlaps (not decided)</label>
+    </div>
+    <p class="sr-only" id="year-help">Moving the year lights the polities recorded at that year and dims the rest.</p>
+    <ul class="strata-legend" aria-label="Key">
+      <li><span class="swatch swatch-held"></span>Period held</li>
+      <li><span class="swatch swatch-decided"></span>Period of a polity in a decided claim</li>
+      <li><span class="swatch swatch-gap"></span>No data yet</li>
+      <li><span class="swatch swatch-claim"></span>Decided claim, source to heir, placed at the heir&rsquo;s first year: no transfer year is recorded yet</li>
+      <li class="pencil-key" id="candidate-key" hidden><span class="swatch swatch-candidate"></span>Computed overlap: a lead, nobody has judged it</li>
+    </ul>
+  </div>
+  <div class="strata-frame">
+    <div class="strata-stage" id="stage">
+      <p class="state" id="state">Loading…</p>
+      <div class="strata-labels" id="labels" aria-hidden="true"></div>
+      <div class="strata-tip" id="tip" hidden></div>
+      <div class="strata-slip" id="strata-selection" role="status" hidden></div>
+      <div class="strata-slip claim-row" id="claim-slip" role="dialog" aria-label="Claim" hidden></div>
+    </div>
+    <p class="strata-status" id="status"></p>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="/shared/cache.js"></script>
+<script src="/shared/site.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

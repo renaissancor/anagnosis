@@ -1,6 +1,6 @@
 # Contract: Presentation
 
-Owner role: `ui-designer`. Last re-measured: 2026-11-02. Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
+Owner role: `ui-designer`. Last re-measured: 2026-11-22 (the two Current state rows, on the running server). Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ## Purpose
 
@@ -26,12 +26,12 @@ Data fixes go to a curator. A need the routes do not meet becomes a change to `a
 
 Run `npm start` and request each changed page and route. The main session runs browser reviews. Target, not yet true: a Playwright review at desktop and phone widths. Done means the page works and `api.md` matches the route.
 
-## Current state (measured 2026-11-02)
+## Current state (measured 2026-11-22)
 
 | Measure | Value (source) |
 |---|---|
 | Panels reachable from the UI | 72 of 72 (`/api/panel`, read by `public/history/app.js`) |
-| API routes serving claims | 2 (`server.js`) |
+| API routes serving claims | 2: `/api/claim` and `/api/polity/:id/claims` (`server.js`) |
 
 ## Open questions
 
@@ -39,5 +39,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-11-22: `/strata/` is the first 3D page (three.js 0.180.0, vendored). Territories stand on a Natural Earth map at their `lat`/`lon`; held periods stack above them on a linear time scale, gaps are drawn as "no data yet", claims are thick ink arcs and candidates thin dashed pencil, hidden until asked for. The camera is orthographic so heights compare. Claims carry no transfer year yet (`api.md` section 6), so each arc is drawn from the source's block nearest the heir's first year to the heir's first year. That year is a stand-in: the legend and status line say so, and the year slider never dims a claim.
+- 2026-11-22, UI defaults set by the owner (defaults, not design conclusions): (1) on first load and every view change the orthographic camera is fitted to the data bounds, and on resize only when width or height changes by more than 15%, never mid-drag; block width scales with the view and never falls below 3 px. (2) The default year range is the span of the chosen lineage, or of all claim parties when nothing is chosen, plus 5% each side (at least 5 years) and never past the present; a Full range button shows the whole span. A URL year outside the default range opens on the full range; a Fit or a polity choice clears an out-of-range year. The shown range always stands half as tall as the map is wide. (3) Colliding labels give way in order of importance, the length of the held period; hidden labels return on zoom-in, and a hovered block always shows its label. (4) Set overnight by the owner's delegate, also a UI default and not a design conclusion: full range, once the reader turns it on, persists when a polity is chosen; Fit returns to the lineage or claim span.
 - 2026-11-02: every page is on Reading Room. Timeline bars and history cells no longer use ethnicity colour, which implied shared identity. Territory bars show periods held, and candidates there stay hidden until asked for.
 - 2026-11-01: contract created. The server binds to localhost, and panel paths stay inside `panels/`.
