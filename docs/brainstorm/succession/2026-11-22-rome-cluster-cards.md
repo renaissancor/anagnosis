@@ -164,3 +164,147 @@ The snapshot has no separate article for Abdulmejid II, Osman I or the Empire of
 **Card 3, owner, 2026-11-23:** the 476/480 choice was judged unimportant. Parked; the working default is 476 (`handover`, the regalia sent to Zeno), with Nepos in the note. This default belongs to the separate `byzantine_empire` ← `western_roman_empire` claim from the second-reading row 3, not to `byzantine_from_roman` (395). Whether `western_roman_empire` should end in 480 is left as a curator question. Not a decision.
 
 (The snapshot has *Kingdom of Odoacer*, revid 1371192077, but it does not mention the regalia.)
+
+---
+
+## Card 9, full draft (2026-11-23) — PROPOSED
+
+Drafted by `succession-curator` at the owner's request ("work it out"). **Nothing here is decided.** Each step gives the rule, the fact it needs, and the answer, so it can be judged on the logic alone. The claim today is `csvs/inheritance_claim.csv:8`, with axis rows `csvs/inheritance_axis.csv:20-23`.
+
+**The story in four lines.** Around 1075–81 Suleiman ibn Qutalmish, a Seljuk prince who had once competed for the Seljuk throne, took Nicaea and western Anatolia **from Byzantium**. About 1077 he set up a sultanate there; that is the `seljuk_rum` row. The Great Seljuk sultan Malik-Shah recognised it as his vassal (1084, snapshot), while Rum was also nominally a Byzantine vassal. In 1086 Malik-Shah's brother Tutush fought Suleiman in Syria, and Suleiman died in the battle.
+
+**Evidence used**
+
+| Source | What it says | Used for |
+|---|---|---|
+| Snapshot *Sultanate of Rum* (oldid 1382953767) | "established over conquered Byzantine territories"; "Between 1075 and 1081, he gained control of the Byzantine cities of Nicaea and briefly also Nicomedia"; the sultanate was "nominally still a Byzantine vassal state"; "officially recognized as a vassal state by the Seljuk ruler Malikshah in 1084", and in 1085 Suleiman acted on Alexios I's commission at Antioch; Suleiman was "a former contender for the throne"; "Kilij Arslan II is the first known Seljuk ruler who is known to have used the title of sultan" | steps 1, 2, 5 |
+| Snapshot *Seljuk Empire* (revid 1382180485) | Tutush fought Suleiman, "who had started to carve out an independent state in Anatolia" | step 1 |
+| Live *Suleiman ibn Qutalmish* (passed in by the main session) | ruled "as Seljuk Sultan of Rûm from 1077" (Peacock 2013); Malik-Shah recognised him, undated; the caliph al-Qa'im sent a firman and a khalat | steps 2, 5 |
+| Snapshot *Abbasid Caliphate*, list of caliphs | al-Qa'im reigned 1031–1075; al-Muqtadi 1075–1094 | step 5 |
+| Snapshots *Ghaznavid Empire* (1380963126), *Ancient Carthage* (1379894614), *Aghlabid dynasty* (1381923337), *Ilkhanate* (1380586139) | quoted in step 4 | step 4 |
+| `csvs/polity_territory.csv` | `seljuk_empire` has no `anatolia` row; `byzantine_empire` holds `anatolia` 395–1204; `seljuk_rum` holds it from 1077 | step 1, as evidence only |
+| `derived/polity_succession.csv` | the candidate `seljuk_empire → seljuk_rum` is `displacement`: no shared territory | evidence only, never a decision |
+
+Correction to the first draft of card 9: "the son of a rebel against Alp Arslan" is in none of the sources opened. The snapshot says "a distant cousin of Alp Arslan and a former contender for the throne". Also, the fact check called the live article in "conflict" with the 1084 date. It does not contradict 1084; it only gives no date.
+
+### 1. Real-power test: did effective power pass from the Great Seljuk state to Rum?
+
+**Recommendation: no.** The Great Seljuks gave legitimacy only, and they also fought him.
+
+The test (PROPOSED in `inheritance.md`) asks whether the source's government, territory or office-holder passed to the heir at a datable event. Here is each of the three:
+
+- **Territory.** It came from Byzantium by force, 1075–81. The Great Seljuk state never held Anatolia: Manzikert (1071) opened the frontier, but it did not hand over a province, and the territory table agrees.
+- **Government.** None of the Great Seljuk government moved to Nicaea. Suleiman was a rival from the same house, not a governor appointed by the sultan, as far as the sources show.
+- **Office-holder.** Malik-Shah's 1084 act recognised a vassal: nominal suzerainty over a state that already existed. Under the "not a claim" list, suzerainty or investiture by a sovereign that goes on existing transfers nothing. Rum was nominally a Byzantine vassal at the same time, and Tutush fought Suleiman in 1086.
+
+**What would reverse this:** evidence that Suleiman conquered Nicaea under a command held from Malik-Shah. The snapshot's "Seljuk commander" is ambiguous on this point. With that evidence the land would have been won through the source's agent, and step 4 would then allow `secession`. This is the open librarian question from the second reading, and nothing opened answers it.
+
+### 2. Mode and transfer year
+
+**Mode: `assertion`.** Mode question 1 answers no (step 1), so the mode is `assertion`; questions 2 and 3 are not reached.
+
+**Is there a claim at all?** Card 10 set the bar: if nothing passed, a claim exists only when a datable assertion exists. Rum asserted two things.
+
+- **Membership of the Seljuk house.** `polity_dynasty` already records it (`seljuk` on both rows, lines 219-220). A claim resting on the house alone would encode only the dynasty, which is not a claim and would give the fact a second home.
+- **The title sultan**, the Great Seljuks' own title, taken up in a new state. This is "a name or symbol taken up", the standard `assertion` case. It is what the claim rests on.
+
+The difference from card 10 is that card 10's assertion (Osman's drum and standard) is a legend. Here, that Rum's rulers were Seljuk sultans is not in doubt; only the date of the first documented use is.
+
+**Transfer year: 1077, with a disputed note.**
+- The rule takes the year of the earliest documented assertion.
+- The sources disagree. The live article (Peacock 2013) has him ruling "as Seljuk Sultan of Rûm from 1077". The snapshot says Kilij Arslan II (reigned 1156–1192) is the first known Rum ruler to use the title.
+- Editorial policy §1 and §4 (conventional date, plus a note, rather than an empty cell) give 1077, which is also the heir row's start year.
+- Proposed note text: `disputed — the Sultanate of Rum article (snapshot) names Kilij Arslan II (r. 1156–1192) as the first known Rum ruler to use the title sultan`.
+- A librarian should look for the earliest dated coin, inscription or chancery document with the title. If it is Kilij Arslan II's, the year moves to that date.
+
+**Mechanism: `translatio`, provisionally.**
+- Check 6 rules out `conquest` for an assertion.
+- `revival` needs an extinguished source, and the Great Seljuks lasted until 1194.
+- `title_transfer` names a transfer that did not happen.
+- `transformation` describes change inside one polity.
+- That leaves `translatio`, a title taken up by declaration, which is what every approved assertion uses (`hre_from_byzantine`, `mamluk_from_abbasid`, `russia_from_byzantine`).
+- **Caveat:** this would be the first `shared` translatio. If the owner reads `translatio` as "claims the source's single office", the vocabulary has no value for this case, and the mechanism stays open. There is still no rule for choosing a mechanism; `inheritance.md`, Open column questions, says so.
+
+**Computed, for reference:** the source ends in 1194, after 1077, so the status is `ongoing` and the gap is 0. The claim is `shared` (step 3), so no contest is computed, and none with the source.
+
+### 3. `shared` or `exclusive`?
+
+**Recommendation: `shared`, with no `title_key`.** The rule asks whether the asserted title admits one holder by its own terms.
+- "Sultan of Rum" carries a territorial qualifier: by its own wording, a sultan of one land beside others.
+- No source opened shows Rum claiming the Great Seljuk sultan's supreme office.
+- The precedent is `russia_from_byzantine`: "Tsar" alone is not a single-holder office, so its `title` row takes no key.
+- That two sultans coexisted does not decide the answer (rule of 2026-11-21: rivals do not change exclusivity); it is only consistent with it.
+
+If a librarian finds that a later Rum sultan, for example after the Great Seljuks ended in 1194, claimed the supreme sultanate, that is a second assertion between the same heir and source. The uniqueness key would block it (break B).
+
+### 4. Topology and mechanism: is `secession` right when the land came from a third party?
+
+**Recommendation: no. Proposed rule (PROPOSED, rule level):**
+
+- **R1.** Topology `secession` and mechanism `secession` require that the source held the heir's founding land up to the transfer, either itself or through forces acting under its command. This mirrors the patron's-forces clause of mode question 2 (2026-11-22): who commanded the force decides whose the land was.
+- **R2.** When the heir won its founding land from a third party on its own account, nothing of the source's body split off. Any claim on the source is then an `assertion`, and an assertion takes topology `continuation`: it continues an identity, not a body. All three approved assertions already have this shape.
+- **R3.** The land question is judged on the founding event. `polity_territory` is evidence, not the test, because its macro-zones are coarse. For example, `ghaznavid_empire` holds `khorasan` from 977 (`csvs/polity_territory.csv:170`), years before it took Khorasan.
+
+This rule touches two open items, which is why it goes to the owner and is not settled here: `inheritance.md`, Open column questions ("no rule says which value to choose"), and `graph.md` Q4 (which term owns `continuation`).
+
+**Check against structurally identical cases in `polity.csv`.** These cases test the rule only; no claim is proposed for them.
+
+| Case | Where the founding land came from | Won under the source's command? | R1–R2 give | Source text |
+|---|---|---|---|---|
+| `seljuk_rum` ← `seljuk_empire`, 1077 | Byzantium | No evidence of it; a former contender for the throne | no secession; an assertion of the title, topology `continuation` | quoted above |
+| `ghaznavid_empire` ← `samanid_empire`, 962/977 | the Lawik rulers of Ghazna, a third party | No: Alp Tigin's bid for the Samanid throne was rejected and he fled "following a failed coup attempt" | no secession; ruling "as a Samanid authority" is nominal suzerainty, which is not a claim; no Ghaznavid assertion of Samanid inheritance in the sources, so **no claim** at this event | *Ghaznavid Empire*: Alp Tigin "conquered the city from the local Lawik rulers in 962" and "became the ruler of the city as a Samanid authority" |
+| `carthage` ← `tyre`, −814 | Libyans, a third party | No: settled "by merchants from Tyre"; in the foundation story Elissa flees her brother the king | no secession; any tribute is not a claim; the foundation story is a legend, as in card 10, so **no claim** unless a datable assertion is found | *Ancient Carthage*, lead and "Foundation legends" |
+| Contrast: `aghlabid_dynasty` ← `abbasid_caliphate`, 800 | the source's own province | Yes: "appointed by the Abbasid caliph in 800 to rule this province" | `secession` is allowed | *Aghlabid dynasty* |
+| Contrast: `ilkhanate` ← `mongol_empire`, 1256 | won from third parties, but by the source's campaign | Yes: Hulegu was "tasked with conquering the Abbasid Caliphate" by Möngke | the source held it, so `secession` or `fission` is allowed | *Ilkhanate* |
+
+Two tests show that the rule gives the same answer everywhere:
+
+- Ghaznavid and Rum have the same structure: a failed contender for the throne wins land from a third party and is then recognised nominally. R1–R2 give both the same answer, no secession. The difference that remains, the Seljuk house and its title, is the same difference that gives Rum a claim and the Ghaznavids none.
+- The Aghlabids were also "nominally vassals" of their source, yet the rule gives them the opposite answer. The one variable that differs is whose land it was, and that is the variable the rule tests.
+
+**Card 9 under R1–R2:** topology `continuation`, mechanism as in step 2. This carries out the second reading's fix C.
+
+### 5. Is Malik-Shah's recognition a recognition row?
+
+**Recommendation: yes, if the claim stands.**
+- Proposed row: `seljuk_rum_from_seljuk,seljuk_empire,polity,partial,1084`, with the note `Malik-Shah recognised Rum as a vassal state (Sultanate of Rum snapshot); the live Suleiman article gives the recognition undated`.
+- It is a documented act by a historical actor about the heir's standing, and it is not a rival's own claim, so the rule of 2026-11-21 permits it.
+- The degree is `partial` because he recognised a vassal, not an independent sultan.
+- The year 1084 rests on the snapshot. The live article gives no date, which is an absence, not a contradiction.
+
+Not written:
+- **The caliph's firman.** The live article names al-Qa'im, but the snapshot's caliph list ends his reign in 1075, two years before the heir row begins. The act is misattributed, or it predates the sultanate and so does not concern this claim. A librarian question; no row.
+- **Tutush's war in 1086.** A battle over Syria is not a documented act about the title. In any case the recognition key allows only one row per observer per claim (open column question).
+- **Rum's nominal Byzantine vassalage.** It concerns Rum's standing toward Byzantium, not its Seljuk inheritance.
+
+### 6. The same-id axis rows
+
+**Recommendation: delete both (`csvs/inheritance_axis.csv:20-21`).** Both are computable axes with an `affirmed` stance and the same id on both sides:
+- `dynasty`: `seljuk` on lines 219-220 of `csvs/polity_dynasty.csv`.
+- `ruling_ethnicity`: `turkic_cluster` on both polity rows.
+
+The axis-row rule writes such a row only when the heir explicitly grounded its claim on that axis, and no source opened shows a Rum document grounding the title on descent or on Turkic identity. The overlap is computed. "Cadet branch of the Seljuk house" is a fact about the house, and it already has its home in `polity_dynasty`. If a librarian shows that Rum explicitly grounded its title on Seljuk descent, the `dynasty` row returns as an explicit grounding, as with Russia and Orthodoxy.
+
+Keep line 23 (`title`, `affirmed`, strength 3, no `title_key`).
+
+Line 22 (`administrative_apparatus`) is outside this brief, but it is flagged: a non-computable axis needs a deliberate act, and "Persianate chancery practice carried into Anatolia" describes a drift. The owner may want it dropped unless a source is found.
+
+### The card in one table (PROPOSED)
+
+| field | now | proposed |
+|---|---|---|
+| transfer_year | — | 1077, with the disputed note (step 2) |
+| transfer_mode | `organic` | `assertion` |
+| topology / mechanism | `secession` / `secession` | `continuation` / `translatio` (step 4, R1–R2; caveat in step 2) |
+| exclusivity | `shared` | `shared`, no `title_key` |
+| axis rows | dynasty, ruling_ethnicity, administrative_apparatus, title | title only; administrative_apparatus flagged |
+| recognition | none | `seljuk_empire`, `partial`, 1084 |
+| provenance | `wp:Sultanate_of_Rum` | unchanged; the live article is not a registered source, so no `fact_source` row |
+
+**If the owner answers "no claim" instead** (as in card 10): delete the claim and its four axis rows. `seljuk_rum`'s start boundary then carries a check-12 warning, and the 1084 recognition has no claim to attach to. Rule R1–R2 is still needed for future cases.
+
+**Librarian questions (`source-wikipedia` or a monograph librarian):** the earliest dated Rum use of the title sultan; whether Suleiman's Anatolian command was held from Malik-Shah; which caliph sent the firman, and when.
+
+**The owner's question:** a branch of a ruling house wins new land from a third party, and the house's own state recognises it only as a vassal. Is the branch taking up the house's title an inheritance claim on that state (`assertion`, 1077)? Or is the house link only a dynasty tag, so that, as in card 10, there is no claim?
+
+**Not adopted, 2026-11-24.** The owner answered "yes" to the question above, so there is no claim `seljuk_rum_from_seljuk`. No power passed, because the land was Byzantine. No assertion is datable, because Kilij Arslan II is the first known Rum ruler to use the title sultan, so "from 1077" is retrospective. "Sultan of Rum" is a territorial title that does not point at the Great Seljuk polity, and `polity_dynasty` carries the house link. Steps 2, 3, 5 and 6 above are therefore moot, and the 1084 recognition is not recorded. Rule R1–R2 stays PROPOSED. Codex objected that founding-land provenance alone is too absolute for exile or delegated-conquest continuations (Mughal ← Timurid, Córdoba ← Umayyad, Ayyubid ← Zengid), and that it should be one factor alongside political continuity and the source's survival. Recorded in `inheritance.md`, step 6 and the Decision log.
