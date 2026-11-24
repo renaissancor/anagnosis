@@ -75,6 +75,7 @@ Question: (a) a collapse-case claim in 1308, or (b) no claim, with the boundary 
 ## Claims the public will ask for first (not yet rows)
 
 ### 11. `western_roman_from_roman` (395)
+> **Superseded 2026-11-24** by R-A/R-B/R-C (`inheritance.md` Decision log) and the redraft section at the end of this file.
 It mirrors card 3: `handover`, fission/partition, 395. It cannot be settled apart from card 3 (break A).
 
 ### 12. `carolingian_from_byzantine` (800)
@@ -83,6 +84,7 @@ Note: the papal argument in 800 was that the throne was vacant, because a woman 
 **Data issue:** the `carolingian_empire` row starts in 486 and is labelled "Frankish Kingdom / Carolingian Empire". Under the split rule, the imperial coronation of 800 is a candidate ideology split (curator / `polity.md` question, not a claim question).
 
 ### 13. `epirus_from_byzantine` (1205, and 1227)
+> **Superseded 2026-11-24** by R-A/R-B/R-C (`inheritance.md` Decision log) and the redraft section at the end of this file.
 Michael Komnenos Doukas carried on Byzantine rule in Epirus in 1205 (collapse case, `handover`). Theodore Komnenos Doukas was then crowned Emperor of the Romans at Thessalonica in 1227 (an `assertion` of `roman_emperor`, in contest with Nicaea and the Latins).
 **Break B:** these are two events between the same heir and source, and the uniqueness key (heir, source_type, source) allows only one. On 2026-11-21 the owner deferred widening the key "until a real claim needs it". This may be that claim.
 
@@ -131,7 +133,7 @@ Added the same night. A second author's provisional recommendations, from the ru
 - The earliest telling of the Osman investiture (card 10).
 - The Thessalonica coronation, 1225–27 (card 13).
 
-Card 12's stated reason should be "`byzantine_empire` is the latest row bearing the Roman identity before 800". The heir's own end year plays no part.
+Card 12's stated reason should be "`byzantine_empire` is the latest row bearing the Roman identity before 800". The heir's own end year plays no part. *(Superseded 2026-11-24: R-C replaces the latest-row tie-break.)*
 
 **Data defects noticed (not fixed):**
 - ~~`csvs/axis_terminus.csv:2`: `ottoman_empire,title,1924` postdates the end of `ottoman_empire` (1922).~~ Resolved 2026-11-23: the row moved to `republic_of_turkey`.
@@ -308,3 +310,258 @@ Line 22 (`administrative_apparatus`) is outside this brief, but it is flagged: a
 **The owner's question:** a branch of a ruling house wins new land from a third party, and the house's own state recognises it only as a vassal. Is the branch taking up the house's title an inheritance claim on that state (`assertion`, 1077)? Or is the house link only a dynasty tag, so that, as in card 10, there is no claim?
 
 **Not adopted, 2026-11-24.** The owner answered "yes" to the question above, so there is no claim `seljuk_rum_from_seljuk`. No power passed, because the land was Byzantine. No assertion is datable, because Kilij Arslan II is the first known Rum ruler to use the title sultan, so "from 1077" is retrospective. "Sultan of Rum" is a territorial title that does not point at the Great Seljuk polity, and `polity_dynasty` carries the house link. Steps 2, 3, 5 and 6 above are therefore moot, and the 1084 recognition is not recorded. Rule R1–R2 stays PROPOSED. Codex objected that founding-land provenance alone is too absolute for exile or delegated-conquest continuations (Mughal ← Timurid, Córdoba ← Umayyad, Ayyubid ← Zengid), and that it should be one factor alongside political continuity and the source's survival. Recorded in `inheritance.md`, step 6 and the Decision log.
+
+---
+
+## Cards 4, 5, 11–14, drafts (2026-11-24) — PROPOSED
+
+Drafted by `succession-curator` at the main session's request. **Nothing here is decided.**
+
+Rules applied:
+- How to judge a claim, in `inheritance.md`.
+- The real-power test. It is still PROPOSED; the owner applied it in cards 6, 9 and 10.
+- No datable act, no claim.
+- A territorial or generic title is not a claim on the source.
+- A title that dies is an `axis_terminus` row, which stops contests on that `title_key`; it is not a claim end.
+- The declared-source rule, with `later_byzantine_empire` for anything after 1204.
+
+Each fact is marked:
+- **[S]**: in the local snapshot (`sources/wikipedia/2026-10-31/articles.jsonl`).
+- **[FC]**: in the fact-check tables above.
+- **[flag]**: in neither. A librarian must confirm it before the owner relies on it.
+
+No web fetch was made. Snapshot articles opened: *Byzantine Empire* (revid 1382611872), *Western Roman Empire* (1382787028), *Latin Empire* (1382912684), *Despotate of Epirus* (1376047537), *Ottoman Empire* (1382868502), *Francia* (1380790876). The snapshot has no article on the Empire of Trebizond, Charlemagne or Mehmed II.
+
+| Card | Recommendation |
+|---|---|
+| 4 `ottoman_from_byzantine` | 1453, `seizure`, `absorption`/`conquest`, `exclusive`, `roman_emperor` on `title`; confirm |
+| 5 `latin_from_byzantine` | 1204, `seizure`, `absorption`/`conquest`, **`exclusive`**, `roman_emperor` on `title`; the `title` note rewritten |
+| 11 `western_roman_from_roman` | 395, `handover`, `fission`/`partition`, **`shared`**, no `title_key` |
+| 12 `carolingian_from_byzantine` | 800, `assertion`, `continuation`/`translatio`, `exclusive`, `roman_emperor` on `title`; one `partial` recognition row (812) |
+| 13 `epirus_from_later_byzantine` | 1227 (parked), `assertion`, `continuation`/`translatio`, `exclusive`, `roman_emperor`; `axis_terminus` 1242; **no claim at 1205** |
+| 14 Trebizond | blocked: no polity row. If one is built: 1204, `seizure`, `secession`/`secession`, `exclusive`, `roman_emperor`; `axis_terminus` 1282 |
+
+### Card 4. `ottoman_from_byzantine` (1453)
+
+**Recommendation:**
+- Transfer year 1453, `seizure`.
+- Source `later_byzantine_empire` (done).
+- Topology `absorption`, mechanism `conquest`, both unchanged; check 6 passes.
+- `exclusive`, with `title_key` `roman_emperor` on the `title` row (approved 2026-11-22).
+- The `name_symbols` row stays.
+- Computed: the source ends in 1453, so the status is `prior` and the gap is 0.
+
+**Why:**
+- **Real-power test.** The source governed Constantinople itself until the city fell on 29 May 1453 [S: *Byzantine Empire*, *Ottoman Empire*]. That fall is the datable event. It was armed force against the source's government, so mode question 2 gives `seizure`.
+- **Tribute changes nothing.** If Byzantium paid tribute to the Ottomans before 1453 [flag], that is tribute to a sovereign that goes on existing, which is not a claim, and the source still held its own seat. This is what separates card 4 from card 10: there the vassal (Rum) did not govern the heir's land; here the source governed its own capital.
+- **`exclusive`.** Kayser-i Rum ("Caesar of Rome") admits one holder by its own terms.
+
+**Computed consequences, for reference:**
+- In contest on `roman_emperor` with `russia_from_byzantine`, from 1547 to the end of `tsardom_russia` in 1721.
+- In contest with `hre_from_byzantine` to 1806.
+- No `axis_terminus` row is proposed for the Ottoman title. No datable act is known that ended the Kayser-i Rum style, so the claim keeps counting in contests until 1922.
+
+**Owner question:** a source pays tribute to the heir but still governs its own capital, until the heir's army takes the capital. Does power pass when the capital is taken (1453), and not when the tribute began?
+
+**Facts not in the snapshot or the fact checks:**
+- [flag] Mehmed II's use of the style Kayser-i Rum, and its date. The `title` row's note rests on it, and the snapshot does not mention it.
+- [flag] Byzantium's tributary status before 1453, and since when. This is needed only to put dates on the question above; the recommendation does not depend on it.
+
+### Card 5. `latin_from_byzantine` (1204)
+
+**Correction to card 5 above.** The wording "deliberately avoided *Imperator Romanorum*" is unsupported and is withdrawn. The snapshot attests *Romanorum* in Baldwin's own title [S, FC]:
+
+- "The full title Baldwin actually used was dei gratia fidelissimus in Christo imperator a Deo coronatus Romanorum moderator et semper augustus", "a near perfect replication" of Alexios IV's style.
+- Baldwin's letters to Innocent III give *imperator Constantinopolitanus*, "possibly altered by Papal scribes as the Pope recognized the Holy Roman Emperor as the imperator Romanorum".
+- On his seals, "Rom." leaves it open whether *Romaniae* or *Romanorum* is meant; "It is probably more likely that he meant Romanorum".
+- Under Henry, *Romaniae*, *Romanorum* and *Constantinopolitani* are all attested, "possibly intended for different recipients".
+- No motive for the *Romania* style is given [FC].
+
+So the old question, whether one key should cover two styles, falls away: the heir used the single-holder style itself.
+
+**Recommendation:**
+- Transfer year 1204, `seizure` (decided).
+- Source `byzantine_empire`, which ends in 1204, so the status is `prior` and the gap is 0.
+- `absorption`/`conquest` unchanged; check 6 passes.
+- **`exclusive`**, changed from `shared`.
+- `title_key` `roman_emperor` on the `title` row only. The `political_legitimacy` row is `transformed`, and a contest needs an `affirmed` row, so it takes no key.
+- Existing strengths stay.
+- The `title` note, now "Emperor of Romania claimed by Baldwin of Flanders", becomes: `Baldwin I crowned 16 May 1204 in Hagia Sophia; styled imperator a Deo coronatus Romanorum moderator et semper augustus; Romaniae and Constantinopolitanus also attested (wp:Latin_Empire snapshot oldid 1382912684)`.
+
+**Why:**
+- **Real-power test.** The crusaders took the seat by force in April 1204. Baldwin was elected on 9 May and crowned on 16 May 1204 [S]. All of this falls in one year.
+- **`exclusive`.** The style replicates the Byzantine emperor's, so it admits one holder by its own terms. Holding the city was "a key legitimizing factor that set the Latin Emperors apart from Byzantine claimants in Nicaea, Trebizond and Thessalonica" [S]: the same single throne.
+- **The territorial-title principle does not decide this card.** That principle decides whether an assertion points at the source, and this claim exists by seizure. It could affect only exclusivity, and the single-holder style is attested.
+
+**Computed consequences:** in contest on `roman_emperor` with:
+- `later_byzantine_from_byzantine`, 1204–1261;
+- `hre_from_byzantine`, 1204–1261;
+- card 13, 1227–1242;
+- card 14 if it is built, 1204–1261.
+
+The Latin–HRE contest from the second reading is real and is accepted knowingly. The snapshot says the Latin Empire's founding created "five simultaneously existing polities claiming to be the Roman Empire" [S].
+
+**Not proposed:** a `partial` recognition row from the papacy for letters addressed to *imperator Constantinopolitanus*. The snapshot says only "possibly altered", and the set of observers is deferred. If the owner answers card 12's question yes, this becomes a candidate with the same structure, once a librarian confirms the act.
+
+**Owner question:** the heir's chancery used three styles for different readers. One names a single office ("Emperor of the Romans"), one names a land, and one names a city. If the single-office style appears in the heir's own title at least once, is the claim exclusive even though the other two styles are also used?
+
+**Facts not in the snapshot or the fact checks:** none that the recommendation needs. A flag on the topology: `later_byzantine_from_byzantine` records the same 1204 event as `fission`, while this card keeps the seed's `absorption`. No rule chooses a topology (Open column questions in `inheritance.md`), so the value is left unchanged and flagged, not decided.
+
+### Card 11. `western_roman_from_roman` (395), a new claim
+
+**Recommendation:**
+- Heir `western_roman_empire`, source `roman_empire`.
+- Transfer year 395, `handover`, `fission`/`partition`.
+- **`shared`**, no `title_key`.
+- One `title` row, `affirmed`, empty strength, with the note `Augustus of the West; Honorius already co-Augustus from 393; the office was collegial`. A `shared` claim may also have no axis rows; the row is kept to match card 3.
+- Computed: the source ends in 395, so the status is `prior` and the gap is 0.
+- Provenance `wp:Western_Roman_Empire`.
+
+**Why:**
+- **Real-power test.** Effective power over the West passed when Theodosius I died in 395: "the empire was divided between his two infant sons", and Honorius "inherited the throne of the West" [S]. This was the empire's own arrangement, with no army against the source's government. That gives `handover`, as in card 3.
+- **`shared`.** Honorius had been "declared Augustus (and as such co-emperor with his father)" in 393. The West was governed from Mediolanum, "as it had been during previous divisions" [S]. By the empire's own arrangement the office admitted more than one holder. This is the second reading's answer to break A, and card 3 must take the same answer.
+- **No false contest.** Under `shared`, no contest is computed for 395–476. Byzantium's single-holder claim comes from the separate `byzantine_empire` ← `western_roman_empire` claim of 476 (the parked default of card 3). It has a different source, so no new rule is needed.
+- **No `axis_terminus` row.** The western office ended with the heir row in 476. The snapshot puts the abolition of the office at 480, after Nepos [S]; the choice between 476 and 480 was parked with card 3.
+
+**Owner question:** two rulers hold one office jointly, by their own empire's arrangement, and each governs half. Should each one's claim count as a single-holder office (`exclusive`, so the build shows them as rivals)? Or does the office admit more than one holder (`shared`, so no contest is computed)?
+
+**Facts not in the snapshot or the fact checks:** none needed. Minor flag: the date of Theodosius I's death (17 January 395) is not in the snapshot; only the year is used.
+
+### Card 12. `carolingian_from_byzantine` (800), a new claim
+
+**Recommendation:**
+- Heir `carolingian_empire`, source `byzantine_empire`.
+- Transfer year 800, `assertion`, `continuation`/`translatio`.
+- `exclusive`, with a `title` row, `affirmed`, `title_key` `roman_emperor`, empty strength.
+- One recognition row: `byzantine_empire`, `polity`, **`partial`**, year 812 [flag], with the note `Michael I recognised Charlemagne as Emperor but not as Roman Emperor; a title he reserved for himself`.
+- Computed: the source runs to 1204, so the status is `ongoing`, the gap is 0, and `contested_with_source` is true.
+- Provenance `wp:Western_Roman_Empire`.
+
+**Why:**
+- **Real-power test.** Nothing passed from Byzantium: no government, territory or office-holder moved, and the pope crowned Charlemagne in Rome. Mode question 1 answers no, so the mode is `assertion` (a coronation by a third party). This has the same structure as the approved `hre_from_byzantine` (962).
+- **Datable act.** The papal coronation of 800 [S: *Byzantine Empire*, *Western Roman Empire*, *Francia*].
+- **Source, under the declared-source rule.** The assertion names the Roman Empire. Leo III "considered the imperial throne to be vacant", and Charlemagne was crowned "as the successor of Constantine VI and as sole Roman Emperor", not of Romulus Augustulus [S]. The latest row bearing that identity before 800 is `byzantine_empire`; `western_roman_empire` ended in 476. The derived file has no `byzantine_empire` → `carolingian_empire` candidate, and a declared claim needs none (`graph.md` section 4, rule 4). *(Superseded 2026-11-24 by R-C.)*
+- **`exclusive`.** "Sole Roman Emperor" [S]. The vacancy is the heir's own premise, so it goes in the note and does not change the source.
+- **Recognition.** Michael I's act is a documented act by a historical actor about this claim, and it is not a rival's own claim. He granted part ("an Emperor") and withheld part ("Roman Emperor") [S], hence `partial`. The earlier opposition ("strongly opposed", "refused to recognize") is undated in the snapshot, and the key allows one row per observer per claim. So the opposition is not written; the computed contest with the source carries it.
+
+**Not asked here:** whether the coronation of 800 splits `carolingian_empire` (486–843, "Frankish Kingdom / Carolingian Empire"). That is open `graph.md` Q1 (a new title alone) and a `polity.md` question. A claim may be acquired in mid-life, so it can sit on the current row and move if the owner later splits the row.
+
+**Owner question:** the source later grants the heir a lesser form of the title the heir asserted: emperor, but not of the Romans. Is that a `partial` recognition row on the claim? Or should only full recognitions and outright rejections be written?
+
+**Facts not in the snapshot or the fact checks:**
+- [flag] The year 812 for Michael I's recognition. The snapshot says only "after a series of small wars in the 810s".
+- [flag] Charlemagne's own chancery style. The style often cited is *imperator Romanum gubernans imperium*, which may avoid *Imperator Romanorum*. If so, check it against the territorial-or-generic-title principle. "Governing the Roman empire" still names the one Roman empire, so the recommendation would hold, but a librarian should confirm the style first.
+
+### Card 13. `epirus_from_later_byzantine` (1227), a new claim; no claim at 1205
+> **Superseded 2026-11-24** by R-A/R-B/R-C (`inheritance.md` Decision log) and the redraft section at the end of this file.
+
+**Recommendation:**
+- **One claim.**
+  - Heir `despotate_of_epirus`, source **`later_byzantine_empire`**.
+  - Transfer year 1227 (a default, parked), `assertion`, `continuation`/`translatio`.
+  - `exclusive`, with a `title` row, `affirmed`, `title_key` `roman_emperor`, empty strength.
+  - Note: `Theodore Komnenos Doukas crowned Emperor of the Romans at Thessalonica by Demetrios Chomatianos archbishop of Ohrid; disputed — coronation date unknown (1225 to April 1228); the snapshot gives 1224 and c. 1225 and 1227 and says he crowned himself`.
+  - Computed: the source runs to 1453, so the status is `ongoing` and `contested_with_source` is true.
+- **One `axis_terminus` row:** `despotate_of_epirus,title,1242`, with the note "the Thessalonica line gave up the imperial title". The snapshot dates the imperial period "1227–1242" [S]; the act of 1242 itself is [flag].
+- **No claim at 1205.** The start boundary of `despotate_of_epirus` keeps a check-12 warning, like `ottoman_empire` and `seljuk_rum`.
+
+**Why:**
+- **1205, real-power test.** By 1205 the source's government had already fallen, in April 1204. The collapse case needs an heir "already a part of that government" that "carried on ruling its part". The snapshot says Michael first "allied with Boniface of Montferrat", then went to Epirus, "where he considered himself the Byzantine governor of the old province of Nicopolis and revolted against Boniface" [S]. That reads as a self-appointment after the fall, not an office he held when it fell. Michael never used a title of his own ("Despot" is anachronistic for him [S]), so no assertion is datable either. No datable act, no claim.
+- **1227, the source.** The coronation asserts the Roman emperorship. Two rows bear that identity before 1227: `latin_empire` (1204–1261) and `later_byzantine_empire` (1204–1453). The later `end_year` gives `later_byzantine_empire`, which also matches the rule for anything after 1204. As a result, **break B disappears**: there is no second event against `byzantine_empire`, and a 1205 claim, if one were ever added, would have a different source.
+- **Mode.** A third party performed the coronation (Chomatianos [FC]), and nothing passed from Nicaea, so the mode is `assertion`.
+- **`exclusive`.** Emperor of the Romans. The claim is in contest with:
+  - Nicaea, which is the source itself;
+  - the Latins, 1227–1242;
+  - the HRE;
+  - Trebizond if it is built, 1227–1242.
+- **A terminus, not a claim end.** The imperial title died in 1242 while the polity went on. This is the same structure as the caliphate of `republic_of_turkey` in 1924. The terminus stops contests on `roman_emperor` from 1242.
+- **The date.** The act is datable to 1225–1228, and the owner treats date-only choices as unimportant. The default is 1227: the snapshot's lead date, and inside the live range. It is parked, like card 3.
+
+**Owner question:** the old government collapses. A nobleman who held no office in a province takes it over a year later and calls himself its governor. Is he "already part of that government, carrying on ruling its part"? If yes, it is the collapse case: `handover`, with a claim at 1205. If no, there is no claim at 1205, only the later coronation.
+
+**Facts not in the snapshot or the fact checks:**
+- [flag] Whether Michael held any Byzantine office at Nicopolis or in Epirus before 1204, and from whom he took Arta. If he held one, the answer for 1205 may change.
+- [flag] The act of 1242: John Komnenos Doukas giving up the imperial title for the rank of despot under John III Vatatzes. The snapshot has only the range 1227–1242.
+
+**A dependency, not a fact question.** After Klokotnitsa (1230) the imperial title stayed with the Thessalonica branch, while Epirus "broke away" under Michael II [S], and `despotate_of_epirus` is one row for both. Whether the Empire of Thessalonica is a row of its own is `graph.md` Q1 (a title alone) together with the split rule, not this card. If it is split, the claim and the terminus move to that row.
+
+### Card 14. Trebizond (1204): blocked, no polity row
+
+No claim can be written until a polity row exists. This is the shape the claim would take, so the curator knows what to build.
+
+**Provisional shape:**
+- Claim `trebizond_from_byzantine`. The heir is the new row; the source is `byzantine_empire`.
+- Transfer year 1204, `seizure`, `secession`/`secession`.
+- `exclusive`, with a `title` row, `affirmed`, `title_key` `roman_emperor`.
+- An `axis_terminus` row: `<trebizond row>,title,1282`.
+
+**Why.** Each point rests on a [flag] fact, apart from the last.
+- **The founding.** [flag] Alexios and David Komnenos took Trebizond in April 1204 with troops of Queen Tamar of Georgia, weeks before Constantinople fell.
+  - If so, that was armed force against the source's government; a patron's forces count as the heir's (2026-11-22). The mode is `seizure`. The source held the land, so `secession` passes even the PROPOSED rule R1.
+  - **If the city was taken after the fall,** the source no longer existed and the Komnenoi held no office there. Card 13's logic then gives no founding claim, only a later assertion against `later_byzantine_empire`.
+  - This is a structural fork, not a date-only choice.
+- **The title.** [flag] The Grand Komnenoi used "Emperor of the Romans" from the founding. If the style came later, it is a separate assertion against `later_byzantine_empire`, as in card 13, because axis rows carry no year.
+- **The terminus.** [flag] In 1282 John II, by agreement with Michael VIII, dropped "of the Romans" for "Emperor of all the East, the Iberians and Perateia". The title died while the polity went on, so this is an `axis_terminus` row, not a claim end. The land taken in 1204 was not given back.
+- **What the snapshot supports.** [S] Only that Trebizond existed:
+  - one of three Byzantine successor states, ruled by the Komnenos family and among the polities "claiming to be the Roman Empire" (*Latin Empire*);
+  - a vassal of Rum from 1214 (*Sultanate of Rum*), and of the Mongols after 1243 (*Ilkhanate*);
+  - taken by the Ottomans in 1461 (*Byzantine Empire*).
+
+**What the curator (`curator`, `polity.csv`) would need:**
+1. **A librarian answer with a source that can be cited.** The snapshot has no Empire of Trebizond article, so `source-wikipedia` must fetch one, or another registered source must be used. The answer needs: the start and end years; the founders; whether the founding came before or after 13 April 1204; the ruling people, language, religion and government; and the Wikidata QID.
+2. **A `polity.csv` row.** Proposed id `empire_of_trebizond`, 1204–1461. Likely values, matching `later_byzantine_empire`: `hellenic_cluster`, `byzantine_greek`, `eastern_orthodox`, `imperial_monarchy`. The curator confirms them against the source. The inbound foreign key from this claim earns the row (`city.md`, Scope Discipline).
+3. **Its `fact_source` rows**, and optionally `polity_territory` and `polity_dynasty` rows. `anatolia` is the only nearby zone in `territory.csv`. `dynasty.csv` has no Komnenos row, so a dynasty tag needs a new dynasty row first.
+4. **A boundary at 1461.** The Ottoman conquest needs a claim, an `axis_terminus` row, or a check-12 warning. That is a separate card.
+
+**Owner question:** a ruler gives up a single-holder title by agreement with a rival and takes a different title, but keeps the land and the state that the original claim brought. Is that the title axis dying, as with Turkey's caliphate in 1924: an `axis_terminus` row, so contests stop and the claim stays? Or is it the claim itself ending, which would need the deferred claim `end_year`?
+
+### Consistency across these cards
+
+- **Cards 13 and 14 have the same structure.** A founding event against `byzantine_empire` is a claim only if power passed from it: the land was taken from its government, or someone already in that government carried on. A later title assertion is a separate claim against `later_byzantine_empire`. This way break B does not arise in either case.
+- **Cards 5 and 12 have the same structure.** The heir uses the single-holder Roman style in its own title, and an outside power answers with a lesser style. Card 12's question decides both.
+- **Cards 13 and 14 use the same terminus pattern as `turkey_from_ottoman`.** When the heir itself stops using a title, that is an `axis_terminus` row, and the claim stays.
+
+### Fact check for cards 4, 12, 13, 14 (2026-11-24, live English Wikipedia through web-fetch)
+
+| Card | Finding (article, oldid) | Effect on the draft |
+|---|---|---|
+| 14 | *Empire of Trebizond* (1384533786): the brothers "began their march on Trebizond before news of the Sack of Constantinople on 13 April 1204" reached it, and "occupied Trebizond in April 1204". The rulers "initially claimed supremacy as 'Emperor and Autocrat of the Romans'". In 1282, "as a result of a treaty with Michael", John II gave up the imperial regalia and accepted the title of despot. | The fork is answered **before**: the land was taken while `byzantine_empire` still stood, so the draft's `seizure` branch applies. The 1282 renunciation is an `axis_terminus`. The card is still blocked on a polity row. |
+| 13 | *Michael I Komnenos Doukas* (1376380628): before 1204 he was governor of Mylasa and Melanoudion, in Asia Minor, with no post in Epirus. He established himself "apparently through marriage with the daughter or widow of a local magnate". *Empire of Thessalonica* (1374589209): in 1242 John was forced into "renouncing his imperial title and recognizing Nicaean authority", keeping Thessalonica as Despot. | Supports **no claim at 1205**: Michael was not part of the government there. The 1242 terminus belongs to the Thessalonica ruler, so check which polity row carries it. |
+| 12 | *Charlemagne* (1386337766): the year Michael I recognised Charlemagne, and the form of that recognition, were **not verified verbatim**. A model summary only said "peace with Michael in 811". | The recognition year 812 is still unsourced. |
+| 4 | *Mehmed II* (1387092044): "After the conquest of Constantinople, Mehmed claimed the title of caesar of the Roman Empire (Qayser-i Rûm)". Byzantine tribute before 1453 is not stated; only tribute from the Morea after 1446 is mentioned. | 1453 stands. The tribute premise in the owner's question is unsourced, so rephrase the question. |
+
+---
+
+## Cards 4, 5, 11–14, redraft under R-A/R-B/R-C (2026-11-24) — PROPOSED
+
+Redrafted by `succession-curator` after the owner approved rules R-A, R-B and R-C ("추천대로"), now in `inheritance.md` (the mode question 3, `source_type` and `source_id`, `exclusivity`, Contests, and the Decision log). **No card here is approved.** Markers as above: [S] snapshot, [FC] fact-check tables, [flag] neither.
+
+| Card | Claim | Year, mode | Topology / mechanism | Exclusivity, `title_key` | Recognition, terminus | What changed |
+|---|---|---|---|---|---|---|
+| 3 | `byzantine_from_roman` | 395, `handover` | `fission`/`partition` | `exclusive`, `roman_emperor` on `title` | `western_roman_empire` `recognized` 395 [flag: the act] | R-A: was `shared`/open. The separate 476 claim is no longer needed for a sole-emperor claim; whether it is a claim in its own right stays parked |
+| 4 | `ottoman_from_byzantine` | 1453, `seizure` | `absorption`/`conquest` | `exclusive`, `roman_emperor` on `title` | none | Question dropped: tribute to a sovereign that goes on existing is not a claim (`inheritance.md`, "Is it a claim at all?"), and the source held its seat until 1453. Kayser-i Rum is now sourced [FC: *Mehmed II*, 1387092044]. Source by the mode rule, not R-C |
+| 5 | `latin_from_byzantine` | 1204, `seizure` | `absorption`/`conquest` | **`exclusive`**, `roman_emperor` on `title` | none | R-A answers the old question: exclusivity is a property of the title, and Baldwin's own style names the office ("Romanorum moderator" [S]); the other styles do not undo it. No mutual recognition with Nicaea or the HRE is known, so those contests stand. Topology flag unchanged |
+| 11 | `western_roman_from_roman` | 395, `handover` | `fission`/`partition` | **`exclusive`**, `roman_emperor` on `title` | `byzantine_empire` `recognized` 395 [flag: the act] | R-A: was `shared`. With the card-3 row, no contest 395–476 |
+| 12 | `carolingian_from_byzantine` | 800, `assertion` | `continuation`/`translatio` | `exclusive`, `roman_emperor` on `title` | `byzantine_empire` `partial` 812 [S: *Francia*, 1380790876] | 812 now sourced. Contest with card 3 from 800, and `contested_with_source`, both stand (see below) |
+| 13a | `epirus_from_byzantine` | 1205, `handover` (collapse case) | `fission`/`collapse` | `shared`, no axis rows | none | **New under R-B.** Michael I held office in the imperial government (Mylasa and Melanoudion [FC]). Gap 1, tolerated by check 7 |
+| 13b | `epirus_from_later_byzantine` | 1227 (parked), `assertion` | `continuation`/`translatio` | `exclusive`, `roman_emperor` on `title` | `axis_terminus` `title` 1242 [FC: *Empire of Thessalonica*, 1374589209] | Source unchanged under R-C. Different source from 13a, so break B does not arise |
+| 14 | `trebizond_from_byzantine` | 1204, `seizure` | `secession`/`secession` | `exclusive`, `roman_emperor` on `title` | `axis_terminus` `title` 1282 [FC] | **Still blocked on its polity row.** Source by the mode rule; under R-C Trebizond is never the source of another claimant |
+
+**Card 8 under R-B.** Consistent: the test asks for any office in the collapsed government, and the Laskarid court was part of it (the patriarch John X Kamateros joined Theodore I at Nicaea [S: *Despotate of Epirus*]). [flag] Theodore I Laskaris's own office before 1204 is not in the snapshot.
+
+**Card 12 under R-A: no suppression from 812.** (1) R-A needs recognition as co-holder of the *same* office. *Francia* gives two readings, "co-emperor, according to some" and, "according to others", "basileus (emperor) but not … emperor of the Romans" [S]; *Western Roman Empire* gives only the second, twice ("Emperor of the Franks" rather than "Roman Emperor", "a title he reserved for himself") [S]. The row is therefore `partial`, with the note `disputed — some say co-emperor`. (2) R-A needs both directions, and no Carolingian act recognising the Byzantine emperor as co-holder is in the snapshot. Either point alone leaves the contest.
+
+**The title test behind card 4** (proposed; the owner's rulings so far fit it). Read the heir's own attested style, not etymology.
+1. Does the office word name the single-holder office the key stands for (Caesar or emperor *of the Romans*; caliph)? If no, there is no key on the `title` row: Sultan of Rum.
+2. If yes, does the qualifier name the polity whose one office it is (the Roman Empire), or a land or people the heir rules? A land gives no key: Tsar *of all Rus'*.
+3. Separately, the `political_legitimacy` row takes the key when the heir's documented doctrine claims the office itself (Russia, Third Rome).
+
+Kayser-i Rum, "caesar of the Roman Empire" [FC], passes 1 and 2, so the `title` row takes `roman_emperor`.
+
+**Still open**
+1. R-A timing: does a mutual-recognition pair suppress the contest over the whole overlap, or from the later of the two rows' years? (PROPOSED in `inheritance.md`.)
+2. R-A scope: do the same rows also clear `contested_with_source`? (PROPOSED in `inheritance.md`.)
+3. Adopt the three-step title test above as a rule?
+4. Card 12, carried over: is Michael I's 812 act written as a `partial` row, or are only full recognitions and rejections written?
+5. Librarian: a citable act of mutual recognition between Arcadius and Honorius in 395 (cards 3 and 11). Without one, no `recognized` rows can be written, and R-A computes a contest. The recognition key holds one row per observer per claim, so later lapses (Eastern refusals of some Western emperors, [flag]) cannot be recorded.
+6. Card 13b: which row carries the 1242 terminus if the Empire of Thessalonica is split off (`graph.md` Q1). Unchanged.
