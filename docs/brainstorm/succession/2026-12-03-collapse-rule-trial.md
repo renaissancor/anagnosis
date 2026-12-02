@@ -1,6 +1,6 @@
 # Collapse-rule trial, 2026-12-03 (record)
 
-Not a decision. `inheritance.md` is unchanged. Written by the main session, which also designed the trial and chose the new cases; not audited.
+Not a decision. `inheritance.md` is unchanged. Written by the main session, which also designed the trial and chose the new cases. Audited after commit by a fresh auditor; its findings are applied in the section [Correction after audit](#correction-after-audit).
 
 **Question.** The 2026-11-30 trial left a gap between mode question 1 (did the source hold it until the transfer?) and the collapse case: on Nicaea 1204, Codex dated the transfer to the 1205 titles and answered `assertion`. On 2026-12-03 the owner chose reading A over B: **in the collapse case the transfer is the collapse**, so land an office-holder of the source goes on ruling without a break counts as held by the source until the collapse. That choice was made on the condition that it is stress-tested before being written in as decided. This is that test.
 
@@ -16,20 +16,24 @@ Graders: Opus, Sonnet, Codex, fresh contexts, Codex in an empty directory. The p
 | C2 Turkey from Ottoman (control) | seizure 1922 Q2 | seizure 1922 Q2 | seizure 1922 Q2 | seizure (decided) | yes |
 | C3 Southern Ming from Ming | handover 1644 Q3 | handover 1644 Q3 | **assertion** 1644 Q1 | handover | no |
 | C4 Wuyue from Tang | handover 907 Q3 | handover 907 Q3 | handover 907 Q3 | handover | yes |
-| C5 Soissons from Western Rome | **seizure 461** Q2 | U Q1 | U Q1 | handover, year open | no |
+| C5 Soissons from Western Rome | **seizure 461** Q2 | U 476 Q1 | U Q1 | handover, year open | no |
 
 - C1: on the same 11-30 evidence, Codex moved from `assertion` 1205 to `handover` 1204. Rule A closes the gap it was written for.
-- C3, where it breaks: Codex answered question 1 "no" and read the 1644 crowning as the heir's own act. The rule's test is that **H's founder** held an office in S's government. Zhu Yousong held a princely rank (3.11), not an office; the Nanjing ministers who carried on and chose him held offices (3.8–3.10). The rule does not say whether a ruling house rank is an office, or whether the office-holder must be the founder rather than the government organs that carry on. This is a rule gap, not an evidence gap.
-- C5, where it breaks: the office-holder (Aegidius, magister militum) broke with the imperial government in 461, fifteen years before the centre ceased (476/480). Opus took the 461 revolt as the transfer, under question 2. The other two held on 5.18 (continuity after Aegidius unclear). The rule does not say what happens when the office-holder's break comes **before** the collapse: whether "without a break" means continuity of land, or continuity of obedience to the centre. Part rule gap, part evidence gap.
+- C3, where it breaks: Codex answered question 1 "no", giving the reason "After Beijing fell, Prince Zhu Yousong was crowned by Nanjing officials". That matches a clause of the contract's question 1 that the trial prompt **left out**: `inheritance.md` lists "**installing** or hosting a member of the source's house after the source ended" as `assertion`; the prompt said only "hosting". So C3 is a conflict between rule A and the installing clause, not silence in the rule. A second wording gap sits inside the prompt: rule A under question 1 says "**someone** who held an office", question 3 says "**H's founder**". Zhu Yousong held a princely rank (3.11); Shi Kefa held the Nanjing ministry of war from 1643 (3.8), before the collapse. (Item 3.10 covers offices after 5 June 1644 and is not evidence of office before the collapse.)
+- C5, where it breaks: the office-holder (Aegidius, magister militum) broke with the imperial government in 461, 15 to 19 years before the centre ceased (476 or 480). Opus took the 461 revolt as the transfer, under question 2. Codex held on 5.18 (continuity after Aegidius unclear); Sonnet on 5.10, 5.14 and 5.18, adding that the sources conflict on Aegidius's stance. The sheet also shows nobody holding a Roman office at the collapse: Aegidius's office ran "until the death of the emperor Majorian in 461" (5.1), a replacement was probably appointed (5.9), and no Roman office is stated for Syagrius (5.16). The rule does not say what happens when the office-holder's break comes **before** the collapse: whether "without a break" means continuity of land, or continuity of obedience to the centre. Part rule gap, part evidence gap.
 
 ## Questions this leaves for the owner (PROPOSED, nothing decided)
 
-1. C3: does the collapse case require the founder to hold an office, or is it enough that S's own organs (an auxiliary capital's ministries) carried on and installed the ruler? And is a princely rank in S's house an office?
+1. C3: when S's own organs (an auxiliary capital's ministries) carry on after the collapse and install a member of S's house, which wins: rule A (handover, the collapse is the transfer) or question 1's installing clause (assertion)? Related: must the office-holder be H's founder (question 3) or anyone who carried on (rule A's "someone")?
 2. C5: if the office-holder broke with S's centre before it collapsed, is the transfer the break (then question 2: was it by force?) or the later collapse?
 
 ## Limits
 
 The designer chose the new cases as collapse candidates and wrote the expectations, and knows the controls. Graders may recognise the cases. Claude graders may have seen project instructions. Three new cases only. Some sheet items record an absence ("none is stated", 3.16, 3.20, 4.12); they were left as written. The Zhu Wen and Romulus Augustulus pages were not read because of rate limits. Sheet quotes were not checked against the pages by anyone other than the librarians.
+
+## Correction after audit
+
+A fresh auditor checked the record on 2026-12-03 after commit c269751. Its blocking finding: the trial prompt dropped "installing" from question 1, so Codex's C3 answer agrees with the contract; C3 and owner question 1 above are restated accordingly. Minor fixes applied: Sonnet's C5 year (476), Codex's stated C3 reason quoted instead of paraphrased, the someone/founder wording gap, item 3.10 dropped as evidence of pre-collapse office, the C5 office gap (5.1, 5.9, 5.16) and "15 to 19 years". The commit message's "Controls hit 3/3" means three of three graders on each control. The auditor found the verdict NOT SETTLED correct, all fifteen other grade cells correct, and eight spot-checked sheet quotes verbatim at the cited revids. The prompt omission also affects the verdict's meaning: the trial tested rule A **without** the installing clause.
 
 ## Files
 
