@@ -34,6 +34,12 @@ Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` and `proposed
 
 12. **`polity_territory.md` Q1, what counts as "held"?** Three wordings were tested blind on 34 Anatolia polities: direct rule (D1), suzerainty included (D2) and majority of the area (D3). D1 and D2 give nearly the same map, with years of 3+ holders at 29% and 28%. D3 gives one holder at a time but leaves 32% of years empty and drops 17 of 29 holders. Graders agreed most under D3 (19/34) and least under D2 (15/34). The proposed Anatolia rows wait on this answer.
 
+## Computed succession strength
+
+Evidence: `prototypes/strength/REPORT.md` (449b9f3 frozen, ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md`, branch `viz-prototype`.
+
+13. **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
+
 ## Branches and worktrees made today
 
 | Branch | Worktree | Tip | Merged into `strata-3d` | Pushed |
@@ -41,6 +47,6 @@ Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` and `proposed
 | `strata-3d` (existing) | `~/code/anagnosis` | this commit | — | no |
 | `rule8-coverage` | `~/code/anagnosis-rule8` | ef794d4 | no | no |
 | `warning-triage` | `~/code/anagnosis-warn` | f4d9b05 | no | no |
-| `viz-prototype` (created after this file) | `~/code/anagnosis-viz` | see its own commits | no | no |
+| `viz-prototype` | `~/code/anagnosis-viz` | see the day digest | no | no |
 
 Older worktrees from earlier sessions (`.claude/worktrees/agent-*` and five prunable ones in an old scratchpad) were not touched.
