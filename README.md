@@ -23,7 +23,7 @@ Polity = Ethnicity (who rules) × Territory (where) × Ideology (why) × Time (w
 
 ### Why it's "legible" — succession carries evidence
 
-Each transition between polities carries an **evidence vector** — did the successor hold the predecessor's territory? share its ethnicity, language, religion? how long was the gap? — and a continuity **strength**. That typing is what turns a pile of dates into a *readable flow*.
+Each transition between polities carries an **evidence vector** — did the successor hold the predecessor's territory? share its ethnicity, language, religion? how long was the gap? — and an if-else **relation** class (continuation, replacement, revival, coexisted, kin, later occupant). That typing is what turns a pile of dates into a *readable flow*.
 
 The floor of the model is the edge that shares **neither people nor land**: an *ahistorical jump* — the thing 4X games wrongly allow. This framework exists to make "Tang Dynasty → Ottoman Empire" *legibly wrong*.
 

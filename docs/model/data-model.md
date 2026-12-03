@@ -49,11 +49,11 @@ Today each edge in `derived/polity_succession.csv` carries a derived **evidence 
 | Column | Meaning |
 |---|---|
 | `shared_territories` / `shared_territory_count` | land carried across the transition |
-| `same_ethnicity` / `related_ethnicity` | people carried across (direct / tree-related) |
+| `same_ethnicity` | people carried across |
 | `same_language` / `same_religion` | cultural continuity axes |
 | `temporal_gap_years` | continuity vs revival |
 | `territorial_direction` | same / expansion / contraction / displacement |
-| `strength` | blended continuity score |
+| `relation` | if-else class: kin, coexisted, continuation, replacement, revival, later_occupant (`graph.md`) |
 
 An edge sharing **neither people nor land** is the ahistorical jump the project exists to forbid (tracked as the `no_people_no_land_edges` plausibility metric).
 

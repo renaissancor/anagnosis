@@ -156,21 +156,20 @@ SELECT
     from_polity_id,
     to_polity_id,
     territorial_direction,
-    CAST(strength AS INTEGER)          AS strength,
+    relation,
     CAST(temporal_gap_years AS INTEGER) AS temporal_gap_years,
     CAST(same_ethnicity AS BOOLEAN)    AS same_ethnicity,
-    CAST(related_ethnicity AS BOOLEAN) AS related_ethnicity,
     CAST(same_language AS BOOLEAN)     AS same_language,
     CAST(same_religion AS BOOLEAN)     AS same_religion,
     shared_territories
 FROM read_csv('derived/polity_succession.csv', auto_detect=true);
 
 INSERT INTO polity_succession
-    (id, from_polity_id, to_polity_id, territorial_direction, strength,
-     temporal_gap_years, same_ethnicity, related_ethnicity,
+    (id, from_polity_id, to_polity_id, territorial_direction, relation,
+     temporal_gap_years, same_ethnicity,
      same_language, same_religion)
-SELECT id, from_polity_id, to_polity_id, territorial_direction, strength,
-       temporal_gap_years, same_ethnicity, related_ethnicity,
+SELECT id, from_polity_id, to_polity_id, territorial_direction, relation,
+       temporal_gap_years, same_ethnicity,
        same_language, same_religion
 FROM _succ;
 

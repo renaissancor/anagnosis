@@ -6,7 +6,7 @@ Node scripts that turn the authored CSVs into the derived and built layers. See
 ```
 code/
   lib/csv.js                  the ONE CSV reader/writer (RFC 4180, LF out)
-  generate-successions.js     csvs/{polity,polity_territory,ethnicity}.csv → derived/polity_succession.csv
+  generate-successions.js     csvs/{polity,polity_territory}.csv → derived/polity_succession.csv
   makejson/
     _taxonomy_from_csv.js     shared: parent_id tree → directory tree of JSON
     ethnicities.js            csvs/ethnicity.csv → data/ethnicity/
@@ -54,8 +54,12 @@ is **only** expressed by `parent_id`.
 ## Succession edges
 
 `generate-successions.js` computes one edge per polity pair from territory
-adjacency (consecutive control of the same territory) plus attribute matches
-(same or related ethnicity, same language, same religion) and temporal gap. It
-writes `derived/polity_succession.csv` with a `strength` score and
-`territorial_direction`. This is derived evidence, not curated judgment; the
-curated inheritance layer is in `csvs/inheritance_*.csv` (`docs/model/inheritance.md`).
+adjacency (consecutive or overlapping control of the same territory) plus
+attribute matches (same ethnicity, same language, same religion). It writes
+`derived/polity_succession.csv` with `territorial_direction` and one `relation`
+class per edge, applied in order: `kin` (no shared territory), `coexisted`
+(gap below -10 years), `continuation` / `replacement` (gap up to 50 years; same
+ethnicity or not), else `revival` / `later_occupant`. Language and religion are
+display flags only (`docs/model/graph.md`). This is derived evidence, not
+curated judgment; the curated inheritance layer is in `csvs/inheritance_*.csv`
+(`docs/model/inheritance.md`).

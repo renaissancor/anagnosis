@@ -17,8 +17,7 @@ const branchNode = (r) => ({
   name: r.name,
   parent: r.parent_id || null,
   description: r.description || null,
-  founded: r.founded || null,
-  status: null
+  founded: r.founded || null
 });
 
 const leafNode = (r) => ({
@@ -33,8 +32,7 @@ const leafNode = (r) => ({
   ancestry: [],
   social_structure: { descent: null, settlement: null },
   population: { total: null, date: new Date().getFullYear().toString() },
-  major_regions: [],
-  status: null
+  major_regions: []
 });
 
 run({ label: 'ethnicities', csvPath: CSV_PATH, dataDir: DATA_DIR, branchNode, leafNode });

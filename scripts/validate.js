@@ -239,6 +239,7 @@ if (!fs.existsSync(succFile)) {
 } else {
   succ = csv.readFile(succFile);
   const seen = new Set();
+  const RELATIONS = new Set(['kin', 'coexisted', 'continuation', 'replacement', 'revival', 'later_occupant']);
   for (const s of succ) {
     const key = `${s.from_polity_id}→${s.to_polity_id}`;
     if (!s.from_polity_id || !s.to_polity_id) { err('succession missing endpoint', JSON.stringify(s)); continue; }
@@ -247,6 +248,7 @@ if (!fs.existsSync(succFile)) {
     if (!ids.polity.has(s.to_polity_id))      err('succession endpoint not a polity', `to ${s.to_polity_id}`);
     if (seen.has(key)) err('duplicate succession edge', key); else seen.add(key);
     for (const t of csv.splitPipe(s.shared_territories)) if (!ids.territory.has(t)) err('shared_territory unresolved', `${key}: ${t}`);
+    if (!RELATIONS.has(s.relation)) err('succession bad relation', `${key}: "${s.relation}"`);
   }
   if (!groups.size) ok(`${succ.length} edges valid`);
 }
@@ -421,7 +423,7 @@ const polityById = new Map(T.polity.map(p => [p.id, p]));
 const plaus = { no_people_no_land_edges: [], gap_over_200: [], start_inversions: [], long_lived_polities: [] };
 for (const e of succ) {
   const key = `${e.from_polity_id} → ${e.to_polity_id}`;
-  if (!csv.toBool(e.same_ethnicity) && !csv.toBool(e.related_ethnicity) && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
+  if (!csv.toBool(e.same_ethnicity) && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
   if (+e.temporal_gap_years > 200) plaus.gap_over_200.push(`${key} (gap ${e.temporal_gap_years}y)`);
   const f = polityById.get(e.from_polity_id), t = polityById.get(e.to_polity_id);
   if (f && t && +t.start_year < +f.start_year) plaus.start_inversions.push(`${key} (${t.start_year} < ${f.start_year})`);
