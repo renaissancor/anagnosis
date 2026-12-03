@@ -26,6 +26,7 @@ A five-minute read of today's work while the owner was away. **No recommendation
 | 10 | Three definitions of "held", blind | Direct rule and suzerainty give nearly the same map; majority leaves 32% of years empty | `prototypes/timeline-bands/proposed/held-definitions.md` |
 | 11 | Strength against curated claims, blind sample | Separates the extremes (Spearman 0.78), not the top 20 (0.11) or the claims | `prototypes/strength/REPORT.md` |
 | 12 | Why `related_ethnicity` is dead | Already known (`graph.md` Q8). The cause is in the code; a repair would add 62 edges | `prototypes/strength/related-ethnicity.md` |
+| 13 | 11 PROPOSED polity rows for the Anatolia holdings | Graders pass 11 and 10 on rule, boundaries, place and novelty; inbound reference passes 3, needs a panel edit for 3, fails 5 | `prototypes/timeline-bands/proposed/polities-anatolia.md` |
 
 ## Branches and worktrees
 
@@ -34,6 +35,6 @@ A five-minute read of today's work while the owner was away. **No recommendation
 | `strata-3d` | `~/code/anagnosis` | this commit | no |
 | `rule8-coverage` | `~/code/anagnosis-rule8` | ef794d4 | no |
 | `warning-triage` | `~/code/anagnosis-warn` | f4d9b05 | no |
-| `viz-prototype` | `~/code/anagnosis-viz` | 33e2650 | no |
+| `viz-prototype` | `~/code/anagnosis-viz` | 0ccc5ff | no |
 
 None of the three side branches is merged into `strata-3d`. Paths in the steps table are relative to `docs/brainstorm/` on their branch, or to the repository root for `prototypes/`.
