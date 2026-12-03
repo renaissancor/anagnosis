@@ -32,8 +32,8 @@ gitignored wholesale without losing authored work.
 
 ```
 csvs/
-  polity.csv              492  the entity tier: id, name, ruling ethnicity/language/religion, government, years, policies, note
-  polity_territory.csv    812  junction: which territory a polity held, when   ← sole source of territory
+  polity.csv              496  the entity tier: id, name, ruling ethnicity/language/religion, government, years, policies, note
+  polity_territory.csv    817  junction: which territory a polity held, when   ← sole source of territory
   polity_dynasty.csv      274  junction: which dynasty ruled a polity, when
   territory.csv            56  macro geographic zones
   dynasty.csv             192  cross-cutting tag (not a tier)
@@ -56,7 +56,8 @@ CSV, so adding a column means updating the schema table there as well as the
 model doc in `docs/model/`.
 
 Every CSV must have a model doc (`docs/model/<concept>.md`) and a consumer in
-layer 2 or 3. A CSV nothing reads is dead data.
+layer 2 or 3. A CSV nothing reads is dead data. Loading into the database
+(`load_csvs.sql`) counts as a consumer (decided 2026-12-03).
 
 **Civilization** is deliberately not a table (see `model/civilization.md`).
 **Succession** has two parts. Each claim is authored and decided individually in

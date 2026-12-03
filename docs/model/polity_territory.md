@@ -25,11 +25,11 @@ No doc defines "held". The junction is described only as "which territory a poli
 
 **Test for a new row (PROPOSED).** Add a row if all of these are true:
 
-1. The polity's own government ruled a substantial part of the zone, by direct rule or by appointing its governors.
-2. It lasted long enough to count as rule. A raid, a campaign, or a passing occupation does not qualify.
+1. The polity's own government ruled some part of the zone, however small, by direct rule or by appointing its governors (decided 2026-12-03).
+2. It held that part, even briefly. An occupation counts; a raid or campaign that held nothing does not (decided 2026-12-03).
 3. The zone is listed in `territory.csv`. Do not invent a zone to fit a polity.
 
-Tributaries, vassals and personal unions have no rule (OPEN 1).
+Tributaries, vassals and personal unions have no rule. Whether an overlord also holds a self-governing vassal's land stays OPEN (question 1).
 
 **What does not belong:**
 
@@ -155,7 +155,7 @@ The reverse case is fine: `manchuria/republic_of_china` ends in 1932 while its p
 
 ### Open questions for the owner
 
-1. **What counts as "held"?** No threshold exists. Do tributaries, vassals, protectorates and personal unions count? Is partial hold enough, given there is no share column?
+1. **What counts as "held"?** PARTLY DECIDED 2026-12-03 (the owner: direct rule, "even a little"; "strictly, even a brief occupation is held, for the data"): direct rule over any part, including a passing occupation; overlap is normal. The polity admission test, not `held`, keeps out hundreds of minor princes (an inbound reference is required). Evidence: branch `viz-prototype`, `prototypes/timeline-bands/proposed/held-definitions.md`. Still open: does an overlord hold a self-governing vassal's land (HRE princes, daimyo)? The original question follows. No threshold exists. Do tributaries, vassals, protectorates and personal unions count? Is partial hold enough, given there is no share column?
 2. **May a row's years exceed the polity's?** If not, the row above needs fixing and a validator check is possible.
 3. ~~`kingdom_of_norway` after 1380.~~ DECIDED: `modern_norway` is a separate polity starting in 1905 (`polity.md` section 8).
 4. **Should the Roman `380` boundary be collapsed?** It would reduce `roman_empire` to one row per zone.
