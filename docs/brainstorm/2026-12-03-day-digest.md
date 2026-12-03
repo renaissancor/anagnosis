@@ -2,7 +2,7 @@
 
 A five-minute read of today's work while the owner was away. **No recommendations; nothing was decided or applied.** `csvs/`, the rules and the generators are unchanged. Every document listed here, this digest included, was audited by a fresh agent and the fixes were applied. The decision brief (step 3) and the owner-decisions list (step 6) were audited last, after the digest was first written; no factual errors were found, and only citation fixes were applied. Nothing is pushed.
 
-**Open decisions:** [owner-decisions list](2026-12-03-owner-decisions.md), items 1–2 and 4–13 (item 3 is withdrawn, open only to objection).
+**Open decisions:** [owner-decisions list](2026-12-03-owner-decisions.md), items 1–2 and 4–14 (item 3 is withdrawn, open only to objection).
 
 ## Three structural findings
 
@@ -26,7 +26,7 @@ A five-minute read of today's work while the owner was away. **No recommendation
 | 10 | Three definitions of "held", blind | Direct rule and suzerainty give nearly the same map; majority leaves 32% of years empty | `prototypes/timeline-bands/proposed/held-definitions.md` |
 | 11 | Strength against curated claims, blind sample | Separates the extremes (Spearman 0.78), not the top 20 (0.11) or the claims | `prototypes/strength/REPORT.md` |
 | 12 | Why `related_ethnicity` is dead | Already known (`graph.md` Q8). The cause is in the code; a repair would add 62 edges | `prototypes/strength/related-ethnicity.md` |
-| 13 | 11 PROPOSED polity rows for the Anatolia holdings | Graders pass 11 and 10 on rule, boundaries, place and novelty; inbound reference passes 3, needs a panel edit for 3, fails 5 | `prototypes/timeline-bands/proposed/polities-anatolia.md` |
+| 13 | 11 PROPOSED polity rows for the Anatolia holdings | Graders pass 11 and 10 on rule, boundaries, place and novelty; inbound reference passes 3, needs a panel edit for 3, fails 5. Two defects logged: Epirus linked to the Antigonid dynasty; two panel ids for Cilician Armenia | `prototypes/timeline-bands/proposed/polities-anatolia.md` |
 
 ## Branches and worktrees
 
