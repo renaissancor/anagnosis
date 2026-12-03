@@ -15,26 +15,34 @@ kingdom_of_great_britain,Kingdom of Great Britain,united_kingdom,United Kingdom 
 thirteen_colonies,Thirteen Colonies,united_states,United States of America,expansion,10,us_east|us_south,2,1,0,1,1,0
 german_empire,German Empire (Deutsches Reich),weimar_republic,Weimar Republic,same,10,germany|prussia,2,1,0,1,1,0
 western_han,Western Han,xin,Xin Dynasty (新),same,10,yangtze|yellow_river,2,1,0,1,1,0
+beiyang_government,Beiyang Government (北洋政府),nationalist_government,Nationalist Government (国民政府),same,10,yangtze|yellow_river,2,1,0,1,1,0
 viceroyalty_of_new_granada,Viceroyalty of New Granada,gran_colombia,Gran Colombia,same,10,andes|caribbean,2,1,0,1,1,0
 venezuela,Republic of Venezuela,colombia,Republic of Colombia,same,10,andes|caribbean,2,1,0,1,1,0
 portuguese_brazil,Portuguese Brazil,empire_of_brazil,Empire of Brazil,same,10,patagonia|amazonia,2,1,0,1,1,0
 empire_of_brazil,Empire of Brazil,republic_of_brazil,Federative Republic of Brazil,same,10,patagonia|amazonia,2,1,0,1,1,0
 achaemenid_empire,Achaemenid Empire,macedonian_empire,Macedonian Empire (Alexander),contraction,9,anatolia|egypt|iran_plateau|khorasan|levant|mesopotamia|transoxiana,7,0,0,0,0,-6
 macedonian_empire,Macedonian Empire (Alexander),seleucid_empire,Seleucid Empire,contraction,9,anatolia|iran_plateau|levant|mesopotamia,4,1,0,0,1,11
+byzantine_empire,Byzantine Empire,trebizond_empire,Empire of Trebizond,contraction,9,anatolia,1,1,0,1,1,0
 kingdom_of_italy,Kingdom of Italy,italian_albania,Italian Albania,contraction,9,balkans,1,1,0,1,1,-7
 muhammad_ali_dynasty,Muhammad Ali dynasty,republic_of_egypt,Republic of Egypt,contraction,9,egypt,1,1,0,1,1,-1
 maurya_empire,Maurya Empire,shunga_dynasty,Shunga Dynasty,contraction,9,ganges_plain,1,1,0,1,1,0
 kingdom_of_prussia,Kingdom of Prussia,weimar_republic,Weimar Republic,contraction,9,germany|prussia,2,1,0,1,0,0
+nazi_germany,Nazi Germany (Third Reich),federal_republic_germany,Federal Republic of Germany,contraction,9,germany,1,1,0,1,1,4
+nazi_germany,Nazi Germany (Third Reich),east_germany,German Democratic Republic (East Germany),contraction,9,germany,1,1,0,1,1,4
 sassanid_empire,Sassanid Empire,dabuyid_dynasty,Dabuyid Dynasty,contraction,9,iran_plateau,1,1,0,1,1,-9
 sassanid_empire,Sassanid Empire,bavandid_dynasty,Bavandid Dynasty,contraction,9,iran_plateau,1,1,0,1,1,0
 ilkhanate,Ilkhanate,jalayirid_sultanate,Jalayirid Sultanate,contraction,9,iran_plateau|mesopotamia,2,1,0,1,0,0
 carolingian_empire,Frankish Kingdom / Carolingian Empire,principality_of_salerno,Principality of Salerno,contraction,9,italy,1,1,0,1,1,8
 kingdom_of_italy,Kingdom of Italy,italian_republic,Italian Republic,contraction,9,italy,1,1,0,1,1,0
+soviet_union,Soviet Union,russian_federation,Russian Federation,contraction,9,kievan_rus,1,1,0,1,1,0
 goguryeo,Goguryeo,unified_silla,Unified Silla,contraction,9,korean_peninsula,1,1,0,1,1,0
 republic_of_china,Republic of China,manchukuo,Manchukuo,contraction,9,manchuria,1,1,0,1,1,0
 almoravid_dynasty,Almoravid Dynasty,banu_ghaniya,Banu Ghaniya,contraction,9,north_africa,1,1,0,1,1,1
 western_jin,Western Jin Dynasty,eastern_jin,Eastern Jin Dynasty,contraction,9,yangtze,1,1,0,1,1,1
 northern_song,Northern Song Dynasty,southern_song,Southern Song Dynasty,contraction,9,yangtze,1,1,0,1,1,0
+beiyang_government,Beiyang Government (北洋政府),wuhan_government,Wuhan Government (武汉政府),contraction,9,yangtze,1,1,0,1,1,-1
+beiyang_government,Beiyang Government (北洋政府),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),contraction,9,yangtze,1,1,0,1,1,3
+nationalist_government,Nationalist Government (国民政府),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),contraction,9,yangtze,1,1,0,1,1,-9
 xin,Xin Dynasty (新),xuan_han,Xuan Han (玄汉),contraction,9,yellow_river,1,1,0,1,1,0
 northern_wei,Northern Wei tributary,western_wei,Western Wei / Northern Zhou tributary,contraction,9,yellow_river,1,1,0,1,1,0
 chile,Republic of Chile,peru,Republic of Peru,contraction,9,andes,1,1,0,1,1,0
@@ -59,6 +67,7 @@ hotak_dynasty,Hotak Dynasty,durrani_empire,Durrani Empire,expansion,9,khorasan,1
 kingdom_of_jordan,Hashemite Kingdom of Jordan,united_arab_republic,United Arab Republic,expansion,9,levant,1,1,0,1,1,0
 manchukuo,Manchukuo,peoples_republic_of_china,People's Republic of China,expansion,9,manchuria,1,1,0,1,1,4
 chen,Chen Dynasty (陈),sui_dynasty,Sui Dynasty,expansion,9,yangtze,1,1,0,1,1,-8
+wuhan_government,Wuhan Government (武汉政府),nationalist_government,Nationalist Government (国民政府),expansion,9,yangtze,1,1,0,1,1,1
 shang_dynasty,Shang Dynasty,zhou_dynasty,Zhou Dynasty,expansion,9,yellow_river,1,1,0,1,1,0
 western_zhou,Western Zhou (西周),eastern_zhou,Eastern Zhou (东周),expansion,9,yellow_river,1,1,0,1,1,1
 cao_wei,Cao Wei,western_jin,Western Jin Dynasty,expansion,9,yellow_river,1,1,0,1,1,0
@@ -70,6 +79,7 @@ bolivia,Republic of Bolivia,colombia,Republic of Colombia,expansion,9,andes,1,1,
 ecuador,Republic of Ecuador,venezuela,Republic of Venezuela,expansion,9,andes,1,1,0,1,1,0
 ecuador,Republic of Ecuador,colombia,Republic of Colombia,expansion,9,andes,1,1,0,1,1,0
 rupert_land,Rupert's Land (Hudson's Bay Company),dominion_of_canada,Dominion of Canada,expansion,9,western_canada,1,1,0,1,1,-3
+hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),saudi_arabia,Kingdom of Saudi Arabia,same,9,arabia,1,1,0,1,1,6
 saudi_arabia,Kingdom of Saudi Arabia,republic_of_yemen,Republic of Yemen,same,9,arabia,1,1,0,1,1,0
 croatian_principality,Croatian Principality,croatian_kingdom,Croatian Kingdom,same,9,balkans,1,1,0,1,1,0
 chalukya_dynasty,Chalukya Dynasty (Badami),rashtrakuta_dynasty,Rashtrakuta Dynasty,same,9,deccan,1,1,0,1,1,-4
@@ -112,7 +122,8 @@ liu_song,Liu Song (刘宋),southern_qi,Southern Qi (南齐),same,9,yangtze,1,1,0
 southern_qi,Southern Qi (南齐),liang,Liang Dynasty (梁),same,9,yangtze,1,1,0,1,1,0
 liang,Liang Dynasty (梁),chen,Chen Dynasty (陈),same,9,yangtze,1,1,0,1,1,0
 sui_dynasty,Sui Dynasty,tang_dynasty,Tang Dynasty,same,9,yangtze|yellow_river,2,1,0,1,0,0
-beiyang_government,Beiyang Government (北洋政府),nationalist_government,Nationalist Government (国民政府),same,9,yangtze|yellow_river,2,1,0,1,0,0
+wuhan_government,Wuhan Government (武汉政府),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),same,9,yangtze,1,1,0,1,1,4
+chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),same,9,yangtze,1,1,0,1,1,3
 shang_dynasty,Shang Dynasty,western_zhou,Western Zhou (西周),same,9,yellow_river,1,1,0,1,1,0
 later_jin,Later Jin,later_han,Later Han,same,9,yellow_river,1,1,0,1,1,0
 ifat_sultanate,Ifat Sultanate,adal_sultanate,Adal Sultanate,same,9,horn_of_africa,1,1,0,1,1,0
@@ -136,8 +147,6 @@ pratihara_dynasty,Pratihara Dynasty,gajapati_dynasty,Gajapati Dynasty (Odisha),c
 habsburg_monarchy,Habsburg Monarchy,weimar_republic,Weimar Republic,contraction,8,germany,1,1,0,1,0,0
 kingdom_of_prussia,Kingdom of Prussia,german_empire,German Empire (Deutsches Reich),contraction,8,germany|prussia,2,1,0,1,0,-47
 kingdom_of_prussia,Kingdom of Prussia,nazi_germany,Nazi Germany (Third Reich),contraction,8,germany|prussia,2,1,0,1,0,15
-nazi_germany,Nazi Germany (Third Reich),federal_republic_germany,Federal Republic of Germany,contraction,8,germany,1,1,0,1,0,4
-nazi_germany,Nazi Germany (Third Reich),east_germany,German Democratic Republic (East Germany),contraction,8,germany,1,1,0,1,0,4
 kushan_empire,Kushan Empire,kidarites,Kidarites,contraction,8,indus_valley|khorasan|transoxiana,3,1,0,0,1,-15
 ghaznavid_empire,Ghaznavid Empire,delhi_sultanate,Delhi Sultanate,contraction,8,indus_valley|punjab,2,1,0,1,0,20
 saffarid_dynasty,Saffarid Dynasty,kakuyid_dynasty,Kakuyid Dynasty,contraction,8,iran_plateau,1,1,0,1,0,5
@@ -147,16 +156,14 @@ kingdom_of_italy,Kingdom of Italy,italian_social_republic,Italian Social Republi
 empire_of_japan,Empire of Japan (Meiji),modern_japan,Modern Japan (Postwar),contraction,8,japanese_archipelago,1,1,0,1,0,0
 macedonian_empire,Macedonian Empire (Alexander),greco_bactrian_kingdom,Greco-Bactrian Kingdom,contraction,8,khorasan|transoxiana,2,1,0,1,1,67
 kushan_empire,Kushan Empire,hephthalites,Hephthalites,contraction,8,khorasan|transoxiana,2,1,0,1,1,65
-soviet_union,Soviet Union,russian_federation,Russian Federation,contraction,8,kievan_rus,1,1,0,1,0,0
 united_arab_republic,United Arab Republic,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),contraction,8,levant,1,1,0,1,0,2
 mongol_empire,Mongol Empire,yuan_dynasty,Yuan Dynasty,contraction,8,manchuria|yangtze|yellow_river,3,1,0,1,0,-97
 first_turkic_khaganate,First Türkic Empire,xueyantuo,Xueyantuo,contraction,8,mongolian_plateau,1,1,0,1,1,25
 almohad_caliphate,Almohad Caliphate,hafsid_dynasty,Hafsid Dynasty,contraction,8,north_africa,1,1,0,1,1,-40
 almohad_caliphate,Almohad Caliphate,marinid_dynasty,Marinid Dynasty,contraction,8,north_africa,1,1,0,1,1,-25
 seljuk_empire,Seljuk Empire,khwarazmian_empire,Khwarazmian Empire,contraction,8,transoxiana,1,1,0,1,0,6
-beiyang_government,Beiyang Government (北洋政府),wuhan_government,Wuhan Government (武汉政府),contraction,8,yangtze,1,1,0,1,0,-1
-beiyang_government,Beiyang Government (北洋政府),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),contraction,8,yangtze,1,1,0,1,0,3
-nationalist_government,Nationalist Government (国民政府),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),contraction,8,yangtze,1,1,0,1,0,-9
+beiyang_government,Beiyang Government (北洋政府),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),contraction,8,yangtze,1,1,0,1,1,12
+nationalist_government,Nationalist Government (国民政府),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),contraction,8,yangtze,1,1,0,1,1,-18
 western_han,Western Han,xuan_han,Xuan Han (玄汉),contraction,8,yellow_river,1,1,0,1,1,14
 kingdom_of_france,Kingdom of France,angevin_empire,Angevin Empire,expansion,8,aquitaine|gaul,2,1,0,1,1,-638
 hungarian_grand_principality,Hungarian Grand Principality,hungary,Hungary,expansion,8,hungary,1,1,0,1,0,0
@@ -169,11 +176,9 @@ zirid_dynasty,Zirid Dynasty,almohad_caliphate,Almohad Caliphate,expansion,8,nort
 pakistan,Pakistan,republic_of_india,Republic of India,expansion,8,punjab,1,1,0,1,0,0
 eastern_wu,Eastern Wu,western_jin,Western Jin Dynasty,expansion,8,yangtze,1,1,0,1,1,-15
 liang,Liang Dynasty (梁),sui_dynasty,Sui Dynasty,expansion,8,yangtze,1,1,0,1,1,24
-wuhan_government,Wuhan Government (武汉政府),nationalist_government,Nationalist Government (国民政府),expansion,8,yangtze,1,1,0,1,0,1
 later_zhou,Later Zhou (后周),song_dynasty,Song Dynasty,expansion,8,yellow_river,1,1,0,1,0,0
 later_zhou,Later Zhou (后周),northern_song,Northern Song Dynasty,expansion,8,yellow_river,1,1,0,1,0,0
 odoacer_kingdom,Kingdom of Odoacer,carolingian_empire,Frankish Kingdom / Carolingian Empire,expansion,8,,0,1,0,1,1,-7
-hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),saudi_arabia,Kingdom of Saudi Arabia,same,8,arabia,1,1,0,1,0,6
 republic_of_venice,Venice,kingdom_of_italy,Kingdom of Italy,same,8,balkans|italy,2,1,0,1,1,64
 principality_of_wallachia,Principality of Wallachia,kingdom_of_romania,Kingdom of Romania,same,8,balkans,1,1,0,1,1,22
 principality_of_moldavia,Principality of Moldavia,kingdom_of_romania,Kingdom of Romania,same,8,balkans,1,1,0,1,1,22
@@ -208,8 +213,7 @@ liu_song,Liu Song (刘宋),liang,Liang Dynasty (梁),same,8,yangtze,1,1,0,1,1,23
 sui_dynasty,Sui Dynasty,wu_zhou,Wu Zhou (武周),same,8,yangtze|yellow_river,2,1,0,1,1,72
 beiyang_government,Beiyang Government (北洋政府),chinese_empire,Empire of China (Yuan Shikai) (中华帝国),same,8,yangtze|yellow_river,2,1,0,1,0,-13
 chinese_empire,Empire of China (Yuan Shikai) (中华帝国),nationalist_government,Nationalist Government (国民政府),same,8,yangtze|yellow_river,2,1,0,1,0,12
-wuhan_government,Wuhan Government (武汉政府),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),same,8,yangtze,1,1,0,1,0,4
-chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),same,8,yangtze,1,1,0,1,0,3
+wuhan_government,Wuhan Government (武汉政府),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),same,8,yangtze,1,1,0,1,1,13
 cao_wei,Cao Wei,shu_han,Shu Han,same,8,yellow_river,1,1,0,1,1,-44
 later_liang,Later Liang / Northern Liang,later_jin,Later Jin,same,8,yellow_river,1,1,0,1,1,13
 later_liang,Later Liang / Northern Liang,later_han,Later Han,same,8,yellow_river,1,1,0,1,1,24
@@ -266,11 +270,9 @@ ming_dynasty,Ming Dynasty,southern_ming,Southern Ming (南明),contraction,7,yan
 republic_of_china,Republic of China,beiyang_government,Beiyang Government (北洋政府),contraction,7,yangtze|yellow_river,2,1,0,0,0,0
 republic_of_china,Republic of China,chinese_empire,Empire of China (Yuan Shikai) (中华帝国),contraction,7,yangtze|yellow_river,2,1,0,0,0,0
 republic_of_china,Republic of China,nationalist_government,Nationalist Government (国民政府),contraction,7,yangtze|yellow_river,2,1,0,0,0,0
-beiyang_government,Beiyang Government (北洋政府),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),contraction,7,yangtze,1,1,0,1,0,12
 chinese_empire,Empire of China (Yuan Shikai) (中华帝国),wuhan_government,Wuhan Government (武汉政府),contraction,7,yangtze,1,1,0,1,0,11
 chinese_empire,Empire of China (Yuan Shikai) (中华帝国),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),contraction,7,yangtze,1,1,0,1,0,15
 chinese_empire,Empire of China (Yuan Shikai) (中华帝国),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),contraction,7,yangtze,1,1,0,1,0,24
-nationalist_government,Nationalist Government (国民政府),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),contraction,7,yangtze,1,1,0,1,0,-18
 zhou_dynasty,Zhou Dynasty,western_zhou,Western Zhou (西周),contraction,7,yellow_river,1,1,0,1,1,-790
 tang_dynasty,Tang Dynasty,later_tang,Later Tang (后唐),contraction,7,yellow_river,1,1,0,1,0,16
 tang_dynasty,Tang Dynasty,later_zhou,Later Zhou (后周),contraction,7,yellow_river,1,1,0,1,0,44
@@ -328,6 +330,7 @@ rupert_land,Rupert's Land (Hudson's Bay Company),united_states,United States of 
 rupert_land,Rupert's Land (Hudson's Bay Company),canada,Canada,expansion,7,western_canada,1,1,0,1,1,112
 jamestown_colony,Jamestown Colony,thirteen_colonies,Thirteen Colonies,expansion,7,,0,1,0,1,1,-17
 ziyadid_dynasty,Ziyadid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,same,7,arabia,1,1,0,1,0,29
+hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),republic_of_yemen,Republic of Yemen,same,7,arabia,1,1,0,1,1,64
 macedonian_kingdom,Macedonian Kingdom,kingdom_of_epirus,Kingdom of Epirus,same,7,balkans,1,1,0,1,1,-302
 second_bulgarian_empire,Second Bulgarian Empire,serbian_empire,Serbian Empire (Nemanjić Dynasty),same,7,balkans,1,1,0,1,1,-206
 second_bulgarian_empire,Second Bulgarian Empire,bosnian_kingdom,Bosnian Kingdom,same,7,balkans,1,1,0,1,0,-19
@@ -412,7 +415,6 @@ southern_qi,Southern Qi (南齐),chen,Chen Dynasty (陈),same,7,yangtze,1,1,0,1,
 tang_dynasty,Tang Dynasty,wu_zhou,Wu Zhou (武周),same,7,yangtze|yellow_river,2,1,0,1,0,-217
 tang_dynasty,Tang Dynasty,song_dynasty,Song Dynasty,same,7,yangtze|yellow_river,2,1,0,1,0,53
 tang_dynasty,Tang Dynasty,northern_song,Northern Song Dynasty,same,7,yangtze|yellow_river,2,1,0,1,0,53
-wuhan_government,Wuhan Government (武汉政府),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),same,7,yangtze,1,1,0,1,0,13
 later_liang,Later Liang / Northern Liang,later_tang,Later Tang (后唐),same,7,yellow_river,1,1,0,0,1,0
 later_tang,Later Tang (后唐),later_jin,Later Jin,same,7,yellow_river,1,1,0,0,1,-1
 later_tang,Later Tang (后唐),later_han,Later Han,same,7,yellow_river,1,1,0,0,1,10
@@ -423,6 +425,7 @@ viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,chile,Republic of
 gran_colombia,Gran Colombia,venezuela,Republic of Venezuela,same,7,andes|caribbean,2,0,0,1,1,-1
 gran_colombia,Gran Colombia,colombia,Republic of Colombia,same,7,andes|caribbean,2,0,0,1,1,0
 north_korea,Democratic People's Republic of Korea (North Korea),south_korea,Republic of Korea (South Korea),same,7,,0,1,0,1,0,0
+east_germany,German Democratic Republic (East Germany),federal_republic_germany,Federal Republic of Germany,same,7,,0,1,0,1,1,-41
 ottoman_empire,Ottoman Empire,republic_of_turkey,Republic of Turkey,contraction,6,anatolia,1,1,0,0,0,1
 byzantine_empire,Byzantine Empire,despotate_of_epirus,Despotate of Epirus,contraction,6,balkans,1,0,0,1,1,1
 hephthalites,Hephthalites,avar_khaganate,Avar Khaganate,contraction,6,central_asian_steppe,1,1,0,0,0,8
@@ -487,6 +490,7 @@ new_spain,Viceroyalty of New Spain,colombia,Republic of Colombia,contraction,6,c
 venezuela,Republic of Venezuela,cuba,Republic of Cuba,contraction,6,caribbean,1,0,0,1,1,0
 colombia,Republic of Colombia,cuba,Republic of Cuba,contraction,6,caribbean,1,0,0,1,1,0
 seljuk_empire,Seljuk Empire,timurid_empire,Timurid Empire,contraction,6,,0,1,0,1,1,176
+later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),trebizond_empire,Empire of Trebizond,contraction,6,,0,1,0,1,1,-249
 carolingian_empire,Frankish Kingdom / Carolingian Empire,ostrogothic_kingdom,Ostrogothic Kingdom of Italy,contraction,6,,0,1,0,1,1,-350
 carolingian_empire,Frankish Kingdom / Carolingian Empire,lombard_kingdom,Kingdom of the Lombards,contraction,6,,0,1,0,1,1,-275
 carolingian_empire,Frankish Kingdom / Carolingian Empire,lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,contraction,6,,0,1,0,1,1,-273
@@ -534,7 +538,6 @@ southern_qi,Southern Qi (南齐),wu_zhou,Wu Zhou (武周),expansion,6,,0,1,0,1,1
 gupta_empire,Gupta Empire,pratihara_dynasty,Pratihara Dynasty,expansion,6,,0,1,0,1,1,180
 kingdom_of_egypt,Kingdom of Egypt,muhammad_ali_dynasty,Muhammad Ali dynasty,expansion,6,,0,1,0,1,1,-147
 jamestown_colony,Jamestown Colony,united_states,United States of America,expansion,6,,0,1,0,1,1,152
-hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),republic_of_yemen,Republic of Yemen,same,6,arabia,1,1,0,1,0,64
 holy_roman_empire,Holy Roman Empire,habsburg_monarchy,Habsburg Monarchy,same,6,bohemia|germany,2,1,0,0,1,-368
 karabakh_khanate,Karabakh Khanate,azerbaijan_peoples_government,Azerbaijan Peoples Government,same,6,caucasus,1,1,0,1,0,123
 uyghur_khaganate,Uyghur Khaganate,kara_khanid_khanate,Kara-Khanid Khanate,same,6,central_asian_steppe,1,1,0,0,0,0
@@ -622,7 +625,6 @@ ritsuryo_japan,Ritsuryō Japan (律令国家),southern_court,Southern Court (南
 southern_court,Southern Court (南朝),oda_toyotomi_government,Oda-Toyotomi Government (織豊政権),same,6,,0,1,0,1,1,181
 first_bulgarian_empire,First Bulgarian Empire,second_bulgarian_empire,Second Bulgarian Empire,same,6,,0,1,0,1,1,167
 first_bulgarian_empire,First Bulgarian Empire,serbian_empire,Serbian Empire (Nemanjić Dynasty),same,6,,0,1,0,1,1,172
-east_germany,German Democratic Republic (East Germany),federal_republic_germany,Federal Republic of Germany,same,6,,0,1,0,1,0,-41
 achaemenid_empire,Achaemenid Empire,seleucid_empire,Seleucid Empire,contraction,5,anatolia|iran_plateau|levant|mesopotamia,4,0,0,0,0,18
 seleucid_empire,Seleucid Empire,kingdom_of_lysimachus,Kingdom of Lysimachus (Thrace),contraction,5,anatolia,1,1,0,0,1,-243
 austrian_empire,Austrian Empire,kingdom_of_italy,Kingdom of Italy,contraction,5,balkans|italy,2,0,0,0,1,-6
@@ -717,6 +719,7 @@ wusun,Wusun,hephthalites,Hephthalites,expansion,5,central_asian_steppe,1,1,0,0,0
 rouran_khaganate,Rouran Khaganate,first_turkic_khaganate,First Türkic Empire,expansion,5,central_asian_steppe|mongolian_plateau,2,0,0,0,1,-3
 hephthalites,Hephthalites,first_turkic_khaganate,First Türkic Empire,expansion,5,central_asian_steppe|khorasan|transoxiana,3,0,0,0,0,-8
 chagatai_khanate,Chagatai Khanate,golden_horde,Golden Horde,expansion,5,central_asian_steppe,1,1,0,0,1,-105
+turkestan_assr,Turkestan ASSR,soviet_union,Soviet Union,expansion,5,central_asian_steppe|transoxiana,2,0,0,0,1,-2
 maratha_empire,Maratha Empire,republic_of_india,Republic of India,expansion,5,deccan,1,1,0,0,1,129
 mamluk_sultanate,Mamluk Sultanate,ottoman_empire,Ottoman Empire,expansion,5,egypt|levant,2,1,0,0,0,-218
 bengal_sultanate,Bengal Sultanate,mughal_empire,Mughal Empire,expansion,5,ganges_plain,1,1,0,0,0,-50
@@ -1226,10 +1229,10 @@ himyarite_kingdom,Himyarite Kingdom,umayyad_caliphate,Umayyad Caliphate,expansio
 kingdom_of_england,Kingdom of England,united_kingdom,United Kingdom of Great Britain and Ireland,expansion,4,britannia,1,1,0,0,0,94
 rawwadid_dynasty,Rawwadid Dynasty,eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),expansion,4,caucasus,1,0,0,1,1,65
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),ottoman_empire,Ottoman Empire,expansion,4,caucasus,1,1,0,0,0,74
+transcaucasian_democratic_federative_republic,Transcaucasian Democratic Federative Republic,soviet_union,Soviet Union,expansion,4,caucasus,1,0,0,0,1,4
 kangju,Kangju,xianbei,Xianbei,expansion,4,central_asian_steppe,1,1,0,0,0,-307
 hunnic_empire,Hunnic Empire,first_turkic_khaganate,First Türkic Empire,expansion,4,central_asian_steppe,1,0,0,1,1,99
 kara_khanid_khanate,Kara-Khanid Khanate,mongol_empire,Mongol Empire,expansion,4,central_asian_steppe|transoxiana,2,0,0,0,0,-6
-turkestan_assr,Turkestan ASSR,soviet_union,Soviet Union,expansion,4,central_asian_steppe|transoxiana,2,0,0,0,0,-2
 ptolemaic_egypt,Ptolemaic Kingdom,roman_empire,Roman Empire,expansion,4,egypt|levant,2,0,0,0,0,3
 jaunpur_sultanate,Jaunpur Sultanate,sur_empire,Sur Empire,expansion,4,ganges_plain,1,0,0,1,1,61
 holy_roman_empire,Holy Roman Empire,french_first_empire,French First Empire,expansion,4,germany|italy,2,0,0,0,0,-2
@@ -1436,6 +1439,7 @@ sajid_dynasty,Sajid dynasty,rawwadid_dynasty,Rawwadid Dynasty,contraction,3,cauc
 ottoman_empire,Ottoman Empire,transcaucasian_democratic_federative_republic,Transcaucasian Democratic Federative Republic,contraction,3,caucasus,1,0,0,0,0,-4
 ottoman_empire,Ottoman Empire,soviet_union,Soviet Union,contraction,3,caucasus,1,0,0,0,0,0
 russian_empire,Russian Empire,transcaucasian_democratic_federative_republic,Transcaucasian Democratic Federative Republic,contraction,3,caucasus,1,0,0,0,0,1
+soviet_union,Soviet Union,azerbaijan_peoples_government,Azerbaijan Peoples Government,contraction,3,caucasus,1,0,0,0,1,-46
 xianbei,Xianbei,rouran_khaganate,Rouran Khaganate,contraction,3,central_asian_steppe|mongolian_plateau,2,0,0,0,1,96
 maurya_empire,Maurya Empire,satavahana_empire,Satavahana Empire,contraction,3,deccan,1,0,0,0,1,-45
 mughal_empire,Mughal Empire,republic_of_india,Republic of India,contraction,3,deccan|ganges_plain|punjab,3,0,0,0,0,90
@@ -1550,6 +1554,7 @@ vandal_kingdom,Vandal Kingdom of North Africa,lombard_duchy_of_benevento,Lombard
 chalukya_dynasty,Chalukya Dynasty (Badami),pratihara_dynasty,Pratihara Dynasty,displacement,3,,0,0,0,1,0,-27
 pratihara_dynasty,Pratihara Dynasty,hoysala_dynasty,Hoysala Empire,displacement,3,,0,0,0,1,0,-30
 first_turkic_khaganate,First Türkic Empire,khazar_khaganate,Khazar Khaganate,displacement,3,,0,0,0,1,0,47
+bagratid_armenia,Bagratid Armenia,cilician_armenia,Cilician Armenia,displacement,3,,0,0,0,1,0,16
 rashidun_caliphate,Rashidun Caliphate,al_andalus,Al-Andalus,displacement,3,,0,0,0,1,0,50
 al_andalus,Al-Andalus,wattasid_dynasty,Wattasid Dynasty,displacement,3,,0,0,0,1,0,-20
 al_andalus,Al-Andalus,funj_sultanate,Funj Sultanate,displacement,3,,0,0,0,1,0,12
@@ -1742,7 +1747,9 @@ confederate_states,Confederate States of America,hawaii_republic,Republic of Haw
 dominion_of_canada,Dominion of Canada,british_military_administration,British Military Administration,displacement,3,,0,0,0,1,0,-39
 hawaii_republic,Republic of Hawaiʻi,british_military_administration,British Military Administration,displacement,3,,0,0,0,1,0,45
 british_military_administration,British Military Administration,canada,Canada,displacement,3,,0,0,0,1,0,31
+lydia,Lydia,achaemenid_empire,Achaemenid Empire,expansion,3,anatolia,1,0,0,0,0,-4
 seleucid_empire,Seleucid Empire,roman_empire,Roman Empire,expansion,3,anatolia|levant,2,0,0,0,0,36
+cilician_armenia,Cilician Armenia,aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,3,anatolia,1,0,0,0,0,3
 latin_empire,Latin Empire,ilkhanate,Ilkhanate,expansion,3,anatolia,1,0,0,0,0,-5
 latin_empire,Latin Empire,ottoman_empire,Ottoman Empire,expansion,3,anatolia|balkans,2,0,0,0,0,38
 republic_of_venice,Venice,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,3,balkans|italy,2,0,0,0,1,70
@@ -1754,7 +1761,6 @@ principality_of_moldavia,Principality of Moldavia,kingdom_of_italy,Kingdom of It
 principality_of_moldavia,Principality of Moldavia,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,3,balkans,1,0,0,0,0,8
 kingdom_of_italy,Kingdom of Italy,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,3,balkans|italy,2,0,0,0,1,-79
 kingdom_of_urartu,Kingdom of Urartu,achaemenid_empire,Achaemenid Empire,expansion,3,caucasus,1,0,0,0,1,40
-transcaucasian_democratic_federative_republic,Transcaucasian Democratic Federative Republic,soviet_union,Soviet Union,expansion,3,caucasus,1,0,0,0,0,4
 western_xia,Western Xia (Tangut Empire),chagatai_khanate,Chagatai Khanate,expansion,3,central_asian_steppe,1,0,0,0,0,-1
 qara_khitai,Qara Khitai (Western Liao),mongol_empire,Mongol Empire,expansion,3,central_asian_steppe|transoxiana,2,0,0,0,0,-12
 kazakh_khanate,Kazakh Khanate,russian_empire,Russian Empire,expansion,3,central_asian_steppe,1,0,0,0,0,-10
@@ -1882,6 +1888,7 @@ albanian_kingdom,Albanian Kingdom,independent_state_of_croatia,Independent State
 albanian_kingdom,Albanian Kingdom,sfr_yugoslavia,SFR Yugoslavia,same,3,balkans,1,0,0,0,0,6
 italian_albania,Italian Albania,sfr_yugoslavia,SFR Yugoslavia,same,3,balkans,1,0,0,0,0,2
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),chobanid_dynasty,Chobanid dynasty,same,3,caucasus|iran_plateau,2,0,0,0,1,110
+transcaucasian_democratic_federative_republic,Transcaucasian Democratic Federative Republic,azerbaijan_peoples_government,Azerbaijan Peoples Government,same,3,caucasus,1,0,0,0,1,27
 rouran_khaganate,Rouran Khaganate,avar_khaganate,Avar Khaganate,same,3,central_asian_steppe,1,0,0,0,1,13
 rouran_khaganate,Rouran Khaganate,second_turkic_khaganate,Second Türkic Khaganate,same,3,central_asian_steppe|mongolian_plateau,2,0,0,0,1,127
 kara_khanid_khanate,Kara-Khanid Khanate,chagatai_khanate,Chagatai Khanate,same,3,central_asian_steppe|transoxiana,2,0,0,0,0,14
@@ -2028,7 +2035,6 @@ khazar_khaganate,Khazar Khaganate,rawwadid_dynasty,Rawwadid Dynasty,contraction,
 ottoman_empire,Ottoman Empire,azerbaijan_peoples_government,Azerbaijan Peoples Government,contraction,2,caucasus,1,0,0,0,0,23
 safavid_empire,Safavid Empire,karabakh_khanate,Karabakh Khanate,contraction,2,caucasus,1,0,0,0,0,11
 russian_empire,Russian Empire,azerbaijan_peoples_government,Azerbaijan Peoples Government,contraction,2,caucasus,1,0,0,0,0,28
-soviet_union,Soviet Union,azerbaijan_peoples_government,Azerbaijan Peoples Government,contraction,2,caucasus,1,0,0,0,0,-46
 xiongnu,Xiongnu Confederation,wusun,Wusun,contraction,2,central_asian_steppe,1,0,0,0,1,-293
 hephthalites,Hephthalites,turgesh_khaganate,Turgesh Khaganate,contraction,2,central_asian_steppe|transoxiana,2,0,0,0,0,139
 golden_horde,Golden Horde,kazakh_khanate,Kazakh Khanate,contraction,2,central_asian_steppe,1,0,0,0,0,-37
@@ -2265,7 +2271,9 @@ byzantine_empire,Byzantine Empire,byzantine_sicilian_theme,Byzantine Sicilian Th
 byzantine_empire,Byzantine Empire,byzantine_exarchate_of_ravenna,Byzantine Exarchate of Ravenna,displacement,2,,0,0,0,1,0,-620
 byzantine_empire,Byzantine Empire,byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,displacement,2,,0,0,0,1,0,-239
 byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),displacement,2,,0,0,0,1,0,133
+byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,trebizond_empire,Empire of Trebizond,displacement,2,,0,0,0,1,0,133
 byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,despotate_of_epirus,Despotate of Epirus,displacement,2,,0,0,0,1,0,134
+trebizond_empire,Empire of Trebizond,despotate_of_epirus,Despotate of Epirus,displacement,2,,0,0,0,1,0,-256
 later_tang,Later Tang (后唐),southern_song,Southern Song Dynasty,displacement,2,,0,0,0,1,0,190
 later_zhou,Later Zhou (后周),southern_song,Southern Song Dynasty,displacement,2,,0,0,0,1,0,167
 rashidun_caliphate,Rashidun Caliphate,muhallabid_governors,Muhallabid governors,displacement,2,,0,0,0,1,0,110
@@ -2987,7 +2995,6 @@ kingdom_of_greece,Kingdom of Greece,italian_albania,Italian Albania,same,2,balka
 kingdom_of_greece,Kingdom of Greece,independent_state_of_croatia,Independent State of Croatia,same,2,balkans,1,0,0,0,0,-32
 kingdom_of_greece,Kingdom of Greece,sfr_yugoslavia,SFR Yugoslavia,same,2,balkans,1,0,0,0,0,-28
 kingdom_of_romania,Kingdom of Romania,albanian_kingdom,Albanian Kingdom,same,2,balkans,1,0,0,0,0,-19
-transcaucasian_democratic_federative_republic,Transcaucasian Democratic Federative Republic,azerbaijan_peoples_government,Azerbaijan Peoples Government,same,2,caucasus,1,0,0,0,0,27
 rouran_khaganate,Rouran Khaganate,turgesh_khaganate,Turgesh Khaganate,same,2,central_asian_steppe,1,0,0,0,1,144
 avar_khaganate,Avar Khaganate,kara_khanid_khanate,Kara-Khanid Khanate,same,2,central_asian_steppe,1,0,0,0,0,36
 kara_khanid_khanate,Kara-Khanid Khanate,qara_khitai,Qara Khitai (Western Liao),same,2,central_asian_steppe|transoxiana,2,0,0,0,0,-88
@@ -3192,7 +3199,9 @@ buyid_dynasty,Buyid Dynasty,khalji_dynasty,Khalji Dynasty,same,2,,0,0,0,1,0,228
 buyid_dynasty,Buyid Dynasty,jalayirid_sultanate,Jalayirid Sultanate,same,2,,0,0,0,1,0,273
 ghorid_dynasty,Ghorid Sultanate,timurid_empire,Timurid Empire,same,2,,0,0,0,1,0,155
 kingdom_of_tungning,Kingdom of Tungning (东宁),taiping_heavenly_kingdom,Taiping Heavenly Kingdom (太平天国),unknown,2,,0,0,0,1,0,168
+neo_assyrian_empire,Neo-Assyrian Empire,lydia,Lydia,contraction,1,anatolia,1,0,0,0,0,-71
 byzantine_empire,Byzantine Empire,seljuk_rum,Sultanate of Rum,contraction,1,anatolia,1,0,0,0,0,-127
+byzantine_empire,Byzantine Empire,cilician_armenia,Cilician Armenia,contraction,1,anatolia,1,0,0,0,0,-124
 ottoman_empire,Ottoman Empire,republic_of_yemen,Republic of Yemen,contraction,1,arabia,1,0,0,0,0,68
 roman_republic,Roman Republic,kingdom_of_epirus,Kingdom of Epirus,contraction,1,balkans,1,0,0,0,0,-443
 roman_republic,Roman Republic,illyrian_kingdom,Illyrian Kingdom,contraction,1,balkans,1,0,0,0,0,-373
@@ -3398,6 +3407,15 @@ aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),kalat_khanate,Kalat Khanate,contract
 hittite_empire,Hittite Empire,middle_assyrian_empire,Middle Assyrian Empire,expansion,1,anatolia,1,0,0,0,0,-212
 seljuk_rum,Sultanate of Rum,later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),expansion,1,anatolia,1,0,0,0,0,-103
 seljuk_rum,Sultanate of Rum,latin_empire,Latin Empire,expansion,1,anatolia,1,0,0,0,0,-103
+cilician_armenia,Cilician Armenia,later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),expansion,1,anatolia,1,0,0,0,0,-171
+cilician_armenia,Cilician Armenia,latin_empire,Latin Empire,expansion,1,anatolia,1,0,0,0,0,-171
+cilician_armenia,Cilician Armenia,ilkhanate,Ilkhanate,expansion,1,anatolia,1,0,0,0,0,-119
+cilician_armenia,Cilician Armenia,ottoman_empire,Ottoman Empire,expansion,1,anatolia,1,0,0,0,0,-76
+trebizond_empire,Empire of Trebizond,later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),expansion,1,anatolia,1,0,0,0,0,-257
+trebizond_empire,Empire of Trebizond,latin_empire,Latin Empire,expansion,1,anatolia,1,0,0,0,0,-257
+trebizond_empire,Empire of Trebizond,ilkhanate,Ilkhanate,expansion,1,anatolia,1,0,0,0,0,-205
+trebizond_empire,Empire of Trebizond,ottoman_empire,Ottoman Empire,expansion,1,anatolia,1,0,0,0,0,-162
+trebizond_empire,Empire of Trebizond,aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,1,anatolia,1,0,0,0,0,-83
 later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),ilkhanate,Ilkhanate,expansion,1,anatolia,1,0,0,0,0,-197
 later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,1,anatolia,1,0,0,0,0,-75
 latin_empire,Latin Empire,aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,1,anatolia,1,0,0,0,0,117
@@ -3605,6 +3623,9 @@ gujarat_sultanate,Gujarat Sultanate,durrani_empire,Durrani Empire,expansion,1,,0
 crown_of_aragon,Crown of Aragon,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,1,,0,0,0,0,1,151
 principality_of_transylvania,Principality of Transylvania,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,1,,0,0,0,0,1,156
 byzantine_empire,Byzantine Empire,ilkhanate,Ilkhanate,same,1,anatolia,1,0,0,0,0,52
+seljuk_rum,Sultanate of Rum,cilician_armenia,Cilician Armenia,same,1,anatolia,1,0,0,0,0,-227
+seljuk_rum,Sultanate of Rum,trebizond_empire,Empire of Trebizond,same,1,anatolia,1,0,0,0,0,-103
+cilician_armenia,Cilician Armenia,trebizond_empire,Empire of Trebizond,same,1,anatolia,1,0,0,0,0,-171
 later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),latin_empire,Latin Empire,same,1,anatolia,1,0,0,0,0,-249
 macedonian_kingdom,Macedonian Kingdom,illyrian_kingdom,Illyrian Kingdom,same,1,balkans,1,0,0,0,0,-232
 macedonian_kingdom,Macedonian Kingdom,dacian_kingdom,Dacian Kingdom,same,1,balkans,1,0,0,0,0,86
