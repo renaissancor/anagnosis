@@ -1,12 +1,12 @@
 # Day digest, 2026-12-03
 
-A five-minute read of today's work while the owner was away. **No recommendations; nothing was decided or applied.** `csvs/`, the rules and the generators are unchanged. Every result was audited by a fresh agent and the fixes were applied. Nothing is pushed.
+A five-minute read of today's work while the owner was away. **No recommendations; nothing was decided or applied.** `csvs/`, the rules and the generators are unchanged. Every experiment and report was audited by a fresh agent and the fixes were applied. Two documents, the decision brief (step 3) and the owner-decisions list (step 6), are summaries with no audit of their own; this digest and item 13 were audited. Nothing is pushed.
 
 **Open decisions:** [owner-decisions list](2026-12-03-owner-decisions.md), items 1–2 and 4–13 (item 3 is withdrawn, open only to objection).
 
 ## Three structural findings
 
-1. **91% of territory holdings copy their polity's lifespan.** 740 of 814 `polity_territory` rows do (step 8). Every region therefore looks fully covered, with 0–4% empty years. Researching one region (Anatolia) removes the stretching, but it does not give a clean reading: years with three or more holders rise from 5% to 28% (step 9). No wording of "held" fixes both at once (step 10).
+1. **91% of territory holdings copy their polity's lifespan.** 740 of 814 `polity_territory` rows do (step 8). Every region therefore looks fully covered, with 0–4% empty years. Researching one region (Anatolia) removes the stretching, but it does not give a clean reading: years with three or more holders rise from 5% to 28% (step 9). None of the three tested wordings of "held" fixes both at once (step 10).
 2. **The collapse rule has two clauses that can both apply.** When a collapsed source's own organs install a member of its house (Southern Ming 1644), the organs clause gives `handover`, and question 1's installing clause gives `assertion`. A blind A/B test favoured one wording 7 to 5, which does not settle it (steps 1–3).
 3. **Computed strength measures continuity, not the claims curated here.** Its top edges read as successions to blind graders (mean grade 1.75 against 0.30 for random edges). It does not rank the curated conquest and translatio claims: Ottoman 1453 scores 2. Ethnicity, language and religion supply 63% of the points (step 11).
 
@@ -14,10 +14,10 @@ A five-minute read of today's work while the owner was away. **No recommendation
 
 | # | Step | Result | Where |
 |---|---|---|---|
-| 1 | Collapse-rule trial, blind three-grader test | NOT SETTLED: controls 3/3, new cases 1/3 | `succession/2026-12-03-collapse-rule-trial.md` (strata-3d) |
+| 1 | Collapse-rule trial, blind three-grader test | NOT SETTLED: all 3 graders right on the controls; only 1 of 3 new cases a hit | `succession/2026-12-03-collapse-rule-trial.md` (strata-3d) |
 | 2 | Collapse-rule A/B experiment | Arm B (organs + earlier-break wording) 7 hits against 5. PROPOSED only | `succession/2026-12-03-collapse-ab-experiment.md` |
 | 3 | Decision brief for the two collapse questions | The options side by side | `succession/2026-12-03-collapse-decision-brief.md` |
-| 4 | Rule 8 coverage (doc, validator, consumer, DDL per CSV) | 5 CSVs reached only by the DB load; stale counts; 5 DDL columns never filled | `2026-12-03-rule8-coverage.md` (rule8-coverage) |
+| 4 | Rule 8 coverage (doc, validator, consumer, DDL per CSV) | 5 CSVs with no consumer beyond the DB load (one also read by a fetch script); stale counts; 5 DDL columns never filled | `2026-12-03-rule8-coverage.md` (rule8-coverage) |
 | 5 | Validator warning triage | 1,679 of 1,766 warnings are unresolved panel refs. A blind sample found about half are polities | `2026-12-03-warning-triage.md` (warning-triage) |
 | 6 | Owner-decisions list | 11 items at the time; now 13 | `2026-12-03-owner-decisions.md` |
 | 7 | Timeline-band viewer prototype on Anatolia | 7 observations on how the data reads | `prototypes/timeline-bands/README.md` (viz-prototype) |

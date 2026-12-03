@@ -38,7 +38,7 @@ Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` and `proposed
 
 Evidence: `prototypes/strength/REPORT.md` (449b9f3 frozen, ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md`, branch `viz-prototype`.
 
-13. **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
+13. **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming, tied with 3). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
 
 ## Branches and worktrees made today
 
