@@ -1,6 +1,6 @@
 # Day digest, 2026-12-03
 
-A five-minute read of today's work while the owner was away. **No recommendations; nothing was decided or applied.** `csvs/`, the rules and the generators are unchanged. Every experiment and report was audited by a fresh agent and the fixes were applied. Two documents, the decision brief (step 3) and the owner-decisions list (step 6), are summaries with no audit of their own; this digest and item 13 were audited. Nothing is pushed.
+A five-minute read of today's work while the owner was away. **No recommendations; nothing was decided or applied.** `csvs/`, the rules and the generators are unchanged. Every document listed here, this digest included, was audited by a fresh agent and the fixes were applied. The decision brief (step 3) and the owner-decisions list (step 6) were audited last, after the digest was first written; no factual errors were found, and only citation fixes were applied. Nothing is pushed.
 
 **Open decisions:** [owner-decisions list](2026-12-03-owner-decisions.md), items 1–2 and 4–13 (item 3 is withdrawn, open only to objection).
 

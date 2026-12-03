@@ -9,7 +9,7 @@ The case: Beijing fell in 1644 and the Nanjing ministries of the Ming installed 
 | | (a) Yes: the organs clause beats question 1's installing clause | (b) No: the installing clause beats rule A |
 |---|---|---|
 | Southern Ming 1644 | `handover` 1644 | `assertion` 1644 |
-| Evidence | arm B: handover ×3 | arm A: handover / assertion / assertion. T (no installing clause): handover / handover / assertion. Option (b) was never stated to graders as a rule, so it is untested |
+| Evidence | arm B: handover ×3 | arm A: handover / assertion / assertion. T (no installing clause): handover / handover / assertion. Option (b) was never stated to graders as a rule, so it is untested. The nearest test: arm A held both rule A and the installing clause, with no precedence between them, and the graders split |
 | Unchanged either way | Nicaea 1204, Wuyue 907, German-Austria 1918 (all `handover`, ×3 in both arms) | same |
 | Risk left | Mamluk 1261 (decided `assertion`: Baybars installed an Abbasid in Cairo) has to stay outside the clause. The wording must limit "organs" to the source's own government, not another polity. Not tested | The text must say outright that the installing clause takes precedence over rule A, or graders keep splitting (arm A). Nicaea is unaffected, since Theodore installed no one |
 
@@ -27,3 +27,7 @@ The case: Aegidius broke with the Western imperial government in 461, and the ce
 ## Not in question
 
 Russia 1917 is `seizure` (6 of 6 runs) under the contract as it stands: "A revolution is `seizure` even when the ministries carry on." It is withdrawn from the questions and listed only so the owner can object.
+
+## Audit
+
+A fresh auditor checked every case grade, source and quote against the A/B and trial records on 2026-12-03 and found no factual error. One symmetry note was added under question 1 (the evidence row for option (b)).

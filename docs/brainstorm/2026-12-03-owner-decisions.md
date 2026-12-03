@@ -1,13 +1,13 @@
 # Owner decisions open on 2026-12-03
 
-Everything left open by today's work, one line each, with no recommendation. Nothing here has been decided or applied.
+Everything left open by today's work, one line each, with no recommendation. Nothing here has been decided or applied. Audited by a fresh agent on 2026-12-03 (no factual errors; four citation fixes applied).
 
 ## Succession (collapse rule)
 
 Evidence: [decision brief](succession/2026-12-03-collapse-decision-brief.md) (0a695a0); [trial](succession/2026-12-03-collapse-rule-trial.md) (c269751, 5982bd0); [A/B experiment](succession/2026-12-03-collapse-ab-experiment.md) (69d2342, 111937f). Branch `strata-3d`.
 
 1. **Organs against installing.** When the source's own organs carry on after a collapse and install a member of its house, is that a `handover` (organs clause) or an `assertion` (question 1's installing clause)? Case: Southern Ming 1644; Mamluk 1261 must stay outside either way.
-2. **Earlier break.** When an office-holder broke with a centre that still functioned, is the transfer the break or the later collapse? Case: Soissons, `seizure` 461 against no claim.
+2. **Earlier break.** When an office-holder broke with a centre that still functioned, is the transfer the break or the later collapse? Case: Soissons, `seizure` 461 against likely U or no claim.
 3. *(Withdrawn, open only to objection.)* Russia 1917 is `seizure` under the contract's existing "revolution even when the ministries carry on" line.
 
 ## Rule 8 coverage
@@ -30,13 +30,13 @@ Evidence: `docs/brainstorm/2026-12-03-warning-triage.md` (3a47955, 36a6ee3, f4d9
 
 ## Territory holdings
 
-Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` and `proposed/README.md` (d2c79f4), branch `viz-prototype`, worktree `../anagnosis-viz`.
+Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` (3857dbe frozen protocol, f230c08, d2c79f4) and `proposed/README.md` (ea9ed54, 25499a5, 2471f12), branch `viz-prototype`, worktree `../anagnosis-viz`.
 
 12. **`polity_territory.md` Q1, what counts as "held"?** Three wordings were tested blind on 34 Anatolia polities: direct rule (D1), suzerainty included (D2) and majority of the area (D3). D1 and D2 give nearly the same map, with years of 3+ holders at 29% and 28%. D3 gives one holder at a time but leaves 32% of years empty and drops 17 of 29 holders. Graders agreed most under D3 (19/34) and least under D2 (15/34). The proposed Anatolia rows wait on this answer.
 
 ## Computed succession strength
 
-Evidence: `prototypes/strength/REPORT.md` (449b9f3 frozen, ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md`, branch `viz-prototype`.
+Evidence: `prototypes/strength/REPORT.md` (protocol frozen in 449b9f3; report ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md` (edc4b39, db39c44, 33e2650), branch `viz-prototype`.
 
 13. **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming, tied with 3). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
 
@@ -44,7 +44,7 @@ Evidence: `prototypes/strength/REPORT.md` (449b9f3 frozen, ff14433, a1e3c72) and
 
 | Branch | Worktree | Tip | Merged into `strata-3d` | Pushed |
 |---|---|---|---|---|
-| `strata-3d` (existing) | `~/code/anagnosis` | this commit | — | no |
+| `strata-3d` (existing) | `~/code/anagnosis` | latest commit touching this file | — | no |
 | `rule8-coverage` | `~/code/anagnosis-rule8` | ef794d4 | no | no |
 | `warning-triage` | `~/code/anagnosis-warn` | f4d9b05 | no | no |
 | `viz-prototype` | `~/code/anagnosis-viz` | see the day digest | no | no |
