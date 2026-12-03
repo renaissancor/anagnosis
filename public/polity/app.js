@@ -220,14 +220,20 @@ function candidateHtml(edge, decidedIds, otherIsLater) {
   if (edge.same_language) reasons.push('same language');
   if (edge.same_religion) reasons.push('same religion');
   reasons.push(directionText(edge.territorial_direction, otherIsLater));
-  reasons.push(`score ${edge.strength}`);
+  reasons.push(`computed class: ${String(edge.relation || 'unclassified').replace(/_/g, ' ')}`);
   return `<li><a href="/polity/?id=${encodeURIComponent(edge.id)}">${esc(edge.name)}</a>${decidedIds.has(edge.id) ? ' (also decided above)' : ''}: ${esc(reasons.join('; '))}</li>`;
 }
 
+// The generator's class order (api.md 2.2), then more shared territories.
+const RELATIONS = ['continuation', 'replacement', 'revival', 'coexisted', 'later_occupant', 'kin'];
+const relationRank = r => { const i = RELATIONS.indexOf(r); return i < 0 ? RELATIONS.length : i; };
+const byRelation = (a, b) => relationRank(a.relation) - relationRank(b.relation)
+  || (b.shared_territories?.length || 0) - (a.shared_territories?.length || 0);
+
 function computedHtml(polity, claims) {
   const { as_heir = [], as_source = [] } = claims || {};
-  const earlier = [...(polity.predecessors || [])].sort((a, b) => b.strength - a.strength);
-  const later = [...(polity.successors || [])].sort((a, b) => b.strength - a.strength);
+  const earlier = [...(polity.predecessors || [])].sort(byRelation);
+  const later = [...(polity.successors || [])].sort(byRelation);
   const total = earlier.length + later.length;
   const decidedIds = new Set([...as_heir.filter(c => c.source_type === 'polity').map(c => c.source_id), ...as_source.map(c => c.heir_polity_id)]);
   const list = (title, edges, otherIsLater) => edges.length
@@ -236,7 +242,7 @@ function computedHtml(polity, claims) {
   const body = total
     ? `<details>
         <summary>Show ${total} computed overlaps</summary>
-        <p>Sorted by a score that counts matching signals. A high score is not evidence of succession, and the script does not test who came first, so a polity can appear in both lists.</p>
+        <p>Grouped by a class the script assigns from shared territory, ruling people and the gap in years, then by shared territories. A class is not evidence of succession, and the script does not test who came first, so a polity can appear in both lists.</p>
         ${list('Computed as earlier', earlier, false)}
         ${list('Computed as later', later, true)}
       </details>

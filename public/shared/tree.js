@@ -1,8 +1,8 @@
 /**
  * The taxonomy pages (/ethnicity/, /language/, /religion/) share this indented
  * tree and its entry drawer. Each page's app.js passes only what differs.
- * Reads from /api/taxonomy/:type only id, name, parent, description, founded
- * and status (api.md 2.6); the leaf placeholder fields carry no data.
+ * Reads from /api/taxonomy/:type only id, name, parent, description and
+ * founded (api.md 2.6); the leaf placeholder fields carry no data.
  */
 /** Names arrive in display case; this title-cases only a name with no lowercase letter, and none has one today. */
 function readableName(name) {
@@ -153,7 +153,6 @@ async function renderTaxonomyPage(config) {
     const founded = node.founded === null || node.founded === undefined ? '' : String(node.founded).trim();
     const foundedYear = /^-?\d+$/.test(founded);
     if (foundedYear) facts.push(['Founded', esc(formatYear(Number(founded)))]);
-    if (node.status) facts.push(['Status', esc(humanize(node.status))]);
     if (node.descendants) facts.push(['Contains', `${node.descendants} ${node.descendants === 1 ? config.subOne : config.subName}`]);
 
     const hasAny = node.direct.length || node.below.length;

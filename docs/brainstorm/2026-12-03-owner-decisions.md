@@ -1,6 +1,6 @@
 # Owner decisions open on 2026-12-03
 
-Everything left open by today's work, one line each, with no recommendation. The owner decided or delegated every item later on 2026-12-03 (marked on each); still open: item 12's vassal question, item 13's design, item 6's code change. Audited by a fresh agent on 2026-12-03 (no factual errors; four citation fixes applied).
+Everything left open by today's work, one line each, with no recommendation. The owner decided or delegated every item later on 2026-12-03 (marked on each); still open: item 12's vassal question. Audited by a fresh agent on 2026-12-03 (no factual errors; four citation fixes applied).
 
 ## Succession (collapse rule)
 
@@ -16,7 +16,7 @@ Evidence: `docs/brainstorm/2026-12-03-rule8-coverage.md` (67f95db, ef794d4), bra
 
 4. **DECIDED: yes** (`ARCHITECTURE.md`). **Database as consumer.** Does loading into `anagnosis.db` count as "a consumer in layer 2 or 3"? If not, `city`, `city_name`, `city_succession`, `source` and `fact_source` are dead data.
 5. **DONE: updated.** **Stale counts in `ARCHITECTURE.md`.** `polity.csv` 492 (now 493) and `polity_territory.csv` 812 (now 814): update them or leave them?
-6. **DECIDED: drop** (code change, pending). **DDL columns that are never filled.** `status` (ethnicity, language, religion), `founder` and `founded_region` (religion) are empty in the database and the JSON. Keep, fill or drop?
+6. **DONE: dropped** (DDL, load SQL, makejson). **DDL columns that are never filled.** `status` (ethnicity, language, religion), `founder` and `founded_region` (religion) are empty in the database and the JSON. Keep, fill or drop?
 
 ## Validator warning triage
 
@@ -42,7 +42,7 @@ Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` (3857dbe froz
 
 Evidence: `prototypes/strength/REPORT.md` (protocol frozen in 449b9f3; report ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md` (edc4b39, db39c44, 33e2650), branch `viz-prototype`.
 
-13. **DECIDED in direction: replace the weighted sum with an if-else classification; design to be shown to the owner first.** **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming, tied with 3). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
+13. **DONE: `strength` replaced by an if-else `relation` class (kin, coexisted, continuation, replacement, revival, later_occupant; thresholds 10 and 50 years); `related_ethnicity` removed** (`graph.md`). Note: graph.md Q14 is about the claim-axis scale and stays open. **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming, tied with 3). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
 
 ## Branches and worktrees made today
 

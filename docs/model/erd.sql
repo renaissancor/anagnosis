@@ -36,8 +36,7 @@ CREATE TABLE ethnicity (
     parent_id   TEXT,
     depth       INTEGER NOT NULL DEFAULT 0,
     description TEXT,
-    founded     TEXT,
-    status      TEXT
+    founded     TEXT
 );
 
 CREATE TABLE language (
@@ -46,8 +45,7 @@ CREATE TABLE language (
     parent_id   TEXT,
     depth       INTEGER NOT NULL DEFAULT 0,
     description TEXT,
-    founded     TEXT,
-    status      TEXT
+    founded     TEXT
 );
 
 CREATE TABLE religion (
@@ -56,10 +54,7 @@ CREATE TABLE religion (
     parent_id   TEXT,
     depth       INTEGER NOT NULL DEFAULT 0,
     description TEXT,
-    founder     TEXT,
-    founded     TEXT,
-    founded_region TEXT,
-    status      TEXT
+    founded     TEXT
 );
 
 
@@ -102,10 +97,9 @@ CREATE TABLE polity_succession (
     to_polity_id          TEXT NOT NULL,
     type                  TEXT,
     territorial_direction TEXT,
-    strength              INTEGER,
+    relation              TEXT,
     temporal_gap_years    INTEGER DEFAULT 0,
     same_ethnicity        BOOLEAN,
-    related_ethnicity     BOOLEAN,
     same_language         BOOLEAN,
     same_religion         BOOLEAN,
     UNIQUE (from_polity_id, to_polity_id)

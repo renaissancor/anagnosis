@@ -60,7 +60,7 @@ Fields of the list route, **except** that `government` is not hoisted (only `ide
 | `successors` | edge[] | always present, may be `[]` |
 | `predecessors` | edge[] | always present, may be `[]` |
 
-`edge` (reduced succession edge): `{id, name, territorial_direction, strength, shared_territories[], same_ethnicity, same_language, same_religion}`. The other `successions` fields (`related_ethnicity`, `shared_territory_count`, `temporal_gap_years`) are dropped. `name` falls back to the id if the other polity is missing.
+`edge` (reduced succession edge): `{id, name, territorial_direction, relation, shared_territories[], same_ethnicity, same_language, same_religion}`. The other `successions` fields (`shared_territory_count`, `temporal_gap_years`) are dropped. `relation` is the computed class of section 2.4. `name` falls back to the id if the other polity is missing.
 
 Example (trimmed): `GET /api/polity/roman_empire`
 
@@ -69,12 +69,12 @@ Example (trimmed): `GET /api/polity/roman_empire`
  "ideology":{"government":"imperial_monarchy"},"territories":["anatolia","…"],
  "start":-27,"end":395,"policies":["pax_romana","edict_of_milan","edict_of_thessalonica"],
  "successors":[{"id":"western_roman_empire","name":"Western Roman Empire","territorial_direction":"contraction",
-   "strength":12,"shared_territories":["balkans","gaul","iberia","italy","north_africa"],
+   "relation":"continuation","shared_territories":["balkans","gaul","iberia","italy","north_africa"],
    "same_ethnicity":true,"same_language":true,"same_religion":false}],
- "predecessors":[{"id":"roman_republic","name":"Roman Republic","territorial_direction":"expansion","strength":12,"…":"…"}]}
+ "predecessors":[{"id":"roman_republic","name":"Roman Republic","territorial_direction":"expansion","relation":"continuation","…":"…"}]}
 ```
 
-Consumer: `public/polity/app.js` (`/polity/?id=<id>`), which shows the edges in a section labelled computed evidence.
+Consumer: `public/polity/app.js` (`/polity/?id=<id>`), which shows the edges in a section labelled computed evidence, ordered by `relation` from most to least succession-like (`continuation`, `replacement`, `revival`, `coexisted`, `later_occupant`, `kin`; not the test order in section 2.4) and then by the number of `shared_territories`, and words each edge's `relation` as a computed class.
 
 ### 2.3 `GET /api/polity/colors`
 
@@ -88,16 +88,16 @@ Flat array of directed edges (3736, about 1 MB, the biggest payload). Source: `d
 |---|---|---|
 | `from`, `to` | string | polity ids |
 | `territorial_direction` | `"same"\|"expansion"\|"contraction"\|"displacement"\|"unknown"` | counts: 1111 / 737 / 865 / 1019 / 4. Generator defaults empty to `"unknown"` |
-| `strength` | integer | computed score; `null` possible if CSV cell empty (0 today) |
+| `relation` | `"kin"\|"coexisted"\|"continuation"\|"replacement"\|"revival"\|"later_occupant"` | computed class, decided 2026-12-03 (`graph.md`), tested in this order: no shared territory is `kin`; the heir existed more than 10 years before the source ended is `coexisted`; otherwise same land with a gap of at most 50 years is `continuation` (same ruling ethnicity) or `replacement` (different), and a longer gap is `revival` (same) or `later_occupant` (different). Replaced `strength` and `related_ethnicity`. A candidate class, never decided succession |
 | `shared_territories` | string[] | territory ids |
 | `shared_territory_count` | integer | |
-| `same_ethnicity`, `related_ethnicity`, `same_language`, `same_religion` | boolean | |
+| `same_ethnicity`, `same_language`, `same_religion` | boolean | |
 | `temporal_gap_years` | integer | |
 
 ```json
-{"from":"umayyad_caliphate","to":"abbasid_caliphate","territorial_direction":"contraction","strength":15,
+{"from":"umayyad_caliphate","to":"abbasid_caliphate","territorial_direction":"contraction","relation":"continuation",
  "shared_territories":["arabia","egypt","iran_plateau","khorasan","levant","mesopotamia","north_africa","transoxiana"],
- "shared_territory_count":8,"same_ethnicity":true,"related_ethnicity":false,"same_language":true,"same_religion":false,"temporal_gap_years":0}
+ "shared_territory_count":8,"same_ethnicity":true,"same_language":true,"same_religion":false,"temporal_gap_years":0}
 ```
 
 Consumers: `public/graph.js`, `public/territory/app.js` and `public/strata/app.js` (`from`, `to` only), all only when the reader asks for computed evidence. **No A/B/C/D type is served** (section 6).
@@ -129,11 +129,11 @@ Source: `data/inheritance/` through `db.inheritanceClaims` and `db.inheritanceTe
 
 Flat array of nodes (`parent` is the id of the parent node or `null` for roots; the tree is reconstructed client-side). Unknown type gives 404 `{"error":"Unknown taxonomy type"}`. Sizes: 276 / 695 / 262 nodes.
 
-Branch node (has children): `{id, name, parent, description|null, founded|null, status|null}` (religion branches also have `founder|null`).
-Leaf node: the same, plus a block of placeholder fields that the generators hard-code to `null`/`[]` (ethnicity: `historical_depth, languages, origin_territory, ancestry, social_structure, population, major_regions`; language: `iso6393, glottocode, macro_area, coordinates, scripts, speaker_count`; religion: `founder, founded_region, scriptures, theology, adherent_count, major_regions, sub_sects`). **Leaf and branch shapes differ**, and the placeholder fields carry no data. Do not read them. `population.date` / `speaker_count.date` / `adherent_count.date` are the build year, not a data date. `founded` is text, not a year, and is empty on every node of all three taxonomies today; the page formats it as a year only when it is a whole number. Names, roots included, arrive in display case; `public/shared/tree.js` title-cases a name only if it has no lowercase letter, and none does today.
+Branch node (has children): `{id, name, parent, description|null, founded|null}`. `status`, and religion's `founder` and `founded_region`, were removed from the build on 2026-12-03; no node had a value.
+Leaf node: the same, plus a block of placeholder fields that the generators hard-code to `null`/`[]` (ethnicity: `historical_depth, languages, origin_territory, ancestry, social_structure, population, major_regions`; language: `iso6393, glottocode, macro_area, coordinates, scripts, speaker_count`; religion: `scriptures, theology, adherent_count, major_regions, sub_sects`). **Leaf and branch shapes differ**, and the placeholder fields carry no data. Do not read them. `population.date` / `speaker_count.date` / `adherent_count.date` are the build year, not a data date. `founded` is text, not a year, and is empty on every node of all three taxonomies today; the page formats it as a year only when it is a whole number. Names, roots included, arrive in display case; `public/shared/tree.js` title-cases a name only if it has no lowercase letter, and none does today.
 
 ```json
-{"id":"christianity","name":"Christianity","parent":"abrahamic_religions","description":null,"founder":null,"founded":null,"status":null}
+{"id":"christianity","name":"Christianity","parent":"abrahamic_religions","description":null,"founded":null}
 ```
 
 Consumers: `public/shared/tree.js`, configured by `public/ethnicity|language|religion/app.js` (the matching type), and `public/polity/app.js` (display names).
@@ -176,7 +176,7 @@ All generators are `code/makejson/*.js`, run by `npm run make:all` in the order:
 | Built file | Generator | Feeds from | Renames and computed fields |
 |---|---|---|---|
 | `data/polity/<id>.json` | `polities.js` | `polity.csv`, `polity_territory.csv`, `figure.csv` | `id_ruling_ethnicity`→`ruling_ethnicity`; `id_ruling_language`→`cultural_language`; `id_ruling_religion`→`ideology.religion`; `government`→`ideology.government`; `start_year`→`start`; `end_year`→`end` (empty→`null`); `policies` split on `\|`; `note` verbatim. `territories` is **computed** from `polity_territory` (de-duplicated, ordered by first `start_year`). `figures` is **computed** by joining `figure.csv` on `polity_id` (`figure_id`→`id`). Empty cells omit the key. |
-| `data/succession/all.json` | `successions.js` | `derived/polity_succession.csv` (written by `code/generate-successions.js` from the polity and territory CSVs) | `from_polity_id`→`from`; `to_polity_id`→`to`; `from_name`/`to_name` dropped; `shared_territories` split on `\|`; `same_*` and `related_ethnicity` become booleans. |
+| `data/succession/all.json` | `successions.js` | `derived/polity_succession.csv` (written by `code/generate-successions.js` from the polity and territory CSVs) | `from_polity_id`→`from`; `to_polity_id`→`to`; `from_name`/`to_name` dropped; `shared_territories` split on `\|`; `same_*` become booleans; `relation` copied as text. |
 | `data/territory/<id>.json` | `territories.js` | `territory.csv`, `polity_territory.csv` | `polity_count` and `polities[]` **computed** from the junction. `end_year` omitted if empty. |
 | `data/inheritance/{claims,terminus}.json` | `inheritance.js` | `inheritance_*.csv`, `axis_terminus.csv` | Axes and recognition nested under each claim. |
 | `data/dynasty/<id>.json` | `dynasties.js` | `dynasty.csv`, `polity_dynasty.csv` | `polities[]` from the junction (`start_year`→`start`, `end_year`→`end`), sorted by start. |
@@ -192,9 +192,9 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 ### Served, never read by any page
 
 - Whole routes: `/api/government/:id`, `/api/dynasty*`, `/api/figure`, `/api/territory/:id`, `/api/polity/colors`, `/api/db`.
-- Succession fields on `/api/succession`: `territorial_direction`, `shared_territories`, `related_ethnicity`, `shared_territory_count`, `strength` (no page reads it from `/api/succession`), `temporal_gap_years`.
+- Succession fields on `/api/succession`: `territorial_direction`, `relation` (the polity page reads it from `/api/polity/:id` only), `shared_territories`, `shared_territory_count`, `temporal_gap_years`.
 - Polity: `ideology` + `government` duplication in the list.
-- Taxonomy leaf placeholders (section 2.6) and `founder`. `status` is shown when present and is null on every row today.
+- Taxonomy leaf placeholders (section 2.6).
 
 ### Real mismatches (found by reading the code and running it)
 
@@ -210,9 +210,9 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 
 **Breaking** (a frontend page stops working or silently shows wrong data):
 
-1. Removing or renaming any field or route listed in section 2 that a page reads: `polity.{id,name,start,end,ruling_ethnicity,cultural_language,ideology.religion,ideology.government,territories,policies,note,figures}`; succession `{from,to,same_ethnicity,same_language,same_religion}`; `/api/polity/:id` `successors[]`/`predecessors[]` (`id,name,territorial_direction,strength,shared_territories`, and the `same_*` flags); claim fields in 2.4a; taxonomy `{id,name,parent,description,founded,status}`; government `{id,name}`; territory `{id,lat,lon,polities[].{polity_id,start_year,end_year}}`.
+1. Removing or renaming any field or route listed in section 2 that a page reads: `polity.{id,name,start,end,ruling_ethnicity,cultural_language,ideology.religion,ideology.government,territories,policies,note,figures}`; succession `{from,to,same_ethnicity,same_language,same_religion}`; `/api/polity/:id` `successors[]`/`predecessors[]` (`id,name,territorial_direction,relation,shared_territories`, and the `same_*` flags); claim fields in 2.4a; taxonomy `{id,name,parent,description,founded}`; government `{id,name}`; territory `{id,lat,lon,polities[].{polity_id,start_year,end_year}}`.
 2. Changing a type: integer years to strings, boolean `same_*` to strings, `end: null` to `0`, `territories` from array to string, `parent` from id to object.
-3. Changing the **vocabulary** of `territorial_direction` (the five values `same|expansion|contraction|displacement|unknown`). The polity page words the five values, and a sixth falls back to the `unknown` wording. The territory page no longer colours or words them.
+3. Changing the **vocabulary** of `territorial_direction` (the five values `same|expansion|contraction|displacement|unknown`). The polity page words the five values, and a sixth falls back to the `unknown` wording. The territory page no longer colours or words them. Likewise for `relation` (six values, section 2.4): the polity page sorts on their order, and an unknown value sorts last.
 4. Changing id semantics (renaming or retiring a polity, territory, ethnicity, language or religion id). Ids are cross-references across responses and into `panels/`. CLAUDE.md already says ids are never reused. Retiring one also breaks every panel `polity:` reference to it.
 5. Changing the taxonomy tree encoding (the `parent` convention), or making ids non-unique.
 6. Changing the meaning of `null` vs absent for a field that pages test with `=== undefined` or `in`. Pages treat `null` and absent alike, and `?` fields (`policies`, `note`, `figures`, `end_year`) are currently read with `|| []`/truthiness.

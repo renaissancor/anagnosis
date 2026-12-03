@@ -17,8 +17,7 @@ const branchNode = (r) => ({
   name: r.name,
   parent: r.parent_id || null,
   description: r.description || null,
-  founded: r.founded || null,
-  status: null
+  founded: r.founded || null
 });
 
 const leafNode = (r) => ({
@@ -31,7 +30,6 @@ const leafNode = (r) => ({
   founded: r.founded || null,
   macro_area: null,
   coordinates: { lat: null, lon: null },
-  status: null,
   scripts: [],
   speaker_count: { L1: null, L2: null, date: new Date().getFullYear().toString() }
 });

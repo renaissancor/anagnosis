@@ -86,7 +86,7 @@ up in review, but **never edited by hand** — the next run overwrites them.
 | `wikidata_candidates.csv` | `scripts/match_wikidata.js` | a reviewer, who confirms QIDs into `csvs/fact_source.csv` |
 
 `polity_succession.csv` is a **similarity computation** over polity attributes
-and territory adjacency (territorial direction, strength, same-ethnicity /
+and territory adjacency (territorial direction, an if-else `relation` class, same-ethnicity /
 language / religion, shared territories, temporal gap). It is regenerated on
 every `make:all`, so it can never be stale relative to layer 1. Its row count
 moves whenever `polity_territory.csv` does; that is expected.

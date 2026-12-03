@@ -17,9 +17,7 @@ const branchNode = (r) => ({
   name: r.name,
   parent: r.parent_id || null,
   description: r.description || null,
-  founder: null,
-  founded: r.founded || null,
-  status: null
+  founded: r.founded || null
 });
 
 const leafNode = (r) => ({
@@ -27,14 +25,11 @@ const leafNode = (r) => ({
   name: r.name,
   parent: r.parent_id || null,
   description: r.description || null,
-  founder: null,
   founded: r.founded || null,
-  founded_region: null,
   scriptures: [],
   theology: { type: null, deities: [], key_tenets: [] },
   adherent_count: { total: null, date: new Date().getFullYear().toString() },
   major_regions: [],
-  status: null,
   sub_sects: []
 });
 

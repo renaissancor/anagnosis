@@ -1,21 +1,25 @@
 #!/usr/bin/env node
 
 /**
- * Generate rich succession relationships from ALL available data:
- *   - territory_periods (territorial handoffs)
- *   - polities (ethnicity, language, religion, dates)
- *   - ethnicities (tree ancestry for broader ethnic matching)
+ * Generate candidate succession edges from the authored data:
+ *   - polity_territory (territorial handoffs)
+ *   - polity (ethnicity, language, religion, dates)
  *
- * Succession signals (each contributes to edge weight):
- *   1. TERRITORY:  Consecutive control of same territory
- *   2. ETHNICITY:  Same ruling ethnicity (direct match)
- *   3. ETH_FAMILY: Related ethnicity (shared ancestor in tree)
- *   4. LANGUAGE:   Same ruling language
- *   5. RELIGION:   Same ruling religion
- *   6. TEMPORAL:   How close in time (gap years)
+ * Signals that make a pair an edge:
+ *   1. TERRITORY:  Consecutive or overlapping control of the same territory
+ *   2. ETHNICITY:  Same ruling ethnicity and a shared territory
+ *   3. LANGUAGE:   Same ruling language
+ *   4. RELIGION:   Same ruling religion and a shared territory
  *
- * These columns are evidence, not a verdict: no type is emitted, and a candidate
- * never asserts succession. Curated claims live in csvs/inheritance_*.csv.
+ * Each edge gets one `relation` class (decided 2026-12-03, docs/model/graph.md):
+ *   shared territory count == 0              → kin
+ *   temporal_gap < -10 (overlap > 10 years)  → coexisted
+ *   temporal_gap <= 50                       → continuation (same ethnicity) | replacement
+ *   otherwise                                → revival (same ethnicity) | later_occupant
+ * Language and religion are display flags only.
+ *
+ * These columns are evidence, not a verdict: a candidate never asserts
+ * succession. Curated claims live in csvs/inheritance_*.csv.
  *
  * Output: derived/polity_succession.csv (computed — never hand-edit)
  */
@@ -29,16 +33,10 @@ const csv = require('./lib/csv');
 
 const politiesRaw = csv.readFile(path.join(__dirname, '../csvs/polity.csv'));
 const tpRaw      = csv.readFile(path.join(__dirname, '../csvs/polity_territory.csv'));
-const ethRaw     = csv.readFile(path.join(__dirname, '../csvs/ethnicity.csv'));
-
-// Map string old_id → numeric id for ethnicities
-const ethOldToNum = {};
-ethRaw.forEach(e => { if (e.old_id) ethOldToNum[e.old_id] = parseInt(e.id); });
 
 const polities = politiesRaw.map(r => ({
   id:       r.id,
   name:     r.name,
-  eth:      r.id_ruling_ethnicity ? (ethOldToNum[r.id_ruling_ethnicity] || null) : null,
   ethStr:   r.id_ruling_ethnicity || null,
   lang:     r.id_ruling_language  || null,
   rel:      r.id_ruling_religion  || null,
@@ -52,39 +50,6 @@ const tp = tpRaw.map(t => ({
   start:        parseInt(t.start_year),
   end:          t.end_year ? parseInt(t.end_year) : null,
 }));
-
-// ── Ethnicity tree ancestry ─────────────────────────────────────────────────
-
-const ethById = {};
-ethRaw.forEach(e => { ethById[parseInt(e.id)] = e; });
-
-// Get all ancestor IDs for an ethnicity (up the tree)
-function getAncestors(ethId) {
-  const ancestors = new Set();
-  let cur = ethById[ethId];
-  while (cur && cur.parent_id) {
-    const pid = parseInt(cur.parent_id);
-    if (ancestors.has(pid)) break; // cycle guard
-    ancestors.add(pid);
-    cur = ethById[pid];
-  }
-  return ancestors;
-}
-
-// Check if two ethnicities share an ancestor within N levels
-function relatedEthnicity(ethA, ethB) {
-  if (!ethA || !ethB) return false;
-  if (ethA === ethB) return true;
-  const ancestorsA = getAncestors(ethA);
-  const ancestorsB = getAncestors(ethB);
-  // Direct parent-child
-  if (ancestorsA.has(ethB) || ancestorsB.has(ethA)) return true;
-  // Shared ancestor (within 3 levels)
-  for (const a of ancestorsA) {
-    if (ancestorsB.has(a)) return true;
-  }
-  return false;
-}
 
 // ── Build lookups ───────────────────────────────────────────────────────────
 
@@ -170,7 +135,7 @@ Object.entries(byTerritory).forEach(([territoryId, periods]) => {
   }
 });
 
-// ── Strategy 2: Ethnicity-based (same or related ethnicity) ─────────────────
+// ── Strategy 2: Ethnicity-based (same ethnicity) ─────────────────
 
 const ETH_GAP = 300; // years
 
@@ -197,25 +162,6 @@ Object.values(politiesByEth).forEach(group => {
     }
   }
 });
-
-// Related ethnicity (shared ancestor), close in time
-for (let i = 0; i < polities.length; i++) {
-  for (let j = i + 1; j < polities.length; j++) {
-    const a = polities[i], b = polities[j];
-    if (!a.eth || !b.eth || a.eth === b.eth) continue;
-    const gap = Math.abs(b.start - (a.end || b.start));
-    if (gap > 200) continue;
-    if (relatedEthnicity(a.eth, b.eth)) {
-      // Only add if they also share territory (to avoid noise)
-      const aTerrs = new Set((polityTerritories[a.id] || []).map(t => t.territory_id));
-      const bTerrs = (polityTerritories[b.id] || []).map(t => t.territory_id);
-      const shared = bTerrs.some(t => aTerrs.has(t));
-      if (shared) {
-        addEdge(a.id, b.id, { related_ethnicity: true });
-      }
-    }
-  }
-}
 
 // ── Strategy 3: Language-based ──────────────────────────────────────────────
 
@@ -269,14 +215,24 @@ Object.values(politiesByRel).forEach(group => {
 
 // ── Classify edges ──────────────────────────────────────────────────────────
 
+// Relation classes, in rule order. The order is also the sort order.
+const RELATIONS = ['continuation', 'replacement', 'revival', 'coexisted', 'later_occupant', 'kin'];
+const OVERLAP_YEARS = 10; // a gap below -10 means the two coexisted
+const NEAR_YEARS    = 50; // a gap up to 50 years is a direct handoff
+
+function classify(sharedCount, gap, sameEth) {
+  if (sharedCount === 0)      return 'kin';
+  if (gap < -OVERLAP_YEARS)   return 'coexisted';
+  if (gap <= NEAR_YEARS)      return sameEth ? 'continuation' : 'replacement';
+  return sameEth ? 'revival' : 'later_occupant';
+}
+
 const edges = Object.values(edgeMap).map(e => {
   const fromR = polityById[e.from];
   const toR   = polityById[e.to];
   const s     = e.signals;
 
-  const hasTerritory = e.territories.length > 0;
   const sameEth      = !!s.same_ethnicity;
-  const relatedEth   = !!s.related_ethnicity;
   const sameLang     = !!s.same_language;
   const sameRel      = !!s.same_religion;
   const gap          = toR.start - (fromR.end || toR.start);
@@ -293,42 +249,36 @@ const edges = Object.values(edgeMap).map(e => {
     else territorial_direction = 'same';
   }
 
-  // Compute strength (number of matching signals)
-  let strength = 0;
-  if (hasTerritory)  strength += e.territories.length;
-  if (sameEth)       strength += 3;
-  if (relatedEth)    strength += 1;
-  if (sameLang)      strength += 2;
-  if (sameRel)       strength += 1;
-  if (Math.abs(gap) <= 10)  strength += 2;
-  else if (Math.abs(gap) <= 50) strength += 1;
-
   return {
     from:               e.from,
     from_name:          fromR.name,
     to:                 e.to,
     to_name:            toR.name,
     territorial_direction,
-    strength,
+    relation:           classify(e.territories.length, gap, sameEth),
     shared_territories: e.territories,
     same_ethnicity:     sameEth,
-    related_ethnicity:  relatedEth,
     same_language:      sameLang,
     same_religion:      sameRel,
     temporal_gap:       gap,
   };
 });
 
-// Sort: strongest first
-edges.sort((a, b) => b.strength - a.strength || a.territorial_direction.localeCompare(b.territorial_direction));
+// Sort: relation in rule order, then more shared territories, then the gap, then ids
+edges.sort((a, b) =>
+  RELATIONS.indexOf(a.relation) - RELATIONS.indexOf(b.relation)
+  || b.shared_territories.length - a.shared_territories.length
+  || a.temporal_gap - b.temporal_gap
+  || a.from.localeCompare(b.from)
+  || a.to.localeCompare(b.to));
 
 // ── Write CSV ───────────────────────────────────────────────────────────────
 
 const headers = [
   'from_polity_id', 'from_name', 'to_polity_id', 'to_name',
-  'territorial_direction', 'strength',
+  'territorial_direction', 'relation',
   'shared_territories', 'shared_territory_count',
-  'same_ethnicity', 'related_ethnicity', 'same_language', 'same_religion',
+  'same_ethnicity', 'same_language', 'same_religion',
   'temporal_gap_years',
 ];
 
@@ -338,11 +288,10 @@ const rows = edges.map(e => ({
   to_polity_id:           e.to,
   to_name:                e.to_name,
   territorial_direction:  e.territorial_direction,
-  strength:               e.strength,
+  relation:               e.relation,
   shared_territories:     e.shared_territories.join('|'),
   shared_territory_count: e.shared_territories.length,
   same_ethnicity:         e.same_ethnicity    ? 1 : 0,
-  related_ethnicity:      e.related_ethnicity ? 1 : 0,
   same_language:          e.same_language     ? 1 : 0,
   same_religion:          e.same_religion     ? 1 : 0,
   temporal_gap_years:     e.temporal_gap,
@@ -360,11 +309,13 @@ edges.forEach(e => counts[e.territorial_direction] = (counts[e.territorial_direc
 const connected = new Set();
 edges.forEach(e => { connected.add(e.from); connected.add(e.to); });
 
-const signalCounts = { territory: 0, ethnicity: 0, related_eth: 0, language: 0, religion: 0 };
+const relationCounts = Object.fromEntries(RELATIONS.map(r => [r, 0]));
+edges.forEach(e => relationCounts[e.relation]++);
+
+const signalCounts = { territory: 0, ethnicity: 0, language: 0, religion: 0 };
 edges.forEach(e => {
   if (e.shared_territories.length) signalCounts.territory++;
   if (e.same_ethnicity)   signalCounts.ethnicity++;
-  if (e.related_ethnicity) signalCounts.related_eth++;
   if (e.same_language)    signalCounts.language++;
   if (e.same_religion)    signalCounts.religion++;
 });
@@ -375,9 +326,8 @@ console.log(`  Expansion    : ${counts.expansion}`);
 console.log(`  Contraction  : ${counts.contraction}`);
 console.log(`  Displacement : ${counts.displacement}`);
 console.log(`  Unknown      : ${counts.unknown}`);
-console.log(`  Avg strength : ${(edges.reduce((s,e) => s + e.strength, 0) / edges.length).toFixed(1)}`);
+RELATIONS.forEach(r => console.log(`  ${r.padEnd(14)}: ${relationCounts[r]}`));
 console.log(`  Edges with territory signal : ${signalCounts.territory}`);
 console.log(`  Edges with ethnicity signal : ${signalCounts.ethnicity}`);
-console.log(`  Edges with related eth      : ${signalCounts.related_eth}`);
 console.log(`  Edges with language signal  : ${signalCounts.language}`);
 console.log(`  Edges with religion signal  : ${signalCounts.religion}`);

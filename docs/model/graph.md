@@ -51,12 +51,12 @@ There is no minimum score. Any one test creates a row.
 |---|---|---|
 | `from_polity_id`, `to_polity_id` | Territory strategy: earlier period start on that territory. Other strategies: earlier polity start | Ordering, not flow. 28 pairs exist in both directions. 23 rows have `to` founded before `from` |
 | `from_name`, `to_name` | Copied from `polity.csv` | Labels |
-| `territorial_direction` | Counts distinct territories over each polity's whole life (lines 285-294). No shared territory is `displacement`; a larger `to` is `expansion`, smaller is `contraction`, equal is `same`; either side empty is `unknown` | A size comparison, not an event. `ottoman_empire → vichy_france` is a "contraction" |
-| `strength` | Number of `shared_territories` + 3 same ethnicity + 1 related + 2 language + 1 religion + 2 if the absolute gap is at most 10, or 1 if at most 50 (lines 297-304) | A weighted count, despite the comment on line 296 calling it a number of signals |
+| `territorial_direction` | Counts distinct territories over each polity's whole life ("Classify edges"). No shared territory is `displacement`; a larger `to` is `expansion`, smaller is `contraction`, equal is `same`; either side empty is `unknown` | A size comparison, not an event. `ottoman_empire → vichy_france` is a "contraction" |
+| `relation` | If-else class (decided 2026-12-03): `shared_territory_count` 0 → `kin`; gap below -10 → `coexisted`; gap at most 50 → `continuation` (same ethnicity) or `replacement`; otherwise `revival` (same ethnicity) or `later_occupant` | Replaces the weighted `strength` score. Language and religion are display flags only |
 | `shared_territories`, `shared_territory_count` | Territories where the territory strategy fired | **Not** the intersection of two polities' territories. 340 rows have an empty list although the polities do share territory |
 | `same_ethnicity`, `same_language`, `same_religion` | Id equality, subject to the table above | Label match. Ids include clusters: `turkic_cluster` covers 42 polities, so `mamluk_sultanate → ottoman_empire` is "same ethnicity" |
-| `related_ethnicity` | Dead, see below | Ignore |
-| `temporal_gap_years` | `to.start - from.end`, over polity lifetimes. An ongoing `from` gives 0 (line 282) | Negative means overlap. Thresholds above use territory periods, so this column does not show why a territory edge qualified |
+| `related_ethnicity` | Removed 2026-12-03 (it never fired) | — |
+| `temporal_gap_years` | `to.start - from.end`, over polity lifetimes. An ongoing `from` gives 0 ("Classify edges") | Negative means overlap. Thresholds above use territory periods, so this column does not show why a territory edge qualified |
 
 ### Profile
 
@@ -66,22 +66,22 @@ There is no minimum score. Any one test creates a row.
 | Empty `shared_territories` | 1,406 (37%) |
 | Of those, with `same_language` | 1,258 |
 | Shared territories but no ethnicity, language or religion signal | 972 |
-| `same_language` / `same_ethnicity` / `same_religion` / `related_ethnicity` | 1,933 / 1,016 / 1,027 / 0 |
+| `same_language` / `same_ethnicity` / `same_religion` | 1,933 / 1,016 / 1,027 (measured before 2026-12-03) |
 | `temporal_gap_years` below 0 / 0 / above 0 | 1,592 / 340 / 1,855 |
 | Polity lifetimes overlap | 1,783 (47%) |
-| `strength` range; median; mean; 90th percentile | 1-15; 3; 3.35; 7 |
-| `strength` at most 2 | 1,802 (48%) |
+| `relation` (2026-12-03, 3,839 edges) | kin 1,427; coexisted 1,107; replacement 435; later_occupant 365; continuation 316; revival 189 |
+| (`strength` removed 2026-12-03) | — |
 | Out-degree median; maximum | 6; 55 (`republic_of_venice`) |
 
-`strength` does not rank historical succession. `byzantine_empire → ottoman_empire` and `ottoman_empire → vichy_france` both score 2.
+`relation` is a kind, not a rank, and candidates never decide. Conquest by an existing state usually lands in `coexisted` (`mamluk_sultanate → ottoman_empire`); `byzantine_empire → ottoman_empire` is `later_occupant` because `byzantine_empire` ends at 1204.
 
 ### What candidates can and cannot claim
 
 A candidate says two polities co-occurred on a macro-zone within a time window, or carry matching labels within one. It does not say that A ended, that B followed A, that anything transferred, how, or whether anyone accepted it. It carries no mechanism, stance or legitimacy.
 
-### Known defect: `related_ethnicity` is dead
+### Former defect: `related_ethnicity` was dead (removed 2026-12-03)
 
-The generator maps polities through `old_id` (lines 35-36, 41), and `ethnicity.csv` no longer has that column. It also calls `parseInt` on ids that are now strings (lines 59, 66). `eth` is therefore always null, and lines 202-218 never add anything. Every value in the column is 0.
+Before 2026-12-03 the generator mapped polities through `old_id` (lines 35-36, 41), and `ethnicity.csv` no longer has that column. It also calls `parseInt` on ids that are now strings (lines 59, 66). `eth` is therefore always null, and lines 202-218 never add anything. Every value in the column is 0.
 
 A scratch patch, run before the non-polity migration on the 4,107-edge file, resolved string ids, set the flag on 651 rows and raised the total to 4,174 edges. `csvs/` and `derived/` were not changed.
 
@@ -91,9 +91,9 @@ A scratch patch, run before the non-polity migration on the 4,107-edge file, res
 
 | Location | What is there |
 |---|---|
-| `code/generate-successions.js` | The header says no type is emitted. No code implements one |
-| `code/generate-successions.js:270-320` | The "Classify edges" section computes only direction and strength |
-| `code/generate-successions.js:327-353` | The headers, rows and write have no type column |
+| `code/generate-successions.js` | No A/B/C/D type is emitted. No code implements one |
+| `code/generate-successions.js` ("Classify edges", `classify`) | Computes direction and the `relation` class |
+| `code/generate-successions.js` ("Write CSV") | The headers, rows and write have no type column |
 | `docs/model/erd_nofk.sql`, `docs/model/erd.sql` | A `type TEXT` column on `polity_succession` |
 | `scripts/load_csvs.sql:168-175` | The insert does not set `type`, so it is always NULL |
 | `code/makejson/successions.js:18-32` | The JSON has no type field |
@@ -185,7 +185,7 @@ Axis rows, `exclusivity` and `title_key` are set by the regrade under `inheritan
 
 Evidence, unchanged and separate (measured 2026-11-16):
 
-| Candidate | `strength` | `shared_territories` | Signals | `temporal_gap_years` |
+| Candidate | `strength` (removed 2026-12-03) | `shared_territories` | Signals | `temporal_gap_years` |
 |---|---:|---|---|---:|
 | `later_byzantine_empire → ottoman_empire` (measured 2026-11-22, after the split) | 2 | `anatolia\|balkans` | none | -154 |
 | `abbasid_caliphate → ottoman_empire` | 2 | none | same religion | 41 |
@@ -279,7 +279,7 @@ The example shows the `claims.json` fields of the target build decided 2026-11-2
       "recognition": [], "citations": [] }
   ],
   "citations": [],
-  "evidence": { "temporal_gap_years": -218, "candidate": { "strength": 5, "same_ethnicity": true } }
+  "evidence": { "temporal_gap_years": -218, "candidate": { "relation": "coexisted", "same_ethnicity": true } }
 }
 ```
 
@@ -345,8 +345,8 @@ Ranked by how much they block. Recommendations are advice only and decide nothin
 *Recommendation:* infer first, and compute implied rejection instead of authoring it.
 *Answered 2026-11-16 and 2026-11-21.* Settled 2026-11-16: no group table; contests are computed and keyed on the title asserted rather than on the source. See `inheritance.md`, "Contests (computed)". Decided 2026-11-21: the `title_key` axis column that carries the title; the contest mechanics, implemented after the step 9 pilot, with periods that only touch not overlapping; and computing implied rejection from contests instead of writing it as recognition.
 
-**Q8. Fix or remove `related_ethnicity`, and rename the candidate file?** Before the non-polity migration, a scratch fix added 67 edges and 651 flags to an already loose set. Tighter thresholds are also available, and the current file name implies succession.
-*Recommendation:* remove the signal from the generator, and rename the file to `derived/inheritance_candidate.csv`. Keep `related_ethnicity` in the JSON as `false` until `api.md` allows its removal; no page reads it. Add a required overlap or end condition only after the pilot shows what curators need, and treat any change in row count as evidence to review.
+**Q8. Fix or remove `related_ethnicity`, and rename the candidate file?** `related_ethnicity` REMOVED 2026-12-03 (the owner: candidates are classified by if-else); renaming the file stays open. Before the non-polity migration, a scratch fix added 67 edges and 651 flags to an already loose set. Tighter thresholds are also available, and the current file name implies succession.
+*Recommendation:* remove the signal from the generator, and rename the file to `derived/inheritance_candidate.csv`. (Done 2026-12-03: `related_ethnicity` removed from the generator, the JSON and `api.md`.) Add a required overlap or end condition only after the pilot shows what curators need, and treat any change in row count as evidence to review.
 
 **Q9. Where does an interruption marker live?** `07` wants one on `byzantine_empire` for 1204-1261, and no table defines it.
 *Recommendation:* a small authored `polity_interruption.csv`, since it is a fact about a polity and not about an inheritance.

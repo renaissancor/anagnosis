@@ -52,13 +52,19 @@ Flat array of directed, computed edges:
 ```json
 {
   "from": "roman_republic", "to": "roman_empire",
-  "territorial_direction": "same", "strength": 18,
-  "shared_territories": ["italia", "gallia"], "shared_territory_count": 2,
-  "same_ethnicity": true, "related_ethnicity": false,
+  "territorial_direction": "expansion", "relation": "continuation",
+  "shared_territories": ["balkans", "gaul", "iberia", "italy", "north_africa"], "shared_territory_count": 5,
+  "same_ethnicity": true,
   "same_language": true, "same_religion": false,
   "temporal_gap_years": 0
 }
 ```
+
+`relation` is one class per edge, applied in this order: `kin` (no shared
+territory), `coexisted` (gap below -10, so more than 10 years of overlap),
+`continuation` or `replacement` (gap up to 50 years; same ethnicity or not),
+otherwise `revival` or `later_occupant` (same ethnicity or not). Language and
+religion are display flags only. See `docs/model/graph.md`.
 
 ### Territory — `territory/<id>.json`
 
