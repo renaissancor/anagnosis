@@ -1,6 +1,6 @@
 # Owner decisions open on 2026-12-03
 
-Everything left open by today's work, one line each, with no recommendation. Nothing here has been decided or applied. Audited by a fresh agent on 2026-12-03 (no factual errors; four citation fixes applied).
+Everything left open by today's work, one line each, with no recommendation. Items 1–2 were decided by the owner later on 2026-12-03 and recorded in `inheritance.md`; the rest are undecided. Audited by a fresh agent on 2026-12-03 (no factual errors; four citation fixes applied).
 
 ## Succession (collapse rule)
 
