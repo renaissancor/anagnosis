@@ -6,8 +6,8 @@ Everything left open by today's work, one line each, with no recommendation. Not
 
 Evidence: [decision brief](succession/2026-12-03-collapse-decision-brief.md) (0a695a0); [trial](succession/2026-12-03-collapse-rule-trial.md) (c269751, 5982bd0); [A/B experiment](succession/2026-12-03-collapse-ab-experiment.md) (69d2342, 111937f). Branch `strata-3d`.
 
-1. **Organs against installing.** When the source's own organs carry on after a collapse and install a member of its house, is that a `handover` (organs clause) or an `assertion` (question 1's installing clause)? Case: Southern Ming 1644; Mamluk 1261 must stay outside either way.
-2. **Earlier break.** When an office-holder broke with a centre that still functioned, is the transfer the break or the later collapse? Case: Soissons, `seizure` 461 against likely U or no claim.
+1. ~~**Organs against installing.**~~ **DECIDED 2026-12-03: organs clause, Southern Ming `handover`** (`inheritance.md` question 3 and decision log). When the source's own organs carry on after a collapse and install a member of its house, is that a `handover` (organs clause) or an `assertion` (question 1's installing clause)? Case: Southern Ming 1644; Mamluk 1261 must stay outside either way.
+2. ~~**Earlier break.**~~ **DECIDED 2026-12-03: no earlier-break clause; ordinary questions only, otherwise computed candidates** (`inheritance.md` decision log). When an office-holder broke with a centre that still functioned, is the transfer the break or the later collapse? Case: Soissons, `seizure` 461 against likely U or no claim.
 3. *(Withdrawn, open only to objection.)* Russia 1917 is `seizure` under the contract's existing "revolution even when the ministries carry on" line.
 
 ## Rule 8 coverage
