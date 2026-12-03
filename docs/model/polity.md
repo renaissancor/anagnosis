@@ -103,8 +103,8 @@ mughal_empire,Mughal Empire,turkic_cluster,new_persian_farsi,sunni_hanafi,imperi
 | `name` | text | yes | English display name. May add native script or a short qualifier in brackets. Avoid commas | never empty | `Eastern Han (东汉)` |
 | `id_ruling_ethnicity` | FK → `ethnicity.id` | yes | The people of the **ruling group**, not the population. Use the most specific level that is historically relevant (`ethnicity.md`) | never empty. There is no "unknown" value (OPEN 9) | `mughal_empire` = `turkic_cluster` |
 | `id_ruling_language` | FK → `language.id` | no | The court or administrative prestige language, which may differ from the rulers' mother tongue. The JSON and the database call this `cultural_language` | not filled in. Treat as unknown. It is not a claim that there was none (`qajar_dynasty` is empty) | `mughal_empire` = `new_persian_farsi` |
-| `id_ruling_religion` | FK → `religion.id` | no; warning if empty | The religion of the state or ruling group. One value per row. For a change during the polity's life, see OPEN 4 | ambiguous today: unknown (`punt`), no state religion (`soviet_union`), or mixed across the span (`roman_empire`) | `safavid_empire` = `twelver_shia` |
-| `government` | FK → `government.id` | no; warning if empty | The form and source of sovereign authority. One value, fixed for the polity's life: a foundational change means a new polity (section 4). See `government.md` | not filled in, not "none": `soviet_union` and `silla` are empty | `xiongnu` = `khaganate` |
+| `id_ruling_religion` | FK → `religion.id` | no; warning if empty | The religion of the state or ruling group. One value per row. For a change during the polity's life, see OPEN 4 | unknown (`punt`) or mixed across the span (`roman_empire`). A state with no state religion takes `none` (`soviet_union`; decided 2026-12-03) | `safavid_empire` = `twelver_shia` |
+| `government` | FK → `government.id` | no; warning if empty | The form and source of sovereign authority. One value, fixed for the polity's life: a foundational change means a new polity (section 4). See `government.md` | not filled in, not "none" (no row is empty since 2026-12-03) | `xiongnu` = `khaganate` |
 | `start_year` | integer, BCE negative | yes | Year the transition creating this polity took place | never empty | `roman_empire` = `-27` |
 | `end_year` | integer, BCE negative | no | Year the transition ending it took place. May equal `start_year` (5 rows, such as `shun`) | **ongoing**: the polity exists today. It never means unknown. If the end is unknown, give a best estimate and say so in `note` (PROPOSED) | `western_roman_empire` = `476`; `united_states` is empty |
 | `policies` | `\|`-separated snake_case slugs | no | Time-bounded decisions that did not change the polity's identity (`ideology.md`). In the CSV these are bare slugs: there are no dates or descriptions, and no registry of slugs | none recorded | `ottoman_empire` = `millet_system\|tanzimat` |
@@ -267,11 +267,11 @@ Run `node scripts/validate.js`. `npm test` also runs `make:all` first through `p
 
 **Enforced as warnings:**
 
-- `id_ruling_religion` empty (48)
-- `government` empty (24)
+- `id_ruling_religion` empty (26)
+- `government` empty (0)
 - CRLF line endings
 - a comma in a non-prose column, including `policies`
-- a panel cell's `polity` not in `polity.csv` (1,686 distinct ids)
+- a panel cell's `polity` not in `polity.csv` (1,675 distinct ids, 2026-12-03)
 
 **Convention only, not checked:**
 
@@ -292,12 +292,12 @@ Run `node scripts/validate.js`. `npm test` also runs `make:all` first through `p
 
 | Measure | Value |
 |---|---|
-| Rows | 492 |
+| Rows | 496 (2026-12-03) |
 | Year range of `start_year` | -2900 to 1991 |
 | `id_ruling_language` empty | 40 |
-| `id_ruling_religion` empty | 48 |
-| `government` empty | 24 |
-| Empty in both language and religion | 18 |
+| `id_ruling_religion` empty | 26 (2026-12-03) |
+| `government` empty | 0 (2026-12-03) |
+| Empty in both language and religion | 15 (2026-12-03) |
 | `end_year` empty (ongoing) | 43 |
 | `policies` filled | 20 rows, 27 slugs, each used once |
 | `note` filled | 369 |
@@ -355,13 +355,13 @@ Questions marked DECIDED or SUPERSEDED are settled in section 8, and the numbers
 2. ~~Religion and polity identity.~~ DECIDED.
 3. ~~`kidarite_kingdom` versus `kidarites`.~~ DECIDED.
 4. ~~A single religion value on a long row.~~ DECIDED.
-5. **Which government level to use**, given the overlaps above. Should `chinese_imperial` and `imperial_monarchy` both stay? Are `feudal_monarchy` to `absolute_monarchy` shifts covered by the fixed-form rule, or are they sub-threshold?
-6. **Which empties mean what.** Should `id_ruling_religion` distinguish unknown from none from mixed? This needs a value such as a `none` or `mixed` id.
+5. **Which government level to use** (2026-12-03: both `chinese_imperial` and `imperial_monarchy` stay; the 7 empty Chinese rows took `chinese_imperial`, following `tang_dynasty` and `ming_dynasty`; the level question below stays open), given the overlaps above. Should `chinese_imperial` and `imperial_monarchy` both stay? Are `feudal_monarchy` to `absolute_monarchy` shifts covered by the fixed-form rule, or are they sub-threshold?
+6. ~~**Which empties mean what.**~~ DECIDED 2026-12-03 (the owner delegated the choice): `religion.csv` has a `none` id for a state with no state or ruling religion. Empty now means unknown or mixed; no `mixed` id. 18 rows took `none`. Should `id_ruling_religion` distinguish unknown from none from mixed? This needs a value such as a `none` or `mixed` id.
 7. ~~Lumped rows.~~ DECIDED.
 8. **Renaming.** 07 suggests considering `eastern_roman_empire` for `byzantine_empire`. `naming.md` says ids are never renamed.
 9. **An unknown ruling ethnicity.** The column is required and has no unknown value, which forces a guess or a broad cluster.
 10. **Where to record an interruption**, since no column exists and the inheritance layer has not landed. 07's Byzantine 1204–1261 case no longer needs a marker: under section 4 clause 3, `byzantine_empire` ends at 1204 and `later_byzantine_empire` is its own row. Still open: whether any other case needs a marker. `graph.md` Q9 holds the PROPOSED design, a table of period labels on a polity row.
-11. **Promotion from stubs.** 1,686 distinct panel ids do not resolve and 1,693 stubs exist. Who promotes them, by what test, and in what order?
+11. **Promotion from stubs.** 2026-12-03 (the owner delegated the choice): no bulk promotion; an id is promoted only when needed, one at a time, through the admission test in section 2.2 (a panel cell counts as an inbound reference). 1,675 distinct panel ids (2026-12-03; 1,686 earlier) do not resolve and 1,693 stubs exist. Who promotes them, by what test, and in what order?
 12. **Start of a dependent phase.** Nurhaci's Later Jin state, before 1636, has no row of its own, and `qing_dynasty` starts in 1636. Should the row start earlier, or should the earlier state get a row?
 13. ~~The empire restored in 1261.~~ DECIDED.
 14. **Coups and rebels as conquerors.** Section 4 clause 3 applies when a polity's seat falls to an enemy force. Does a seizure of the seat by the polity's own army, or by rebels, count as an enemy force? The owner left this open on 2026-11-22. Pending example: `eastern_han` after `xin`. Until this is decided, an interruption that is not a conquest has no rule.

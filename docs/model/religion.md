@@ -90,9 +90,11 @@ Religion does not decide succession. It appears as one evidence signal (`same_re
 
 `npm run validate` checks headers, keys, and that every `parent_id` resolves with no cycles. Done means it passes. Hierarchy lives only in `parent_id`.
 
-## Current state (measured 2026-11-05)
+## Current state (measured 2026-11-05; counts updated 2026-12-03)
 
-`religion.csv` has 262 rows. 49 of 492 polities have no `id_ruling_religion`.
+`religion.csv` has 263 rows. 26 of 496 polities have no `id_ruling_religion` (2026-12-03).
+
+**`none`** (added 2026-12-03, `polity.md` Q6): a root row for a state with no state or ruling religion. An empty `id_ruling_religion` means unknown or mixed; there is no `mixed` id.
 
 ## Open questions
 
