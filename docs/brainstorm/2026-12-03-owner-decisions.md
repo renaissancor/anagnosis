@@ -28,6 +28,12 @@ Evidence: `docs/brainstorm/2026-12-03-warning-triage.md` (3a47955, 36a6ee3, f4d9
 10. **`dynasty.ethnicity` near misses.** `berber`, `turkic`, `indo_aryan` and `germanic` (15 rows): point them at existing ids or add leaf ethnicities? A curator's choice under `ethnicity.md`.
 11. **Stale counts in `polity.md`.** 1,686 unresolved panel ids (now 1,679, at lines 274 and 364), and Rows 492 (now 493): update or leave?
 
+## Territory holdings
+
+Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` and `proposed/README.md` (d2c79f4), branch `viz-prototype`, worktree `../anagnosis-viz`.
+
+12. **`polity_territory.md` Q1, what counts as "held"?** Three wordings were tested blind on 34 Anatolia polities: direct rule (D1), suzerainty included (D2) and majority of the area (D3). D1 and D2 give nearly the same map, with years of 3+ holders at 29% and 28%. D3 gives one holder at a time but leaves 32% of years empty and drops 17 of 29 holders. Graders agreed most under D3 (19/34) and least under D2 (15/34). The proposed Anatolia rows wait on this answer.
+
 ## Branches and worktrees made today
 
 | Branch | Worktree | Tip | Merged into `strata-3d` | Pushed |
