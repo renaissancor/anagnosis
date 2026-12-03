@@ -2,7 +2,7 @@
 
 Table contract for `csvs/polity_territory.csv`. It is the sole authored home of a polity's territory; `polity.csv` has no territory column.
 
-**Snapshot:** every count below was measured on 2026-11-05 using `code/lib/csv.js`, after the `tibetan_plateau` and `horn_of_africa` zones were added and after commit f305379 added four polity rows (812 rows). Merge passes are running and move these rows, so re-measure before acting on a list.
+**Snapshot:** every count below was measured on 2026-11-05 using `code/lib/csv.js`, after the `tibetan_plateau` and `horn_of_africa` zones were added and after commit f305379 added four polity rows (812 rows). Counts marked 2026-12-03 were re-measured then (817 rows). Merge passes are running and move these rows, so re-measure before acting on a list.
 
 **Labels:** **Decided** is a recorded rule. **PROPOSED** is a suggestion in this doc and not a current rule. **OPEN** is undecided; section 7 numbers these.
 
@@ -16,14 +16,14 @@ One row says that one polity held one macro territory for one continuous span of
 
 ## 2. Admission test
 
-No doc defines "held". The junction is described only as "which territory a polity held, when" (`ARCHITECTURE.md`). These parts are settled:
+"Held" is defined by the test below (decided 2026-12-03, except the vassal question). The junction is described only as "which territory a polity held, when" (`ARCHITECTURE.md`). These parts are settled:
 
 - Both ids must already exist. Add a `territory.csv` row only under `territory.md`.
 - Spheres of influence are not direct rule (`merge_map.md` §4), so they earn no row.
 - A polity may hold many zones, and many polities may hold one zone at once. Overlap between different polities is normal.
 - A span with a gap takes two rows: `scandinavia/kingdom_of_denmark` has 936–1397, 1523–1814 and 1814– .
 
-**Test for a new row (PROPOSED).** Add a row if all of these are true:
+**Test for a new row (decided 2026-12-03, except OPEN 1 on vassals).** Add a row if all of these are true:
 
 1. The polity's own government ruled some part of the zone, however small, by direct rule or by appointing its governors (decided 2026-12-03).
 2. It held that part, even briefly. An occupation counts; a raid or campaign that held nothing does not (decided 2026-12-03).
@@ -60,7 +60,7 @@ arabia,ottoman_empire,1517,1918
 | `start_year` | integer, BCE negative | yes in practice; part of the key | Year this polity's hold on this zone began. It should fall within the polity's own dates (see section 6) | no row has it empty | `1517`, not the polity's 1299 |
 | `end_year` | integer, BCE negative | no | Year the hold ended | **ongoing**: the polity still holds the zone today. Never unknown. It must only appear on a polity that is itself ongoing (PROPOSED; no row breaks this now) | `1918`; `anatolia/republic_of_turkey` is empty |
 
-**How to fill the dates.** Most rows simply repeat the polity's dates: 740 of 812 do, and only 30 polities have a row that differs. Those rows assert the polity held the zone for its whole life, which is usually a default, not a researched claim. When you research a hold, record the real span as the 72 others do (`egypt/byzantine_empire` 395–641).
+**How to fill the dates.** Most rows simply repeat the polity's dates: 743 of 817 do (2026-12-03), and only 30 polities have a row that differs. Those rows assert the polity held the zone for its whole life, which is usually a default, not a researched claim. When you research a hold, record the real span as the 72 others do (`egypt/byzantine_empire` 395–641).
 
 A zero-length span (`start_year = end_year`) is valid. Five rows have one, all for short-lived polities such as `shun`.
 
@@ -125,11 +125,11 @@ Run `node scripts/validate.js`. `npm test` runs `make:all` first.
 
 | Measure | Value |
 |---|---|
-| Rows | 812 |
-| Polities with at least one row | 486 of 492 |
+| Rows | 817 (2026-12-03) |
+| Polities with at least one row | 490 of 496 (2026-12-03) |
 | Territories used | 56 of 56 |
 | `end_year` empty | 60 |
-| Rows equal to the polity's exact dates | 740 |
+| Rows equal to the polity's exact dates | 743 (2026-12-03) |
 | Polities with any row that differs from their dates | 30 |
 | Rows per polity | 1 row: 310 polities; 2: 111; 3: 32; 4: 17; 5 or more: 16 |
 | Most zones | `roman_empire` has 17 rows; `ottoman_empire`, `umayyad_caliphate` and `mongol_empire` have 9 |
@@ -155,7 +155,7 @@ The reverse case is fine: `manchuria/republic_of_china` ends in 1932 while its p
 
 ### Open questions for the owner
 
-1. **What counts as "held"?** PARTLY DECIDED 2026-12-03 (the owner: direct rule, "even a little"; "strictly, even a brief occupation is held, for the data"): direct rule over any part, including a passing occupation; overlap is normal. The polity admission test, not `held`, keeps out hundreds of minor princes (an inbound reference is required). Evidence: branch `viz-prototype`, `prototypes/timeline-bands/proposed/held-definitions.md`. Still open: does an overlord hold a self-governing vassal's land (HRE princes, daimyo)? The original question follows. No threshold exists. Do tributaries, vassals, protectorates and personal unions count? Is partial hold enough, given there is no share column?
+1. **What counts as "held"?** PARTLY DECIDED 2026-12-03 (the owner: "직접 통치, 약간이라도"; "엄격하게는 잠깐 점령도 보유로 보는 게 맞기는 하는 것 같기는 하다 데이터상으로는"): direct rule over any part, including a passing occupation; overlap is normal. The polity admission test, not `held`, keeps out hundreds of minor princes (an inbound reference is required). Evidence: branch `viz-prototype`, `prototypes/timeline-bands/proposed/held-definitions.md`. Still open: does an overlord hold a self-governing vassal's land (HRE princes, daimyo)? The original question follows. No threshold exists. Do tributaries, vassals, protectorates and personal unions count? Is partial hold enough, given there is no share column?
 2. **May a row's years exceed the polity's?** If not, the row above needs fixing and a validator check is possible.
 3. ~~`kingdom_of_norway` after 1380.~~ DECIDED: `modern_norway` is a separate polity starting in 1905 (`polity.md` section 8).
 4. **Should the Roman `380` boundary be collapsed?** It would reduce `roman_empire` to one row per zone.
