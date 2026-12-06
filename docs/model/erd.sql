@@ -215,12 +215,12 @@ CREATE TABLE inheritance_claim (
     heir_polity_id         TEXT NOT NULL,
     source_id              TEXT NOT NULL,
     source_type            TEXT NOT NULL,
-    source_temporal_status TEXT NOT NULL,
+    source_temporal_status TEXT,             -- authored for a non-polity source only; computed in the JSON for a polity source
+    transfer_year          INTEGER NOT NULL,
     topology               TEXT NOT NULL,
     mechanism              TEXT NOT NULL,
-    legitimacy_mode        TEXT NOT NULL,
+    transfer_mode          TEXT NOT NULL,    -- handover | seizure | assertion
     exclusivity            TEXT NOT NULL,
-    temporal_gap_years     INTEGER,
     provenance             TEXT NOT NULL,
     note                   TEXT
 );
@@ -228,9 +228,10 @@ CREATE TABLE inheritance_claim (
 CREATE TABLE inheritance_axis (
     claim_id TEXT NOT NULL,
     axis     TEXT NOT NULL,
-    stance   TEXT,
-    strength INTEGER,
-    note     TEXT
+    stance    TEXT NOT NULL,
+    strength  INTEGER,
+    title_key TEXT,
+    note      TEXT
 );
 
 CREATE TABLE inheritance_recognition (
@@ -238,6 +239,7 @@ CREATE TABLE inheritance_recognition (
     observer_id   TEXT NOT NULL,
     observer_type TEXT NOT NULL,
     degree        TEXT NOT NULL,
+    year          INTEGER,
     note          TEXT
 );
 

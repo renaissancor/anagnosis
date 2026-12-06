@@ -66,6 +66,22 @@ territory), `coexisted` (gap below -10, so more than 10 years of overlap),
 otherwise `revival` or `later_occupant` (same ethnicity or not). Language and
 religion are display flags only. See `docs/model/graph.md`.
 
+### Claim — `inheritance/claims.json`
+
+Array of curated claims, with `axes[]` (`axis, stance, strength, title_key, note`)
+and `recognition[]` (`observer_id, observer_type, degree, year, note`) nested.
+Authored fields come from `csvs/inheritance_claim.csv`; these are computed by
+`code/makejson/inheritance.js` (rules in `docs/model/inheritance.md`):
+
+- `source_temporal_status`, `temporal_gap_years`: for a polity source, from the
+  transfer year and the source's `end_year`. For any other source, the status is
+  the authored value and the gap is `null`.
+- `contested_with` (claim ids) and `contested_with_source` (boolean): contests
+  between `exclusive` claims on the same affirmed `title_key`.
+- `legitimacy_mode`: a one-commit alias of `transfer_mode` (`docs/model/api.md` section 5).
+
+`terminus.json` is a flat array of `{polity_id, axis, year, note}`.
+
 ### Territory — `territory/<id>.json`
 
 ```json

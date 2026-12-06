@@ -19,7 +19,7 @@
  *   8. source.csv: licence is allowlisted, required fields present;
  *      fact_source.csv: table, row, field, and source all resolve
  *   9. id format; year sanity; territory lat/lon range (empty is a warning)
- *  10. Inheritance layer: enums and references (docs/model/inheritance.md)
+ *  10. Inheritance layer: checks 1-12 of docs/model/inheritance.md (12 is a warning)
  *  11. Plausibility metrics (detail in data/plausibility.md)
  *
  * Warnings and metrics are ratcheted in scripts/warning-baseline.json: they may
@@ -56,9 +56,9 @@ const SCHEMA = {
   'city_succession':   ['from_city_id', 'to_city_id', 'succession_type', 'year', 'note'],
   'source':            ['id', 'name', 'url', 'licence', 'version', 'retrieved', 'citation', 'note'],
   'fact_source':       ['entity_table', 'entity_id', 'field', 'source_id', 'source_record', 'note'],
-  'inheritance_claim': ['id', 'heir_polity_id', 'source_id', 'source_type', 'source_temporal_status', 'topology', 'mechanism', 'legitimacy_mode', 'exclusivity', 'temporal_gap_years', 'provenance', 'note'],
-  'inheritance_axis':  ['claim_id', 'axis', 'stance', 'strength', 'note'],
-  'inheritance_recognition': ['claim_id', 'observer_id', 'observer_type', 'degree', 'note'],
+  'inheritance_claim': ['id', 'heir_polity_id', 'source_id', 'source_type', 'source_temporal_status', 'transfer_year', 'topology', 'mechanism', 'transfer_mode', 'exclusivity', 'provenance', 'note'],
+  'inheritance_axis':  ['claim_id', 'axis', 'stance', 'strength', 'title_key', 'note'],
+  'inheritance_recognition': ['claim_id', 'observer_id', 'observer_type', 'degree', 'year', 'note'],
   'axis_terminus':     ['polity_id', 'axis', 'year', 'note'],
 };
 
@@ -70,21 +70,24 @@ const DATE_BASIS = new Set(['', 'recorded', 'estimated', 'first_attested']);
 
 // ── Reporting ─────────────────────────────────────────────────────────────────
 
-const report = { errors: 0, warnings: 0 };
+// coverage: curation-coverage findings (check 12 of inheritance.md). Reported with
+// their own count and excluded from the warning ratchet (owner, 2026-12-06).
+const report = { errors: 0, warnings: 0, coverage: 0 };
 const groups = new Map(); // category → { level, items[] }
 
 function add(level, category, msg) {
   if (!groups.has(category)) groups.set(category, { level, items: [] });
   groups.get(category).items.push(msg);
-  report[level === 'error' ? 'errors' : 'warnings']++;
+  report[level === 'error' ? 'errors' : level === 'coverage' ? 'coverage' : 'warnings']++;
 }
 const err  = (cat, msg) => add('error', cat, msg);
 const warn = (cat, msg) => add('warning', cat, msg);
+const coverage = (cat, msg) => add('coverage', cat, msg);
 
 function section(title) { console.log(`\n── ${title} ${'─'.repeat(Math.max(0, 56 - title.length))}`); }
 function flush(maxExamples = 8) {
   for (const [category, { level, items }] of groups) {
-    const mark = level === 'error' ? '✗' : '⚠';
+    const mark = level === 'error' ? '✗' : level === 'coverage' ? '·' : '⚠';
     console.log(`  ${mark}  ${category}: ${items.length}`);
     items.slice(0, maxExamples).forEach(m => console.log(`       ${m}`));
     if (items.length > maxExamples) console.log(`       … ${items.length - maxExamples} more`);
@@ -358,25 +361,29 @@ if (!groups.size) ok('all ids, years and territory coordinates well-formed'); fl
 section('Inheritance layer');
 const INH = {
   source_type:            new Set(['polity', 'ethnicity', 'religion', 'civilization', 'stateless_people']),
-  source_temporal_status: new Set(['prior', 'ongoing', 'abstract']),
   topology:               new Set(['continuation', 'fission', 'fusion', 'secession', 'absorption']),
   mechanism:              new Set(['transformation', 'conquest', 'partition', 'collapse', 'unification',
                                    'personal_union', 'secession', 'dissolution', 'revival', 'translatio',
                                    'title_transfer', 'colonial_independence']),
-  legitimacy_mode:        new Set(['organic', 'claimed', 'fictive']),
+  transfer_mode:          new Set(['handover', 'seizure', 'assertion']),
   exclusivity:            new Set(['exclusive', 'shared']),
   axis:                   new Set(['territory', 'ruling_ethnicity', 'state_religion', 'court_language',
                                    'dynasty', 'administrative_apparatus', 'legal_tradition', 'name_symbols',
                                    'political_legitimacy', 'title', 'diplomatic_personality']),
-  stance:                 new Set(['affirmed', 'repudiated', 'transformed', 'neutral']),
+  stance:                 new Set(['affirmed', 'repudiated', 'transformed']),
   degree:                 new Set(['recognized', 'partial', 'rejected']),
   observer_type:          new Set(['polity', 'institution']),
 };
+// Check numbers below are those of inheritance.md, "Checks the validator enforces".
+const INT_RE = /^-?\d+$/;
+const TITLE_KEY_RE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
+const TITLE_KEY_AXES = new Set(['title', 'political_legitimacy']);
 const polityIds = new Set(T.polity.map(r => r.id));
+const polityRow = new Map(T.polity.map(r => [r.id, r]));
 const SOURCE_SETS = { polity: polityIds, ethnicity: new Set(T.ethnicity.map(r => r.id)), religion: new Set(T.religion.map(r => r.id)) };
 const claimIds = new Set();
-// One claim per (heir, source); a source is identified by its type and id,
-// since ethnicity and religion ids can coincide (model/inheritance.md).
+// Check 4: one claim per (heir, source); a source is identified by its type and
+// id, since ethnicity and religion ids can coincide.
 const claimByHeirSource = new Map();
 for (const c of T.inheritance_claim) {
   const ctx = c.id;
@@ -388,18 +395,59 @@ for (const c of T.inheritance_claim) {
   } else claimByHeirSource.set(heirSource, ctx);
   if (!polityIds.has(c.heir_polity_id)) err('inheritance heir → polity', `${ctx}: "${c.heir_polity_id}"`);
   if (SOURCE_SETS[c.source_type] && !SOURCE_SETS[c.source_type].has(c.source_id)) err('inheritance source_id', `${ctx}: "${c.source_id}" not in ${c.source_type}`);
-  for (const f of ['source_type', 'source_temporal_status', 'topology', 'mechanism', 'legitimacy_mode', 'exclusivity']) {
+  // Check 11 before the enum, so dynastic_change gets its own message.
+  if (c.mechanism === 'dynastic_change') err('inheritance dynastic_change is not a mechanism (check 11)', ctx);
+  // Check 2 (transfer_mode) with the other claim enums.
+  for (const f of ['source_type', 'topology', 'mechanism', 'transfer_mode', 'exclusivity']) {
+    if (f === 'mechanism' && c.mechanism === 'dynastic_change') continue;
     if (!INH[f].has(c[f])) err('inheritance bad enum', `${ctx}.${f} = "${c[f]}"`);
+  }
+  // Check 3: the status is computed for a polity source, authored otherwise.
+  if (c.source_type === 'polity') {
+    if (c.source_temporal_status !== '') err('inheritance source_temporal_status (check 3)', `${ctx}: must be empty for a polity source, is "${c.source_temporal_status}"`);
+  } else if (!['ongoing', 'abstract'].includes(c.source_temporal_status)) {
+    err('inheritance source_temporal_status (check 3)', `${ctx}: must be ongoing or abstract for a ${c.source_type} source, is "${c.source_temporal_status}"`);
+  }
+  // Check 5: transfer year present, an integer, heir start-1 .. heir end (open when empty).
+  const heir = polityRow.get(c.heir_polity_id);
+  if (!INT_RE.test(c.transfer_year)) err('inheritance transfer_year (check 5)', `${ctx}: "${c.transfer_year}" is not an integer`);
+  else if (heir) {
+    const y = +c.transfer_year;
+    if (y < +heir.start_year - 1 || (heir.end_year !== '' && y > +heir.end_year)) {
+      err('inheritance transfer_year (check 5)', `${ctx}: ${y} outside heir ${heir.id} ${heir.start_year - 1}..${heir.end_year || ''}`);
+    }
+  }
+  // Check 6: mechanism and mode agree.
+  if (c.mechanism === 'conquest' && c.transfer_mode !== 'seizure') err('inheritance mechanism/mode (check 6)', `${ctx}: conquest requires seizure, is "${c.transfer_mode}"`);
+  if ((c.mechanism === 'translatio' || c.mechanism === 'revival') && c.transfer_mode !== 'assertion') err('inheritance mechanism/mode (check 6)', `${ctx}: ${c.mechanism} requires assertion, is "${c.transfer_mode}"`);
+  // Check 7: handed over or taken by force from a polity source → computed gap ≤ 1.
+  // Gap = max(0, transfer year − source end_year); 0 when the source end is empty.
+  if (c.source_type === 'polity' && (c.transfer_mode === 'handover' || c.transfer_mode === 'seizure') && INT_RE.test(c.transfer_year)) {
+    const src = polityRow.get(c.source_id);
+    const gap = src && src.end_year !== '' ? Math.max(0, +c.transfer_year - +src.end_year) : 0;
+    if (gap > 1) err('inheritance gap rule (check 7)', `${ctx}: ${c.transfer_mode} with gap ${gap} (source ${c.source_id} ended ${src.end_year}, transfer ${c.transfer_year})`);
   }
   if (!c.id) err('inheritance empty claim id', c.heir_polity_id);
   if (!/^(wp|wd|panel|ref):.+/.test(c.provenance)) err('inheritance bad provenance', `${ctx}: "${c.provenance}"`);
 }
+const claimsWithTitleKey = new Set();
 for (const a of T.inheritance_axis) {
   const ctx = `${a.claim_id}/${a.axis}`;
   if (!claimIds.has(a.claim_id)) err('inheritance axis → claim', ctx);
   if (!INH.axis.has(a.axis)) err('inheritance bad enum', `${ctx} axis`);
-  if (a.stance && !INH.stance.has(a.stance)) err('inheritance bad enum', `${ctx} stance "${a.stance}"`);
+  // Check 2: stance is required and has three values (neutral is removed).
+  if (!INH.stance.has(a.stance)) err('inheritance stance (check 2)', `${ctx}: "${a.stance}"`);
   if (a.strength !== '' && !(+a.strength >= 1 && +a.strength <= 5)) err('inheritance strength out of 1-5', ctx);
+  // Check 9: title_key is snake_case and only on title / political_legitimacy rows.
+  if (a.title_key !== '') {
+    claimsWithTitleKey.add(a.claim_id);
+    if (!TITLE_KEY_RE.test(a.title_key)) err('inheritance title_key format (check 9)', `${ctx}: "${a.title_key}"`);
+    if (!TITLE_KEY_AXES.has(a.axis)) err('inheritance title_key axis (check 9)', `${ctx}: title_key only on title or political_legitimacy`);
+  }
+}
+// Check 8: an exclusive claim has at least one axis row with a title_key.
+for (const c of T.inheritance_claim) {
+  if (c.exclusivity === 'exclusive' && !claimsWithTitleKey.has(c.id)) err('inheritance exclusive without title_key (check 8)', c.id);
 }
 for (const r of T.inheritance_recognition) {
   const ctx = `${r.claim_id}/${r.observer_id}`;
@@ -407,10 +455,29 @@ for (const r of T.inheritance_recognition) {
   if (!INH.degree.has(r.degree)) err('inheritance bad enum', `${ctx} degree "${r.degree}"`);
   if (!INH.observer_type.has(r.observer_type)) err('inheritance bad enum', `${ctx} observer_type "${r.observer_type}"`);
   else if (r.observer_type === 'polity' && !polityIds.has(r.observer_id)) err('inheritance observer → polity', ctx);
+  // Check 10: recognition year is empty or an integer.
+  if (r.year !== '' && !INT_RE.test(r.year)) err('inheritance recognition year (check 10)', `${ctx}: "${r.year}"`);
 }
 for (const t of T.axis_terminus) {
   if (!polityIds.has(t.polity_id)) err('axis_terminus → polity', t.polity_id);
   if (!INH.axis.has(t.axis)) err('inheritance bad enum', `terminus ${t.polity_id} axis "${t.axis}"`);
+}
+// Check 12 (warning, as a coverage count outside the ratchet): every polity
+// boundary has a claim or an axis_terminus row. Boundary reading decided by the
+// owner on 2026-12-06: a START is covered only by a claim with the polity as
+// heir and transfer_year within start-1..start+1; an END by a claim with the
+// polity as a polity source and transfer_year within end-1..end+1, or by any
+// axis_terminus row on the polity. A claim acquired mid-life covers no boundary.
+{
+  const near = (y, b) => INT_RE.test(y) && Math.abs(+y - +b) <= 1;
+  const withTerminus = new Set(T.axis_terminus.map(t => t.polity_id));
+  for (const p of T.polity) {
+    const startCovered = T.inheritance_claim.some(c => c.heir_polity_id === p.id && near(c.transfer_year, p.start_year));
+    if (!startCovered) coverage('inheritance boundary without claim (check 12)', `${p.id} start ${p.start_year}`);
+    if (p.end_year === '' || withTerminus.has(p.id)) continue;
+    const endCovered = T.inheritance_claim.some(c => c.source_type === 'polity' && c.source_id === p.id && near(c.transfer_year, p.end_year));
+    if (!endCovered) coverage('inheritance boundary without claim (check 12)', `${p.id} end ${p.end_year}`);
+  }
 }
 if (!groups.size) ok(`${T.inheritance_claim.length} claims, ${T.axis_terminus.length} terminus records`); flush();
 
@@ -468,6 +535,7 @@ console.log(`Polities: ${T.polity.length}  |  Territories: ${T.territory.length}
 console.log(`Ethnicities: ${T.ethnicity.length}  |  Languages: ${T.language.length}  |  Religions: ${T.religion.length}  |  Governments: ${T.government.length}`);
 console.log(`Figures: ${T.figure.length}  |  Cities: ${T.city.length}  |  Succession edges: ${succ.length}  |  Panels: ${panels.length} (${cellCount} cells)`);
 console.log(`Sources: ${T.source.length}  |  Provenance rows: ${T.fact_source.length}`);
+console.log(`Inheritance coverage (check 12, not ratcheted): ${report.coverage} polity boundaries without a claim or terminus`);
 console.log('');
 
 // ── Warning ratchet ───────────────────────────────────────────────────────────

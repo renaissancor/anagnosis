@@ -9,7 +9,7 @@ The contract for edges in the Anagnosis graph. Layers and writers are set by [`.
 | What it is | Computed similarity between two polities | A judged statement that an heir inherits from a source |
 | Layer | 2, `derived/polity_succession.csv` | 1, `csvs/inheritance_*.csv` |
 | Writer | `code/generate-successions.js` | `succession-curator`, with the owner deciding |
-| Status | Built | Built and seeded (10 claims, Ottoman and Byzantine neighbourhood); served by `/api/claim` |
+| Status | Built | Built and seeded (9 claims, Ottoman and Byzantine neighbourhood); served by `/api/claim` |
 | Authority | Evidence only | Authoritative once curated |
 
 **A candidate never asserts succession.** Succession is decided one claim at a time: the project owner decides each claim, and neither the generator nor a bulk rule ever makes that decision. Where no claim exists, the pair is uncurated.
@@ -293,7 +293,7 @@ The layer is done when all of these hold:
 
 1. Every open question marked blocking in section 6 is answered, and `docs/model/inheritance.md` is the canonical model doc (`08-naming.md`).
 2. All four tables have SCHEMA and `PK` entries, DDL, loaders and a consumer.
-3. `npm test` enforces enums, heir and source resolution by `source_type`, uniqueness, `dynastic_change` exclusion, citation rules, and the checks listed in `inheritance.md`, "Checks the validator will enforce".
+3. `npm test` enforces enums, heir and source resolution by `source_type`, uniqueness, `dynastic_change` exclusion, citation rules, and the checks listed in `inheritance.md`, "Checks the validator enforces".
 4. `make:all` builds claim JSON from `csvs/` plus evidence from `derived/`, and `make:db` loads both.
 5. The API serves claims and candidates as separate kinds, the UI labels them differently, and `api.md` documents both.
 6. The pilot cases encode without a schema change.

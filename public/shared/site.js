@@ -106,21 +106,51 @@ function recognitionSummaryHtml(claim) {
     `${RECOGNITION_WORDS[degree] || esc(humanize(degree))} ${andList(names)}.`).join(' ');
 }
 
+/** How the inheritance passed (`transfer_mode`), worded for a reader. */
+const TRANSFER_MODE_WORDS = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared by the heir' };
+
+function transferModeText(claim) {
+  return claim.transfer_mode ? (TRANSFER_MODE_WORDS[claim.transfer_mode] || humanize(claim.transfer_mode).toLowerCase()) : 'mode not recorded';
+}
+
+/** "in 1453 CE", or the silence said when a claim has no year. */
+function transferYearText(claim) {
+  return Number.isInteger(claim.transfer_year) ? `in ${formatYear(claim.transfer_year)}` : 'year not recorded';
+}
+
+/**
+ * The claims a claim is in contest with, and whether it contests its own source.
+ * Contests are computed by the build, so this is set in pencil, never in ink.
+ * `claimsById` names the rival heirs; without it a rival falls back to its claim id.
+ */
+function contestHtml(claim, claimsById) {
+  const rivals = (claim.contested_with || []).map(id => {
+    const other = claimsById?.get(id);
+    return other ? claimPartyHtml(other.heir_polity_id, other.heir_name) : esc(humanize(id));
+  });
+  const parts = [];
+  if (rivals.length) parts.push(`contested with ${andList(rivals)}`);
+  if (claim.contested_with_source) parts.push('contested with its own source, which still existed');
+  if (!parts.length) return '';
+  return `<p class="claim-meta pencil claim-contest"><span class="contest-mark" aria-hidden="true">⇄</span> Computed: ${parts.join('; ')}.</p>`;
+}
+
 /**
  * One decided claim as a small diagram: source, an arrow carrying the
- * mechanism, heir; then legitimacy and gap, recognition, and the cited source.
- * Ink only: this is for claims, never for computed candidates.
+ * mechanism, heir; then mode, year and gap, any computed contest,
+ * recognition, and the cited source.
+ * Ink only: this is for claims, never for computed candidates; the contest line is pencil.
  */
-function claimRowHtml(claim) {
+function claimRowHtml(claim, claimsById) {
   const gap = claim.temporal_gap_years > 0 ? `${claim.temporal_gap_years}-year gap` : 'no gap';
-  const legitimacy = claim.legitimacy_mode ? `${claim.legitimacy_mode} legitimacy` : 'legitimacy not recorded';
   return `<div class="claim-row">
     <p class="claim-link">
       <span class="claim-end">${claimPartyHtml(claim.source_id, claim.source_name, claim.source_type)}</span>
       <span class="claim-arrow"><span class="claim-mechanism">${esc(humanize(claim.mechanism).toLowerCase())}</span><span class="sr-only">, passed to</span></span>
       <span class="claim-end">${claimPartyHtml(claim.heir_polity_id, claim.heir_name)}</span>
     </p>
-    <p class="claim-meta">${esc(humanize(legitimacy))}; ${esc(gap)}.</p>
+    <p class="claim-meta">${esc(humanize(transferModeText(claim)))} ${esc(transferYearText(claim))}; ${esc(gap)}.</p>
+    ${contestHtml(claim, claimsById)}
     <p class="claim-meta">${recognitionSummaryHtml(claim)}</p>
     <p class="claim-meta claim-cited">Source: ${provenanceHtml(claim.provenance)}</p>
   </div>`;
@@ -132,15 +162,21 @@ function claimRowHtml(claim) {
  */
 const CLAIM_GLOSSARY = {
   topology: 'The first word says what kind of link this is.',
-  legitimacy: "Legitimacy is organic when it came with the inheritance itself, claimed when the heir asserted it, and fictive when it was constructed, as with Russia's Third Rome.",
+  mode: 'The mode says how the inheritance passed, not whether it was legitimate: handed over by the source, taken by force, or declared by the heir when nothing passed. The year is when it passed or was first declared.',
   exclusivity: 'Exclusive means the heir admits no co-heir, though rival heirs can each make that claim; shared means it accepts others.',
   gap: 'No gap means the inheritance was immediate; a gap in years means the heir revived the source after that long.',
   axes: "The bold lines are the parts of an identity that passed along. Affirmed means the heir kept it, transformed that it changed it, and repudiated that it rejected it. Strength is a curator's grade from 1 to 5; the rules for that grade are not settled yet.",
   recognition: 'Recognition is what historical actors did at the time, not a modern verdict.',
+  contest: "A contest is computed, not decided: two exclusive claims to the same title whose years overlap. Its own source means the source polity had not yet ended at the transfer year.",
 };
 
+/** A lookup from claim id to claim, for naming rivals in contestHtml. */
+function claimsByIdOf(claims) {
+  return new Map((claims || []).map(c => [c.id, c]));
+}
+
 /** The terms a claim row (claimRowHtml) shows, so every page that draws rows explains the same ones. */
-const CLAIM_ROW_TERMS = ['legitimacy', 'gap', 'recognition'];
+const CLAIM_ROW_TERMS = ['mode', 'gap', 'contest', 'recognition'];
 
 function claimGlossaryHtml(parts) {
   return `<details class="claim-glossary">

@@ -244,16 +244,16 @@ FROM read_csv('csvs/fact_source.csv', header=true, all_varchar=true);
 
 -- ─── INHERITANCE (curated claims) ───────────────────────────
 INSERT INTO inheritance_claim
-SELECT id, heir_polity_id, source_id, source_type, source_temporal_status, topology, mechanism,
-       legitimacy_mode, exclusivity, TRY_CAST(temporal_gap_years AS INTEGER), provenance, NULLIF(note, '')
+SELECT id, heir_polity_id, source_id, source_type, NULLIF(source_temporal_status, ''), CAST(transfer_year AS INTEGER),
+       topology, mechanism, transfer_mode, exclusivity, provenance, NULLIF(note, '')
 FROM read_csv('csvs/inheritance_claim.csv', header=true, all_varchar=true);
 
 INSERT INTO inheritance_axis
-SELECT claim_id, axis, NULLIF(stance, ''), TRY_CAST(strength AS INTEGER), NULLIF(note, '')
+SELECT claim_id, axis, stance, TRY_CAST(strength AS INTEGER), NULLIF(title_key, ''), NULLIF(note, '')
 FROM read_csv('csvs/inheritance_axis.csv', header=true, all_varchar=true);
 
 INSERT INTO inheritance_recognition
-SELECT claim_id, observer_id, observer_type, degree, NULLIF(note, '')
+SELECT claim_id, observer_id, observer_type, degree, TRY_CAST(year AS INTEGER), NULLIF(note, '')
 FROM read_csv('csvs/inheritance_recognition.csv', header=true, all_varchar=true);
 
 INSERT INTO axis_terminus

@@ -17,7 +17,7 @@ code/
     successions.js            derived/polity_succession.csv → data/succession/all.json
     dynasties.js              csvs/dynasty.csv + polity_dynasty.csv → data/dynasty/<id>.json
     governments.js            csvs/government.csv (+ polity.csv counts) → data/government/<id>.json
-    inheritance.js            csvs/inheritance_*.csv + axis_terminus.csv → data/inheritance/
+    inheritance.js            csvs/inheritance_*.csv + axis_terminus.csv + polity.csv (years) → data/inheritance/
 ```
 
 ## Run
