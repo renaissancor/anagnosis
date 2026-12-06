@@ -440,7 +440,8 @@ function openClaim(id, move = false) {
 
 /** The graph's content as text, which also serves keyboard and screen-reader use. */
 function renderReading() {
-  const rows = list => `<ul class="claim-rows">${list.map(c => `<li>${claimRowHtml(c)}</li>`).join('')}</ul>${claimGlossaryHtml(CLAIM_ROW_TERMS)}`;
+  const byId = claimsByIdOf(claims);
+  const rows = list => `<ul class="claim-rows">${list.map(c => `<li>${claimRowHtml(c, byId)}</li>`).join('')}</ul>${claimGlossaryHtml(CLAIM_ROW_TERMS)}`;
   const opened = selectedClaimId && claims.find(c => c.id === selectedClaimId);
   if (opened) {
     reading.innerHTML = `

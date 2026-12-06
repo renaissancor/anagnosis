@@ -135,25 +135,27 @@ function buildModel(territories, polities, claims) {
       if (!model.claimsByPolity.has(id)) model.claimsByPolity.set(id, []);
       model.claimsByPolity.get(id).push(claim);
     }
-    const ends = claim.source_type === 'polity' ? placeLink(claim.source_id, claim.heir_polity_id) : null;
+    const ends = claim.source_type === 'polity' ? placeLink(claim.source_id, claim.heir_polity_id, claim.transfer_year) : null;
     if (ends) model.claims.push({ claim, ...ends });
     else model.unplaced.push(claim);
   }
 }
 
 /**
- * Where a link between two polities is drawn. The transfer year is the heir's
- * start year: /api/claim serves no transfer year yet (logged as an api.md need).
- * Pick the source and heir blocks nearest that year, then prefer the same
- * territory, then the nearest one. Each end is clamped into its own block, so
- * a claim with a gap rises from the end of the source to the start of the heir.
+ * Where a link between two polities is drawn: at a claim's transfer year, or
+ * at the heir's start year when no year is given (computed candidates, or a
+ * claim without one; `stand_in` says which). Pick the source and heir blocks
+ * nearest that year, then prefer the same territory, then the nearest one.
+ * Each end is clamped into its own block, so a claim with a gap rises from the
+ * end of the source to the heir's block at the transfer year.
  */
-function placeLink(sourceId, heirId) {
+function placeLink(sourceId, heirId, transferYear) {
   const heir = model.polityById.get(heirId);
   const from = model.segmentsByPolity.get(sourceId);
   const to = model.segmentsByPolity.get(heirId);
   if (!heir || !from || !to) return null;
-  const year = heir.start;
+  const standIn = !Number.isInteger(transferYear);
+  const year = standIn ? heir.start : transferYear;
   const off = s => (year < s.start ? s.start - year : year > s.to ? year - s.to : 0);
   let best = null;
   for (const s of from) for (const h of to) {
@@ -164,7 +166,7 @@ function placeLink(sourceId, heirId) {
     }
   }
   const clamp = (y, seg) => Math.min(Math.max(y, seg.start), seg.to);
-  return { from: best.s, to: best.h, fromYear: clamp(year, best.s), toYear: clamp(year, best.h), year };
+  return { from: best.s, to: best.h, fromYear: clamp(year, best.s), toYear: clamp(year, best.h), year, standIn };
 }
 
 function lineage(polityId) {
@@ -463,8 +465,8 @@ function start(renderer, land) {
   }
 
   // ── State → appearance ────────────────────────────────────────────────────
-  // The year slider never dims a claim: claims carry no transfer year yet, and the year an arc
-  // is drawn at is a stand-in (the heir's first year), so "at year Y" would be invented.
+  // The year slider never dims a claim. That default was set while arcs stood at a stand-in year;
+  // claims now carry a transfer year, and whether the slider should dim by it is open (presentation.md).
   function applyState() {
     const sel = state.selected, lin = state.lineage, y = state.year;
     for (const mesh of segmentMeshes) {
@@ -531,18 +533,20 @@ function start(renderer, land) {
 
   function openClaim(group) {
     state.openClaim = group;
-    const { claim, year } = group.userData.link;
+    const { claim, year, standIn } = group.userData.link;
     const heir = model.polityById.get(claim.heir_polity_id);
+    const byId = claimsByIdOf([...model.claims.map(l => l.claim), ...model.unplaced]);
     const axes = (claim.axes || []).map(a => `<li><b>${esc(humanize(a.axis))}</b> ${esc(a.stance)}${a.strength ? `, strength ${esc(a.strength)}` : ''}${a.note ? `: ${esc(a.note)}` : ''}</li>`).join('');
     const gap = claim.temporal_gap_years > 0 ? `${claim.temporal_gap_years}-year gap` : 'no gap';
     claimSlip.innerHTML = `<button type="button" class="close" aria-label="Close the claim">×</button>
       <h3>${claimSentenceHtml(claim)}</h3>
-      <p class="claim-meta">${esc(humanize([claim.topology, claim.mechanism].filter(Boolean).join(' by ')))}; ${esc(claim.legitimacy_mode || 'legitimacy not recorded')} legitimacy; ${esc(claim.exclusivity || 'exclusivity not recorded')}; ${esc(gap)}.</p>
+      <p class="claim-meta">${esc(humanize([claim.topology, claim.mechanism].filter(Boolean).join(' by ')))}; ${esc(transferModeText(claim))} ${esc(transferYearText(claim))}; ${esc(claim.exclusivity || 'exclusivity not recorded')}; ${esc(gap)}.</p>
       ${axes ? `<ul class="claim-axes">${axes}</ul>` : '<p class="claim-meta">No axes recorded.</p>'}
+      ${contestHtml(claim, byId)}
       <p class="claim-meta">${recognitionSummaryHtml(claim)}</p>
       <p class="claim-meta claim-cited">Source: ${provenanceHtml(claim.provenance)}</p>
-      <p class="claim-meta">Drawn from ${esc(claim.source_name)}'s block nearest ${esc(formatYear(year))} to ${esc(heir?.name || claim.heir_polity_id)}'s first year, ${esc(formatYear(year))}. Claims record no transfer year yet, so that year is a stand-in, not a date of transfer.</p>
-      ${claimGlossaryHtml(['axes', 'legitimacy', 'exclusivity', 'gap'])}`;
+      ${standIn ? `<p class="claim-meta">This claim records no transfer year, so it is drawn at ${esc(heir?.name || claim.heir_polity_id)}'s first year, ${esc(formatYear(year))}, a stand-in, not a date of transfer.</p>` : ''}
+      ${claimGlossaryHtml(['axes', 'mode', 'exclusivity', 'gap', 'contest'])}`;
     claimSlip.hidden = false;
     claimSlip.querySelector('.close').addEventListener('click', closeClaim);
     claimSlip.querySelector('details').addEventListener('toggle', requestRender);
@@ -773,7 +777,7 @@ function start(renderer, land) {
   function writeStatus() {
     const per1000 = Math.round(height / (range.hi - range.lo) * 1000 * 10) / 10;
     const parts = [`${model.columns.length} territories, ${model.segmentsByPolity.size} polities, ${model.segments.length} held periods and ${model.claims.length} of ${model.claims.length + model.unplaced.length} decided claims drawn.`,
-      `Claims record no transfer year yet: each arc runs from the source's block nearest the heir's first year to the heir's first year, a stand-in, so the year slider never dims a claim.`,
+      `Each arc stands at the claim's transfer year, from the source's block nearest that year to the heir's${model.claims.some(l => l.standIn) ? '; a claim with no transfer year stands at the heir\'s first year, a stand-in' : ''}. The year slider does not dim claims.`,
       `Shown: ${formatYear(range.lo)} to ${formatYear(range.hi)}${state.fullRange ? ', the full span' : state.selected ? ', the chosen lineage plus 5% each side (at least 5 years)' : ', the span of the decided claims plus 5% each side (at least 5 years)'}. Time rises at a constant rate: 1,000 years stand as tall as ${per1000} degrees of the map. Read years against the axis in Timeline, or with the year slider in any view. Hover a block for its years; click it to follow its lineage, and click an arc for the claim.`];
     if (candidateObjects.length) parts.push(`${candidateObjects.length} computed overlaps among these polities are drawn in pencil.`);
     if (model.unplaced.length) parts.push(`Not drawn, because a party has no period on these territories: ${model.unplaced.map(c => `${c.source_name} → ${c.heir_name}`).join('; ')}.`);

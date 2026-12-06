@@ -9,7 +9,6 @@ const polityId = new URLSearchParams(location.search).get('id');
 
 const CLAIM_TERMS = {
   topology: { continuation: 'continuation', fission: 'fission', fusion: 'fusion', secession: 'secession', absorption: 'absorption' },
-  legitimacy_mode: { organic: 'organic', claimed: 'claimed', fictive: 'fictive' },
   exclusivity: { exclusive: 'exclusive', shared: 'shared with other heirs' },
 };
 const DEGREE = { recognized: 'recognized this', partial: 'partly recognized this', rejected: 'rejected this' };
@@ -104,6 +103,8 @@ async function renderEntry(id) {
 
   // Claims failing must not read as "none decided", so that state is kept apart.
   const claims = await cachedFetch(`/api/polity/${encodeURIComponent(id)}/claims`).catch(() => null);
+  // Every claim, only to name the rival heirs of a contest; without it a rival shows its claim id.
+  const claimsById = claimsByIdOf(await cachedFetch('/api/claim').catch(() => null));
   const names = await displayNames();
   document.title = `${polity.name} — Anagnosis`;
 
@@ -112,7 +113,7 @@ async function renderEntry(id) {
     <p class="dates">${esc(formatDateRange(polity.start, polity.end))}</p>
     ${factsHtml(polity, names)}
     ${polity.note ? `<p class="entry-note">${esc(polity.note)}</p>` : ''}
-    ${decidedHtml(polity, claims)}
+    ${decidedHtml(polity, claims, claimsById)}
     ${figuresHtml(polity)}
     ${computedHtml(polity, claims)}`;
   const claimsError = document.getElementById('claims-error');
@@ -156,12 +157,12 @@ function figuresHtml(polity) {
 
 // ── Ink: decided claims ─────────────────────────────────────────────────────
 
-function claimHtml(claim, statement) {
+function claimHtml(claim, statement, claimsById) {
   const terms = [
     CLAIM_TERMS.topology[claim.topology] || humanize(claim.topology),
     `by ${humanize(claim.mechanism).toLowerCase()}`,
   ];
-  if (claim.legitimacy_mode) terms.push(`${CLAIM_TERMS.legitimacy_mode[claim.legitimacy_mode] || claim.legitimacy_mode} legitimacy`);
+  terms.push(`${transferModeText(claim)} ${transferYearText(claim)}`);
   if (claim.exclusivity) terms.push(CLAIM_TERMS.exclusivity[claim.exclusivity] || claim.exclusivity);
   if (claim.source_temporal_status === 'ongoing') terms.push('from a source that continues');
   if (claim.source_temporal_status === 'abstract') terms.push('from an idea, not a state');
@@ -179,20 +180,21 @@ function claimHtml(claim, statement) {
     <p class="claim-terms">${esc(humanize(terms.join(', ')))}.</p>
     ${claim.note ? `<p>${esc(claim.note)}</p>` : ''}
     ${axes ? `<ul class="claim-axes">${axes}</ul>` : ''}
+    ${contestHtml(claim, claimsById)}
     ${recognition}
     <p class="claim-source">Source: ${provenanceHtml(claim.provenance)}</p>
   </article>`;
 }
 
-const GLOSSARY = claimGlossaryHtml(['topology', 'legitimacy', 'exclusivity', 'gap', 'axes', 'recognition']);
+const GLOSSARY = claimGlossaryHtml(['topology', 'mode', 'exclusivity', 'gap', 'axes', 'contest', 'recognition']);
 
-function decidedHtml(polity, claims) {
+function decidedHtml(polity, claims, claimsById) {
   if (!claims) return '<section aria-labelledby="decided"><h2 id="decided">Decided claims</h2><div id="claims-error"></div></section>';
   const { as_heir, as_source, termini } = claims;
   const inherited = as_heir.map(c =>
-    claimHtml(c, `Inherits from ${claimPartyHtml(c.source_id, c.source_name, c.source_type)}`)).join('');
+    claimHtml(c, `Inherits from ${claimPartyHtml(c.source_id, c.source_name, c.source_type)}`, claimsById)).join('');
   const passedOn = as_source.map(c =>
-    claimHtml(c, `Claimed as a source by ${claimPartyHtml(c.heir_polity_id, c.heir_name)}`)).join('');
+    claimHtml(c, `Claimed as a source by ${claimPartyHtml(c.heir_polity_id, c.heir_name)}`, claimsById)).join('');
   const ended = termini.map(t => `<p><b>${esc(humanize(t.axis))}</b> ended in ${esc(formatYear(t.year))}.${t.note ? ` ${esc(t.note)}` : ''}</p>`).join('');
 
   const body = inherited || passedOn || ended ? inherited + passedOn + ended + GLOSSARY :

@@ -1,4 +1,2 @@
-claim_id,observer_id,observer_type,degree,note
-ottoman_from_abbasid,safavid_empire,polity,rejected,Shia Safavids rejected Ottoman caliphal authority outright
-ottoman_from_abbasid,mamluk_sultanate,polity,rejected,Held the Cairo Abbasid line the Ottomans took the title from
-hre_from_western_roman,byzantine_empire,polity,rejected,Zweikaiserproblem — the eastern court rejected any western imperial claim
+claim_id,observer_id,observer_type,degree,year,note
+ottoman_from_mamluk,safavid_empire,polity,rejected,,Shia Safavids rejected Ottoman caliphal authority outright

@@ -1,31 +1,27 @@
-claim_id,axis,stance,strength,note
-ottoman_from_byzantine,title,affirmed,3,Kayser-i Rum — claim to the Roman imperial title
-ottoman_from_byzantine,name_symbols,transformed,2,Constantinople kept as capital and imperial stage
-ottoman_from_abbasid,title,affirmed,5,The caliphate itself
-ottoman_from_abbasid,political_legitimacy,affirmed,4,Leadership of Sunni Islam grounding Ottoman legitimacy
-ottoman_from_seljuk_rum,administrative_apparatus,affirmed,3,Persianate-Seljuk administrative practice
-ottoman_from_seljuk_rum,ruling_ethnicity,affirmed,4,Oghuz Turkic ruling people carried over
-turkey_from_ottoman,political_legitimacy,repudiated,5,Popular sovereignty replacing dynastic-religious legitimacy
-turkey_from_ottoman,title,affirmed,5,Grand National Assembly at Ankara elected Abdülmecid II caliph on 19 Nov 1922 (wp:Abdülmecid_II live revid 1387207963 retrieved 2026-11-23 — not the 2026-10-31 snapshot; citing Britannica); the title axis died in 1924 — see axis_terminus
-turkey_from_ottoman,legal_tradition,repudiated,4,Mecelle/sharia replaced by Swiss-derived civil code 1926
-turkey_from_ottoman,court_language,transformed,3,Script reform 1928; Ottoman Turkish purged toward vernacular
-byzantine_from_roman,political_legitimacy,affirmed,5,Unbroken imperial office; no founding rupture claimed
-byzantine_from_roman,title,affirmed,5,Basileus ton Rhomaion — Emperor of the Romans throughout
-byzantine_from_roman,legal_tradition,affirmed,5,Roman law culminating in the Justinian codification
-byzantine_from_roman,name_symbols,affirmed,5,Self-designation Rhomaioi; the state never called itself Byzantine
-byzantine_from_roman,court_language,transformed,3,Latin to Greek as court language under Heraclius
-hre_from_western_roman,title,affirmed,4,Imperator Romanorum revived after a 486-year vacancy
-hre_from_western_roman,political_legitimacy,affirmed,2,Papal coronation grounding a constructed Roman continuity
-hre_from_western_roman,name_symbols,affirmed,3,Roman imperial iconography and the Roman name itself
-seljuk_rum_from_seljuk,dynasty,affirmed,5,Cadet branch of the Seljuk house
-seljuk_rum_from_seljuk,ruling_ethnicity,affirmed,5,Oghuz Turkic ruling people
-seljuk_rum_from_seljuk,administrative_apparatus,affirmed,3,Persianate chancery practice carried into Anatolia
-seljuk_rum_from_seljuk,title,affirmed,3,Sultan; styled Sultan of Rum
-latin_from_byzantine,title,affirmed,3,Emperor of Romania claimed by Baldwin of Flanders
-latin_from_byzantine,political_legitimacy,transformed,2,Latin Catholic emperor over an Orthodox imperial office
-latin_from_byzantine,state_religion,repudiated,4,Latin rite imposed over Orthodox hierarchy
-russia_from_byzantine,title,affirmed,3,Tsar derives from Caesar; imperial style claimed
-russia_from_byzantine,political_legitimacy,affirmed,3,Third Rome doctrine; guardianship of Orthodoxy after 1453
-russia_from_byzantine,state_religion,affirmed,5,Orthodox Christianity as the core inherited identity
-russia_from_byzantine,name_symbols,affirmed,4,Double-headed eagle adopted from the Palaiologoi
-later_byzantine_from_byzantine,title,affirmed,,Emperor of the Romans kept by the Laskarid court at Nicaea
+claim_id,axis,stance,strength,title_key,note
+ottoman_from_byzantine,title,affirmed,3,roman_emperor,Kayser-i Rum — claim to the Roman imperial title
+ottoman_from_byzantine,name_symbols,transformed,2,,Constantinople kept as capital and imperial stage
+mamluk_from_abbasid,title,affirmed,,caliph,The caliphate hosted at Cairo through an installed Abbasid
+mamluk_from_abbasid,political_legitimacy,affirmed,,,Baybars pledged bay'ah to the Cairo caliph in 1261 to ground the Mamluk regime
+ottoman_from_mamluk,title,affirmed,5,caliph,The caliphate itself
+ottoman_from_mamluk,political_legitimacy,affirmed,4,,Leadership of Sunni Islam grounding Ottoman legitimacy
+turkey_from_ottoman,political_legitimacy,repudiated,5,,Popular sovereignty replacing dynastic-religious legitimacy
+turkey_from_ottoman,title,affirmed,5,caliph,Grand National Assembly at Ankara elected Abdülmecid II caliph on 19 Nov 1922 (wp:Abdülmecid_II live revid 1387207963 retrieved 2026-11-23 — not the 2026-10-31 snapshot; citing Britannica); the title axis died in 1924 — see axis_terminus
+turkey_from_ottoman,legal_tradition,repudiated,4,,Mecelle/sharia replaced by Swiss-derived civil code 1926
+turkey_from_ottoman,court_language,transformed,3,,Script reform 1928; Ottoman Turkish purged toward vernacular
+byzantine_from_roman,political_legitimacy,affirmed,5,,Unbroken imperial office; no founding rupture claimed
+byzantine_from_roman,title,affirmed,5,roman_emperor,Basileus ton Rhomaion — Emperor of the Romans throughout
+byzantine_from_roman,legal_tradition,affirmed,5,,Roman law culminating in the Justinian codification
+byzantine_from_roman,name_symbols,affirmed,5,,Self-designation Rhomaioi; the state never called itself Byzantine
+byzantine_from_roman,court_language,transformed,3,,Latin to Greek as court language under Heraclius
+hre_from_byzantine,title,affirmed,4,roman_emperor,Imperator Romanorum claimed while the Byzantine emperor held the title throughout
+hre_from_byzantine,political_legitimacy,affirmed,2,,Papal coronation grounding a constructed Roman continuity
+hre_from_byzantine,name_symbols,affirmed,3,,Roman imperial iconography and the Roman name itself
+latin_from_byzantine,title,affirmed,3,roman_emperor,Baldwin I crowned 16 May 1204 in Hagia Sophia; styled imperator a Deo coronatus Romanorum moderator et semper augustus; his seals read Rom. — Romaniae or Romanorum with Romanorum the likelier; letters to Innocent III give imperator Constantinopolitanus possibly altered by papal scribes (wp:Latin_Empire snapshot oldid 1382912684)
+latin_from_byzantine,political_legitimacy,transformed,2,,Latin Catholic emperor over an Orthodox imperial office
+latin_from_byzantine,state_religion,repudiated,4,,Latin rite imposed over Orthodox hierarchy
+russia_from_byzantine,title,affirmed,3,,Tsar derives from Caesar; imperial style claimed
+russia_from_byzantine,political_legitimacy,affirmed,3,roman_emperor,Third Rome doctrine; guardianship of Orthodoxy after 1453
+russia_from_byzantine,state_religion,affirmed,5,,Orthodox Christianity as the core inherited identity
+russia_from_byzantine,name_symbols,affirmed,4,,Double-headed eagle adopted from the Palaiologoi
+later_byzantine_from_byzantine,title,affirmed,,roman_emperor,Emperor of the Romans kept by the Laskarid court at Nicaea
