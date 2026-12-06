@@ -16,9 +16,6 @@
  *   source_temporal_status, temporal_gap_years  (polity source only)
  *   contested_with, contested_with_source
  *
- * `legitimacy_mode` is emitted with the value of `transfer_mode` for one commit
- * only (docs/model/api.md section 5); remove it once the pages read transfer_mode.
- *
  * Canonical model: docs/model/inheritance.md
  */
 
@@ -73,7 +70,6 @@ function main() {
       topology:               c.topology,
       mechanism:              c.mechanism,
       transfer_mode:          c.transfer_mode,
-      legitimacy_mode:        c.transfer_mode, // alias for one commit (api.md §5)
       exclusivity:            c.exclusivity,
       temporal_gap_years:     gap,
       provenance:             c.provenance || null,

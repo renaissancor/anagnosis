@@ -78,7 +78,6 @@ Authored fields come from `csvs/inheritance_claim.csv`; these are computed by
   the authored value and the gap is `null`.
 - `contested_with` (claim ids) and `contested_with_source` (boolean): contests
   between `exclusive` claims on the same affirmed `title_key`.
-- `legitimacy_mode`: a one-commit alias of `transfer_mode` (`docs/model/api.md` section 5).
 
 `terminus.json` is a flat array of `{polity_id, axis, year, note}`.
 
