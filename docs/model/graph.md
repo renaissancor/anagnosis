@@ -22,7 +22,7 @@ Figures below were measured on 2026-11-05 through `code/lib/csv.js`, after the n
 
 ### What the file holds
 
-`derived/polity_succession.csv` has 3,787 directed rows, covering 489 of 492 polities. There is at most one row per ordered pair, with no self-loops and no dangling ids. `funan`, `khmer_empire` and `majapahit_empire` have no edges.
+`derived/polity_succession.csv` has 3,839 directed rows, covering 493 of 496 polities (measured 2026-12-06). There is at most one row per ordered pair, with no self-loops and no dangling ids. `funan`, `khmer_empire` and `majapahit_empire` have no edges.
 
 ### When an edge is created
 
@@ -30,20 +30,20 @@ Figures below were measured on 2026-11-05 through `code/lib/csv.js`, after the n
 
 | Strategy | Lines | Condition, for A before B | Requires shared territory? |
 |---|---:|---|---|
-| Territory | 141-171 | On one territory, B's period starts no more than 150 years after A's period ends | It is the territory test |
-| Same ethnicity | 186-199 | Same `id_ruling_ethnicity`; gap at most 300 | Yes, anywhere in either lifetime |
-| Related ethnicity | 202-218 | Shared ancestor; absolute gap at most 200 | Yes. **Never fires, see below** |
-| Same language | 230-240 | Same `id_ruling_language`; gap at most 300 | **No** |
-| Same religion | 252-268 | Same `id_ruling_religion`; gap at most 200 | Yes, anywhere in either lifetime |
+| Territory | 106-129 | On one territory, B's period starts no more than 150 years after A's period ends | It is the territory test |
+| Same ethnicity | 144-157 | Same `id_ruling_ethnicity`; gap at most 300 | Yes, anywhere in either lifetime |
+| ~~Related ethnicity~~ | — | Removed 2026-12-03; it never fired (see below) | — |
+| Same language | 169-179 | Same `id_ruling_language`; gap at most 300 | **No** |
+| Same religion | 191-207 | Same `id_ruling_religion`; gap at most 200 | Yes, anywhere in either lifetime |
 
 There is no minimum score. Any one test creates a row.
 
 ### Why almost any overlap yields an edge
 
-- **Negative gaps pass.** The territory test only bounds the gap from above (line 156), so full contemporaries qualify. Nothing requires A to have ended.
-- **An ongoing period never stops the loop.** With an empty `end_year`, the gap is forced to 0 (line 155), so that period links to every later period on the territory.
+- **Negative gaps pass.** The territory test only bounds the gap from above (line 121), so full contemporaries qualify. Nothing requires A to have ended.
+- **An ongoing period never stops the loop.** With an empty `end_year`, the gap is forced to 0 (line 120), so that period links to every later period on the territory.
 - **Territories are coarse.** There are 56 macro-zones shared by 486 polities, so a rival, a colonial occupier and a successor look alike.
-- **The overlap loop is redundant.** Lines 161-169 add nothing: a scratch copy without them produced an identical file. The first loop already covers every overlap.
+- **The overlap loop was redundant and is removed** (step 8, 2026-12-06). It added nothing: starts are sorted, so every overlap has a negative gap and the first loop adds it before the break. The output was byte-identical without it (3,839 rows).
 
 ### Columns
 
@@ -256,7 +256,7 @@ Required:
 - Add the new output to the `api.md` shape check (section 7) when that check is built.
 - New enum values for the claim fields do not touch the five `territorial_direction` values that pages hard-code.
 
-The example shows the `claims.json` fields of the target build decided 2026-11-21 (`inheritance.md`, "Pipeline"), plus the still-proposed frontend fields above (`kind`, `citations`, `evidence`, per-axis `overlap` and `recognition`). It shows the shape after the one commit in which `legitimacy_mode` is emitted alongside `transfer_mode`, so that alias is absent.
+The example shows the `claims.json` fields of the target build decided 2026-11-21 (`inheritance.md`, "Pipeline"), plus the still-proposed frontend fields above (`kind`, `citations`, `evidence`, per-axis `overlap` and `recognition`). It shows the shape after the one commit (624bdd1) in which `legitimacy_mode` is emitted alongside `transfer_mode`, so that alias is absent.
 
 ```json
 {
@@ -346,7 +346,7 @@ Ranked by how much they block. Recommendations are advice only and decide nothin
 *Answered 2026-11-16 and 2026-11-21.* Settled 2026-11-16: no group table; contests are computed and keyed on the title asserted rather than on the source. See `inheritance.md`, "Contests (computed)". Decided 2026-11-21: the `title_key` axis column that carries the title; the contest mechanics, implemented after the step 9 pilot, with periods that only touch not overlapping; and computing implied rejection from contests instead of writing it as recognition.
 
 **Q8. Fix or remove `related_ethnicity`, and rename the candidate file?** `related_ethnicity` REMOVED 2026-12-03 (the owner: candidates are classified by if-else); renaming the file stays open. Before the non-polity migration, a scratch fix added 67 edges and 651 flags to an already loose set. Tighter thresholds are also available, and the current file name implies succession.
-*Recommendation:* remove the signal from the generator, and rename the file to `derived/inheritance_candidate.csv`. (Done 2026-12-03: `related_ethnicity` removed from the generator, the JSON and `api.md`.) Add a required overlap or end condition only after the pilot shows what curators need, and treat any change in row count as evidence to review.
+*Recommendation:* remove the signal from the generator, and rename the file to `derived/inheritance_candidate.csv`. (Done 2026-12-03: `related_ethnicity` removed from the generator, the JSON and `api.md`. Done 2026-12-06, step 8: the redundant overlap loop deleted and `type` dropped from `polity_succession` in both `erd*.sql` files, with `derived/polity_succession.csv` byte-identical. The rename stays open.) Add a required overlap or end condition only after the pilot shows what curators need, and treat any change in row count as evidence to review.
 
 **Q9. Where does an interruption marker live?** `07` wants one on `byzantine_empire` for 1204-1261, and no table defines it.
 *Recommendation:* a small authored `polity_interruption.csv`, since it is a fact about a polity and not about an inheritance.

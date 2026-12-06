@@ -123,15 +123,8 @@ Object.entries(byTerritory).forEach(([territoryId, periods]) => {
       addEdge(curr.polity_id, next.polity_id, { territory: territoryId });
     }
 
-    // Also link overlapping periods
-    for (let j = i + 1; j < periods.length; j++) {
-      const other = periods[j];
-      if (curr.polity_id === other.polity_id) continue;
-      const aEnd = curr.end || 2025;
-      if (other.start < aEnd) {
-        addEdge(curr.polity_id, other.polity_id, { territory: territoryId });
-      }
-    }
+    // Overlapping periods need no second loop: starts are sorted, so any overlap
+    // has a negative gap and is added above before the break (graph.md Q8).
   }
 });
 

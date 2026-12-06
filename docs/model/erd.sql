@@ -95,7 +95,6 @@ CREATE TABLE polity_succession (
     id                    INTEGER PRIMARY KEY,
     from_polity_id        TEXT NOT NULL,
     to_polity_id          TEXT NOT NULL,
-    type                  TEXT,
     territorial_direction TEXT,
     relation              TEXT,
     temporal_gap_years    INTEGER DEFAULT 0,
