@@ -9,7 +9,7 @@ The contract for edges in the Anagnosis graph. Layers and writers are set by [`.
 | What it is | Computed similarity between two polities | A judged statement that an heir inherits from a source |
 | Layer | 2, `derived/polity_succession.csv` | 1, `csvs/inheritance_*.csv` |
 | Writer | `code/generate-successions.js` | `succession-curator`, with the owner deciding |
-| Status | Built | Built and seeded (9 claims, Ottoman and Byzantine neighbourhood); served by `/api/claim` |
+| Status | Built | Built and seeded (11 claims: the Ottoman and Byzantine neighbourhood and South Asia); served by `/api/claim` |
 | Authority | Evidence only | Authoritative once curated |
 
 **A candidate never asserts succession.** Succession is decided one claim at a time: the project owner decides each claim, and neither the generator nor a bulk rule ever makes that decision. Where no claim exists, the pair is uncurated.
@@ -337,7 +337,7 @@ Ranked by how much they block. Recommendations are advice only and decide nothin
 
 **Q6. What can a source be?** `civilization` has no table and is deferred, `stateless_people` has no table, and `abstract` sources have no home.
 *Recommendation:* start with `polity`, `ethnicity` and `religion`; a stateless people is an `ethnicity` with `source_temporal_status` set to `ongoing`. Enforce uniqueness on heir, source type and source id, and make claim ids readable and text-based.
-*Answered in part, 2026-11-21.* Decided: a non-polity source carries an authored `source_temporal_status` of `ongoing` or `abstract`, never `prior`, so `abstract` sources have a status. Deferred, not adopted: adding the transfer year to the uniqueness key; it stays heir, source type and source id until a real claim needs a second transfer year for the same heir and source, and none of the 9 current claims does. See `inheritance.md`, "The four tables". Also open: which source types get a table (`civilization`, `stateless_people`, a `dynasty` type for descent claims), a source entity for a colonial unit, and the claim id format.
+*Answered in part, 2026-11-21.* Decided: a non-polity source carries an authored `source_temporal_status` of `ongoing` or `abstract`, never `prior`, so `abstract` sources have a status. Deferred, not adopted: adding the transfer year to the uniqueness key; it stays heir, source type and source id until a real claim needs a second transfer year for the same heir and source, and none of the 9 current claims does. See `inheritance.md`, "The four tables". Also open: which source types get a table (`civilization`, `stateless_people`, a `dynasty` type for descent claims), a source entity for a colonial unit that has no polity row of its own, and the claim id format. *Answered in part, 2026-12-06:* a colonial unit with its own polity row and its own government is the source of its independence claim, not its metropole (`india_from_british_raj` takes `british_raj`); see `inheritance.md`, "`source_type` and `source_id`".
 
 ### Needed before bulk curation
 
