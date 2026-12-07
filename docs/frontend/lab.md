@@ -21,3 +21,6 @@
 | `sigma-lanes/` | Same, region lanes | 1 | retired: merged; its arrows run backward in time |
 | `sigma-anchored/` | Same, time-anchored force | 1 | retired: merged; it ranks candidates |
 | `sigma-galaxy/` | Same, ForceAtlas2 | 1 | retired: no time direction |
+| `title-lanes/` | Who claimed the same single-holder title (`title_key`), when, and where were those claims in contest? | 2 | testing (passed review 2026-12-07) |
+| `title-relay/` | Same, title passed source → heir | 2 | retired: merged (handoff note); its rival wording keyed contests on the source |
+| `title-rule/` | Same, per-pair rule grid | 2 | retired: merged (condition panel); grid grows n² per title |

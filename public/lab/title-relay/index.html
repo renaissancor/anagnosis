@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title relay — who held the same chair (lab)</title>
+<link rel="stylesheet" href="/shared/reading-room.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a href="/lab/" class="back">Lab</a>
+  <h1>Title relay</h1>
+  <nav id="tabs" aria-label="Title"></nav>
+  <p class="sub">Each single-holder title (title_key) is a baton passed from a source polity to its heirs. Where one source passes the same title to several heirs, they are rival claimants of one chair unless the data says otherwise. Contests are read from the API's <code>contested_with</code>, never recomputed here.</p>
+</header>
+<main class="wrap">
+  <section class="stage"><div id="chart"></div><div id="status" class="status">Loading…</div></section>
+  <aside class="side">
+    <div id="panel" class="panel"><p class="hint">Click a polity node or a claim edge to read its fields.</p></div>
+    <div id="legend" class="legend"></div>
+  </aside>
+</main>
+<script src="/shared/vendor/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
