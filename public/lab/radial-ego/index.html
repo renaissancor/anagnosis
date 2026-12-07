@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radial neighbours</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <b>Radial neighbours</b>
+  <input id="search" list="names" placeholder="Find a polity" autocomplete="off">
+  <datalist id="names"></datalist>
+  <button id="help" title="Help">?</button>
+  <span id="chips"></span>
+</header>
+<div id="helptext" hidden>Click a node to walk to it; rings count hops. Order within a ring is start year; left = from, right = to.</div>
+<svg id="stage"></svg>
+<div id="legend"></div>
+<div id="tip" hidden></div>
+<script src="/shared/vendor/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

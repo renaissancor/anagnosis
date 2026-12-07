@@ -20,7 +20,12 @@
 | `sigma-claims/` | Same, decided claims only | 1 | retired: merged; its contest wording is wrong |
 | `sigma-lanes/` | Same, region lanes | 1 | retired: merged; its arrows run backward in time |
 | `sigma-anchored/` | Same, time-anchored force | 1 | retired: merged; it ranks candidates |
-| `sigma-galaxy/` | Same, ForceAtlas2 | 1 | retired: no time direction |
+| `sigma-galaxy/` | Same, ForceAtlas2 | 1 | retired: superseded by `galaxy-ink/` (owner liked the look) |
 | `title-lanes/` | Who claimed the same single-holder title (`title_key`), when, and where were those claims in contest? | 2 | testing (passed review 2026-12-07) |
 | `title-relay/` | Same, title passed source → heir | 2 | retired: merged (handoff note); its rival wording keyed contests on the source |
 | `title-rule/` | Same, per-pair rule grid | 2 | retired: merged (condition panel); grid grows n² per title |
+| `galaxy-ink/` | Expressive whole-history overview: claims as ink over candidate dust | 3 | testing (meaning audit passed 2026-12-07) |
+| `galaxy-nebulae/` | Same, one nebula per approx. region; cross-region bridges | 3 | testing |
+| `arc-diagram/` | Same, one time line; claims above, candidates below | 3 | testing |
+| `radial-ego/` | One polity's neighbours, walked hop by hop | 3 | testing |
+| `hive-plot/` | Cross-region flows over time, axis per approx. region | 3 | testing |

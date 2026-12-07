@@ -1,0 +1,22 @@
+html,body{margin:0;height:100%;font:13px/1.4 system-ui,sans-serif;background:#070a10;color:#d8dee9;overflow:hidden}
+#stage{position:absolute;inset:0;background:radial-gradient(ellipse at center,#111a2a 0%,#070a10 70%)}
+header{position:absolute;top:10px;left:12px;right:12px;display:flex;gap:10px;align-items:center;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font-size:16px;margin:0;font-weight:600;letter-spacing:.04em}
+#search{width:200px;background:#0d1320cc;color:#d8dee9;border:1px solid #2a3547;border-radius:4px;padding:4px 8px}
+#help{background:#0d1320cc;color:#9aa4b2;border:1px solid #2a3547;border-radius:50%;width:24px;height:24px;cursor:pointer}
+#about{position:absolute;top:44px;left:12px;max-width:340px;margin:0;padding:6px 10px;background:#0d1320ee;border:1px solid #2a3547;border-radius:4px;color:#aab3c2}
+#legend{position:absolute;left:12px;bottom:12px;padding:8px 10px;background:#0d1320cc;border:1px solid #2a3547;border-radius:4px;font-size:12px}
+#legend>div{display:flex;align-items:center;gap:8px;margin:2px 0}
+i.ink{display:inline-block;width:26px;height:3px;background:var(--c);box-shadow:0 0 6px var(--c);position:relative}
+i.ink::after{content:"";position:absolute;right:-5px;top:-3px;border-left:6px solid var(--c);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+i.dust{display:inline-block;width:26px;height:1px;background:#5a6a85;opacity:.7}
+.rampwrap{flex-direction:column;align-items:stretch!important;gap:2px!important;margin-top:6px!important}
+i.ramp{display:block;height:8px;border-radius:2px;background:linear-gradient(90deg,rgb(68,1,84),rgb(59,82,139),rgb(33,144,140),rgb(93,201,99),rgb(253,231,37))}
+#ticks{display:flex;gap:10px;white-space:nowrap;justify-content:space-between;color:#8b949e}
+#info{position:absolute;top:44px;right:12px;width:250px;padding:8px 12px;background:#0d1320ee;border:1px solid #2a3547;border-radius:4px;font-size:12.5px}
+#info h2{margin:0 0 4px;font-size:14px}
+#info div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info b{color:#8b949e;font-weight:400}
+#info .q{white-space:normal;color:#aab3c2;font-style:italic;margin-top:3px}
+#info .q{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
