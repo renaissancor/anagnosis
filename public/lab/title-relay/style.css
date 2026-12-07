@@ -1,0 +1,36 @@
+.bar{padding:.7rem 1.2rem;border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:baseline}
+.bar h1{margin:0;font-size:1.3rem}
+.bar .sub{flex-basis:100%;margin:0;font-size:.85rem;color:var(--ink-soft)}
+.back{font-size:.85rem}
+#tabs{display:flex;gap:.3rem}
+#tabs button{font:inherit;font-size:.85rem;padding:.2rem .7rem;border:1px solid var(--field-edge);background:transparent;color:var(--ink);cursor:pointer;border-radius:2px}
+#tabs button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 22rem;gap:1rem;padding:.8rem 1.2rem;align-items:start}
+.stage{position:relative;overflow-x:auto;min-height:20rem}
+.status{position:absolute;top:.5rem;left:.5rem;font-size:.9rem;color:var(--pencil)}
+.side{position:sticky;top:.5rem;display:flex;flex-direction:column;gap:.8rem;font-size:.82rem;max-height:calc(100vh - 1rem);overflow:auto}
+.panel,.legend{border:1px solid var(--rule);background:var(--paper-raised);padding:.6rem .8rem}
+.panel h3{font-size:.95rem;margin-bottom:.3rem}
+.panel dl{display:grid;grid-template-columns:auto 1fr;gap:.1rem .6rem}
+.panel dt{color:var(--pencil);font-family:monospace;font-size:.75rem}
+.panel dd{margin:0;overflow-wrap:anywhere}
+.panel .sub2{margin:.5rem 0 .2rem;font-weight:700}
+.panel .hint{margin:0;color:var(--pencil)}
+.panel pre{margin:.1rem 0;white-space:pre-wrap;font-size:.74rem}
+.legend h3{font-size:.85rem;margin-bottom:.3rem}
+.legend ul li{display:flex;gap:.5rem;align-items:center;margin:.25rem 0}
+.legend svg{flex:none}
+svg text{font-family:var(--sans,sans-serif)}
+.rowlab{font-size:11px;fill:var(--ink)}
+.axis text{font-size:10px;fill:var(--pencil)}
+.axis path,.axis line{stroke:var(--rule)}
+.edge{cursor:pointer}
+.edge .hit{stroke:transparent;stroke-width:12;fill:none}
+.node{cursor:pointer}
+.dim{opacity:.18}
+.sel .vis{stroke-width:3.2}
+.tt{font-size:12px;fill:var(--ink);font-weight:700}
+.note{font-size:10.5px;fill:var(--pencil)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:static;max-height:none}}
+.note{paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+.panel pre{overflow-wrap:anywhere}

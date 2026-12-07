@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab T3 — The contest rule, pair by pair</title>
+<link rel="stylesheet" href="/shared/reading-room.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <h1>The contest rule, pair by pair</h1>
+  <p class="sub">Two claims on the same single-holder title are <b>in contest</b> only when four conditions all hold. Each cell below tests one pair of claims; click it to see the proof. The verdict bar is the API's, the four squares are the rule read from the data.</p>
+</header>
+<div id="banner" class="banner" hidden></div>
+<main class="wrap">
+  <section id="grids" class="grids">Loading claims…</section>
+  <aside class="side">
+    <div id="detail" class="panel"><p class="hint">Click a cell to expand one pair into its proof.</p></div>
+    <div id="legend" class="panel legend"></div>
+  </aside>
+</main>
+<script src="/shared/vendor/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

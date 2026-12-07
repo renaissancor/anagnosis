@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title lanes — lab round 2 (T1)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="/lab/" class="back">Lab</a>
+  <h1>Who claimed the same single-holder title, and where did the claims overlap?</h1>
+</header>
+<p class="lede">Each band is one single-holder title. Each bar is one claim to that title, from the year it was made to the end of the polity that made it. The solid part counts in contests on the title; hatching marks where two claims to the same title overlap. Click a bar, a hatched overlap or a table row for the details.</p>
+<div id="legend"></div>
+<main>
+  <div class="left">
+  <div id="chart"><div id="status">Loading…</div></div>
+<section id="pairs"></section>
+<p class="note" id="limits"></p>
+  </div>
+  <aside id="panel"><b>Click a bar or a hatched overlap</b><br>The claim's fields, axis rows and recognition rows, or the conditions behind a contest, appear here.<p class="small">Also drawn: a dotted overlap is two claims that overlap without being listed as contested; a dashed outline is a claim whose exclusivity is shared; an arrow after a bar means the polity has no end year; a triangle in a band header marks one source behind several claims on the title (a fact, not a statement that the heirs are rivals).</p></aside>
+</main>
+<script src="/shared/vendor/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
