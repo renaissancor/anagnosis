@@ -6,6 +6,7 @@ The index of repository documents. **Read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 
 | Doc | Answers | Read when |
 |---|---|---|
+| [STATUS.md](STATUS.md) | Where the work stands; what waits on the owner; how to run a task | First, when resuming |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Where data lives; who writes what; what is enforced | Before any change |
 | [TODO.md](TODO.md) | Known defects and open work | Before starting work; when you find a defect |
 | [model/data-model.md](model/data-model.md) | The property-graph model | First data-model question |

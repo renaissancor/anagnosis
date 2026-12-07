@@ -1,0 +1,46 @@
+# Status — read this first
+
+The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-07.
+
+## Branches
+
+- `strata-3d` is the working line. `main` is behind it, and nothing is pushed.
+- `docs-refresh` carries this refresh on top of `strata-3d`.
+- Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them; their content predates the current model.
+
+## Active work: succession curation
+
+The step 9 pilot writes decided inheritance claims, one at a time.
+
+- **Done:**
+  - India and Pakistan from the British Raj
+  - ROC from the Qing and the PRC from the ROC
+  - Evidence for both is in `docs/brainstorm/succession/2026-12-06-pilot-*.md`.
+- **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`).
+- **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
+- **Role:** `succession-curator` drafts each claim, and the owner decides it.
+
+## Waiting on the owner
+
+Each item lives in one place. Follow the link and do not copy it here.
+
+- **Succession rules:**
+  - TODO [#76, #80, #84–#87](TODO.md)
+  - the open cards and questions marked "Open" in [`brainstorm/succession/README.md`](brainstorm/succession/README.md#dated-work-since-2026-11-22)
+- **Polity and territory rules:**
+  - TODO #22, #28, #33, #37, #39, #45, #64, #68
+  - item 12 (vassal or overlord holdings) in [`brainstorm/2026-12-03-owner-decisions.md`](brainstorm/2026-12-03-owner-decisions.md)
+- **Tooling approvals:** TODO rows marked "Yes" whose owner role is `build-owner` or `ui-designer`.
+
+## Paused
+
+- **Viewer prototype lab** (`public/lab/`, paused 2026-12-07 after 3 rounds). Resume notes are in [`frontend/lab.md`](frontend/lab.md#where-the-lab-stopped-2026-12-07). Do not restart it unless the owner asks.
+
+## How to run a task
+
+1. Pick one item. Find the role whose write set covers it in [`ARCHITECTURE.md`](ARCHITECTURE.md#write-sets).
+2. Start that role from `.claude/agents/<role>.md`, giving it one task. A role edits only its write set. Parallel editors use separate worktrees, and you remove each worktree after it is merged.
+3. Run `npm run make:all`, then `npm run validate`.
+4. A fresh `auditor` reviews the diff. The author never audits its own work.
+5. A role returns any defect it notices, and the main session logs it in [`TODO.md`](TODO.md).
+6. Commit in small steps. Nothing is pushed or merged without the owner.
