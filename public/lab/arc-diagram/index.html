@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab R3 — Arc diagram</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<header>
+  <h1>Arc diagram</h1>
+  <input id="search" list="names" placeholder="Find a polity" autocomplete="off">
+  <datalist id="names"></datalist>
+  <button id="help" title="About">?</button>
+  <div id="helptext" hidden>Polities sit left to right by start year on a compressed time axis. Arcs above are decided claims; arcs below are computed candidates, which are evidence only.</div>
+</header>
+<div id="tip" hidden></div>
+<div id="legend"></div>
+<div id="chips"></div>
+<script src="/shared/vendor/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

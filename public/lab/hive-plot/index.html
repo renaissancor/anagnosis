@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hive plot — succession by approx. region and start year (lab)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a href="/lab/" class="back">Lab</a>
+  <h1>Hive plot</h1>
+  <input id="q" list="names" placeholder="Find a polity…" autocomplete="off" aria-label="Find a polity">
+  <datalist id="names"></datalist>
+  <button id="help" type="button" aria-expanded="false" aria-label="About this page">?</button>
+  <p id="helptext" hidden>Each spoke is an approx. region; distance from the centre is start year, stretched toward the present. Bright arrows are decided claims; faint ribbons are computed candidates.</p>
+</header>
+<div id="chips" role="group" aria-label="Candidate relations"></div>
+<canvas id="c"></canvas>
+<div id="panel"></div>
+<div id="legend"></div>
+<script src="/shared/vendor/d3.v7.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
