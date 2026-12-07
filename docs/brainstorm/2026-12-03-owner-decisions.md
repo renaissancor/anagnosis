@@ -30,7 +30,7 @@ Evidence: `docs/brainstorm/archive/2026-12-03-warning-triage.md` (3a47955, 36a6e
 
 ## Territory holdings
 
-Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` (3857dbe frozen protocol, f230c08, d2c79f4) and `proposed/README.md` (ea9ed54, 25499a5, 2471f12), tag `archive/viz-prototype` (the `prototypes/` paths exist only there), worktree `../anagnosis-viz`.
+Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` (3857dbe frozen protocol, f230c08, d2c79f4) and `proposed/README.md` (ea9ed54, 25499a5, 2471f12), tag `archive/viz-prototype` (the `prototypes/` paths exist only there).
 
 12. **PARTLY DECIDED: direct rule over any part, brief occupation included; vassal/overlord still open** (`polity_territory.md`). **`polity_territory.md` Q1, what counts as "held"?** Three wordings were tested blind on 34 Anatolia polities: direct rule (D1), suzerainty included (D2) and majority of the area (D3). D1 and D2 give nearly the same map, with years of 3+ holders at 29% and 28%. D3 gives one holder at a time but leaves 32% of years empty and drops 17 of 29 holders. Graders agreed most under D3 (19/34) and least under D2 (15/34). The proposed Anatolia rows wait on this answer.
     - **Owner leaning, 2026-12-03 (superseded by the decision above, which includes brief occupations):** direct rule, any part however small, with raids, campaigns and passing occupations excluded (the existing PROPOSED test without the "substantial part" threshold). Overlap between holders is fine. The worry about hundreds of HRE principalities or daimyo is handled by the polity admission test (an inbound reference is required), not by `held`.
