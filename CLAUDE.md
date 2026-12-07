@@ -2,7 +2,7 @@
 
 A CSV-first historical-political dataset whose core is curated polity succession. It is an **architecture for curation**, not a complete dataset: coverage is uneven, sparse panels are expected, and political-history queries drive decisions.
 
-Start here: [`docs/README.md`](docs/README.md) indexes the documents. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) holds the layers and write sets, and it wins any conflict with another doc. For a data-model question, read `docs/model/<concept>.md` first.
+Start here: [`docs/STATUS.md`](docs/STATUS.md) says where the work stands and what waits on the owner. [`docs/README.md`](docs/README.md) indexes the documents. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) holds the layers and write sets, and it wins any conflict with another doc. For a data-model question, read `docs/model/<concept>.md` first.
 
 ## Model
 
