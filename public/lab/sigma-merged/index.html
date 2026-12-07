@@ -10,11 +10,12 @@
 <body>
 <header class="bar">
   <a href="/lab/" class="back">Lab</a>
-  <h1>Decided claims on the polity lanes</h1>
+  <h1>Decided claims on polity lanes</h1>
   <input id="q" list="names" placeholder="Find a polity…" autocomplete="off" aria-label="Find a polity">
   <datalist id="names"></datalist>
   <button id="reset" type="button">Reset view</button>
-  <p class="sub">Every polity is a bar from its first to its last year. Ink arrows are decided claims, drawn at the transfer year (or at the source's last year if it had already ended). Pencil lines are computed candidates, shown only for the polity you focus. Lanes are an approximate presentation grouping (no region field exists in the data); the time axis is compressed in the deep past.</p>
+  <button id="help" type="button" aria-label="About this page" aria-expanded="false">?</button>
+  <p class="sub" id="helptext" hidden>Bars are polity lifespans; ink arrows are decided claims; pencil lines are computed candidates for the focused polity. Lanes are an approximate grouping.</p>
 </header>
 <main class="wrap">
   <section class="stage" id="stage">

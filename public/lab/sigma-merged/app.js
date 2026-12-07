@@ -141,14 +141,7 @@
 
   // ---- focus state ----------------------------------------------------------------------------------------
   const REL_ORDER = ['continuation', 'replacement', 'revival', 'later_occupant', 'coexisted', 'kin'];
-  const REL_GLOSS = {
-    continuation: 'shared_territory_count above 0, gap at most 50 years, same ethnicity id',
-    replacement: 'shared_territory_count above 0, gap at most 50 years, different ethnicity id',
-    revival: 'shared_territory_count above 0, gap over 50 years, same ethnicity id',
-    later_occupant: 'shared_territory_count above 0, gap over 50 years, different ethnicity id',
-    coexisted: 'gap below -10 years, tested after kin',
-    kin: 'shared_territory_count is 0 (a computed count, not a true test of overlap)',
-  };
+  const REL_GLOSS = new Proxy({}, { get: (_, r) => r + ' — see docs/model/graph.md, relation column' });
   const relOn = new Set(['continuation', 'replacement', 'revival']);
   let hoverPid = null, pinPid = null, pinClaim = null;
   let tiers = null;           // null = overview
@@ -438,34 +431,30 @@
         const keys = r ? affirmedKeys(c).filter((k) => affirmedKeys(r).includes(k)) : [];
         return '<li>' + (r ? claimLink(id) + ' (' + yr(r.transfer_year) + ')' + (keys.length ? ' <span class="pill">' + esc(keys[0]) + '</span>' : '') : esc(id)) + '</li>';
       }).join('');
-      out += `<div class="contest"><b>In contest with other claims (computed, not authored).</b> Two claims are in contest when both are exclusive, both have an affirmed axis carrying the same title key, and their active periods overlap; the key names the title asserted, whatever the source. Heirs that fully recognise each other as co-holders of the office are not counted.<ul>${items}</ul></div>`;
+      out += `<div class="contest" title="In contest (computed) — rule: inheritance.md § Contests"><b>In contest with (computed)</b><ul>${items}</ul></div>`;
     }
     if (c.contested_with_source) {
-      out += `<div class="contest"><b>Also in contest with its own source (computed).</b> This claim is exclusive and affirms the title ${affirmedKeys(c).map((k) => '<span class="pill">' + esc(k) + '</span>').join(' ') || ''}, and its source ${esc(c.source_name)} was still ongoing at the transfer year (${esc(c.source_temporal_status)}).</div>`;
+      out += `<div class="contest"><b title="Contests its source (computed) — rule: inheritance.md § Contests">Contests its source (computed)</b> ${affirmedKeys(c).map((k) => '<span class="pill">' + esc(k) + '</span>').join(' ')}</div>`;
     }
     return out;
   }
 
   function claimDetail(c) {
-    const m = MODE[c.transfer_mode], gm = geom.get(c.id);
-    const geo = gm.approx ? `<dd>Approximate: this claim has no transfer year, so the arrow ends at the heir's first year (${yr(info.get(c.heir_polity_id).s)}).</dd>`
-      : `<dd>From ${esc(c.source_name)}'s bar at ${yr(gm.tail)}${gm.clamped ? ' (the source ended at ' + yr(gm.tail) + ', before the transfer year)' : ''} to ${esc(c.heir_name)}'s bar at ${yr(gm.head)}${gm.head !== c.transfer_year ? ' (the heir begins then)' : ''}.</dd>`;
+    const m = MODE[c.transfer_mode];
     return `<h2 class="title">${esc(c.source_name)} <span class="arrow">&rarr;</span> ${esc(c.heir_name)}</h2>
       <dl>
-        <dt>Claim</dt><dd><code>${esc(c.id)}</code></dd>
-        <dt>Transfer year</dt><dd>${c.transfer_year == null ? 'not recorded' : yr(c.transfer_year)}${c.temporal_gap_years ? ' (source ended ' + c.temporal_gap_years + ' y earlier)' : ''}</dd>
-        <dt>Transfer mode</dt><dd><b style="color:${m ? m.color : INK}">${esc(c.transfer_mode)}</b>${m ? ' — ' + m.gloss : ''}</dd>
+        <dt>Year</dt><dd>${c.transfer_year == null ? 'not recorded' : yr(c.transfer_year)}${c.temporal_gap_years ? ' (source ended ' + c.temporal_gap_years + ' y earlier)' : ''}</dd>
+        <dt>Mode</dt><dd><b style="color:${m ? m.color : INK}">${esc(c.transfer_mode)}</b></dd>
         <dt>Mechanism</dt><dd>${esc(human(c.mechanism))}</dd>
         <dt>Topology</dt><dd>${esc(c.topology)}</dd>
         <dt>Exclusivity</dt><dd>${esc(c.exclusivity)}</dd>
         <dt>Source</dt><dd>${esc(c.source_type)}, ${esc(c.source_temporal_status)}</dd>
         <dt>Provenance</dt><dd>${esc(c.provenance)}</dd>
-        <dt>Arrow drawn</dt>${geo}
       </dl>
       <h2>Axes</h2>
-      <ul>${c.axes.map((a) => `<li><b>${esc(human(a.axis))}</b> — ${esc(a.stance)}, strength ${a.strength == null ? 'not rated' : a.strength}${a.title_key ? ' <span class="pill">' + esc(a.title_key) + '</span>' : ''}<br><span class="d">${esc(a.note)}</span></li>`).join('') || '<li>none</li>'}</ul>
+      <ul>${c.axes.map((a) => `<li><b>${esc(human(a.axis))}</b> — ${esc(a.stance)}, strength ${a.strength == null ? 'not rated' : a.strength}${a.title_key ? ' <span class="pill">' + esc(a.title_key) + '</span>' : ''}${a.note ? ': “' + esc(a.note) + '”' : ''}</li>`).join('') || '<li>none</li>'}</ul>
       <h2>Note</h2><blockquote>${esc(c.note)}</blockquote>
-      ${c.recognition.length ? `<h2>Observers</h2><ul>${c.recognition.map((r) => `<li><b>${esc(r.observer_name || r.observer_id)}</b> ${esc(r.degree)}${r.year != null ? ' (' + yr(r.year) + ')' : ''}<br><span class="d">${esc(r.note)}</span></li>`).join('')}</ul>` : '<p class="d">No recognition or rejection recorded.</p>'}
+      ${c.recognition.length ? `<h2>Observers</h2><ul>${c.recognition.map((r) => `<li><b>${esc(r.observer_name || r.observer_id)}</b> ${esc(r.degree)}${r.year != null ? ' (' + yr(r.year) + ')' : ''}${r.note ? ': “' + esc(r.note) + '”' : ''}</li>`).join('')}</ul>` : ''}
       ${contestHtml(c)}`;
   }
 
@@ -476,8 +465,8 @@
     const cl = (arr) => '<ul>' + arr.map((c) => '<li>' + claimLink(c.id) + ' (' + yr(c.transfer_year) + ', ' + esc(c.transfer_mode) + ')</li>').join('') + '</ul>';
     const decided = `<h2 class="ink">Decided claims</h2>` + (asH.length || asS.length
       ? (asH.length ? '<p class="d">Inherits from</p>' + cl(asH) : '') + (asS.length ? '<p class="d">Passes to</p>' + cl(asS) : '') +
-        (chain.size ? `<p class="d">Traced along decided claims: ${[...chain].sort((a, b) => byId.get(a).start - byId.get(b).start).map(polLink).join(', ')}</p>` : '')
-      : '<p class="hint">No decided claim names this polity. That means not curated yet, not that nothing was inherited.</p>');
+        ''
+      : '<p class="hint">None curated</p>');
     const all = candidatesOf(pid);
     const counts = {}; all.forEach((x) => { counts[x.e.relation] = (counts[x.e.relation] || 0) + 1; });
     const chips = REL_ORDER.map((r) => `<button type="button" class="chip" data-rel="${r}" aria-pressed="${relOn.has(r)}" title="${esc(REL_GLOSS[r])}">${human(r)} ${counts[r] || 0}</button>`).join('');
@@ -485,13 +474,12 @@
     const groups = REL_ORDER.filter((r) => relOn.has(r)).map((r) => {
       const xs = shown.filter((x) => x.e.relation === r).sort((a, b) => byId.get(a.other).start - byId.get(b.other).start);
       if (!xs.length) return '';
-      return `<p class="d"><b>${human(r)}</b>: ${esc(REL_GLOSS[r])}</p><ul class="pn">${xs.slice(0, 40).map((x) => `<li>${x.earlier ? 'listed first, then' : 'listed after'} ${polLink(x.other)} <span class="d">${yrs(byId.get(x.other))}</span></li>`).join('')}${xs.length > 40 ? '<li>… ' + (xs.length - 40) + ' more</li>' : ''}</ul>`;
+      return `<p class="d"><b>${human(r)}</b></p><ul class="pn">${xs.slice(0, 40).map((x) => `<li>${x.earlier ? 'listed first, then' : 'listed after'} ${polLink(x.other)} <span class="d">${yrs(byId.get(x.other))}</span></li>`).join('')}${xs.length > 40 ? '<li>… ' + (xs.length - 40) + ' more</li>' : ''}</ul>`;
     }).join('');
-    const cand = `<h2 class="pencil">Computed candidates — evidence, not decisions</h2>
-      <p class="d">A script paired polities by a computed territory count and dates (docs/model/graph.md). A relation type is a kind, not a rank; lists are in time order, none is best. Direction is the computed ordering, not a transfer. Pairs already covered by a decided claim are left out.</p>
+    const cand = `<h2 class="pencil" title="Computed by a script (docs/model/graph.md): evidence, not decisions. Pairs already covered by a decided claim are left out.">Candidates (computed)</h2>
       <div class="chips">${chips}</div>
-      ${shown.length ? groups : '<p class="hint">No candidate of the selected types.</p>'}`;
-    return `<h2 class="title">${esc(p.name)}</h2><p class="d">${yrs(p)} · lane: ${esc(LANES[m.lane].name)} (approximate grouping)</p>${decided}${cand}`;
+      ${shown.length ? groups : '<p class="hint">None of these types</p>'}`;
+    return `<h2 class="title">${esc(p.name)}</h2><p class="d">${yrs(p)}</p>${decided}${cand}`;
   }
 
   function renderPanel() {
@@ -499,8 +487,7 @@
     const f = focusPid();
     if (f) p.innerHTML = polityPanel(f);
     else if (pinClaim) p.innerHTML = claimDetail(claimById.get(pinClaim));
-    else p.innerHTML = `<h2 class="title">Overview</h2>
-      <p class="hint">Hover or click a polity bar, or an arrow, or search by name. ${claims.length} decided claims touch ${cpids.size} of ${polities.length} polities; computed candidate edges number ${candAll.length} and appear only for the polity in focus.</p>`;
+    else p.innerHTML = `<p class="hint">Click a bar or arrow</p>`;
     p.querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', () => selectClaim(b.dataset.claim)));
     p.querySelectorAll('[data-pol]').forEach((b) => b.addEventListener('click', () => pin(b.dataset.pol, true)));
     p.querySelectorAll('[data-rel]').forEach((b) => b.addEventListener('click', () => { const r = b.dataset.rel; relOn.has(r) ? relOn.delete(r) : relOn.add(r); apply(); }));
@@ -512,23 +499,19 @@
   }
   const bar = (color, w, op) => `<svg width="46" height="14"><line x1="2" x2="44" y1="7" y2="7" stroke="${color}" stroke-width="${w}" opacity="${op || 1}" stroke-linecap="round"/></svg>`;
   const mk = (inner) => `<svg width="22" height="18">${inner}</svg>`;
-  $('#legend').innerHTML = `
-    <h2>Polity bars</h2>
-    <div class="key">${bar(FAINT, 2.5, 0.6)}<span><b>Faint</b> <span class="d">a polity with no decided claim; from first to last year</span></span></div>
-    <div class="key">${bar(INK, 4)}<span><b>Ink</b> <span class="d">a polity named by a decided claim</span></span></div>
-    <div class="key">${bar(PENCIL, 3)}<span><b>Pencil</b> <span class="d">a computed candidate of the focused polity</span></span></div>
-    <h2>Decided claim arrows</h2>
-    <p class="d" style="margin:0 0 .3rem">The dot at the tail sits on the source's bar at the transfer year, or at the source's last year if it had already ended; the head lands on the heir's bar at the transfer year, or at the heir's first year if that is later. Arrows never run backward in time.</p>
-    ${Object.keys(MODE).map((k) => `<div class="key">${swatch(MODE[k].color, 3)}<span><b>${MODE[k].label}</b> <span class="d">${k}</span></span></div>`).join('')}
-    <div class="key">${swatch(INK, 1.5)}<span>thin: not rated</span> ${swatch(INK, 6)}<span>thick: strength 5</span></div>
-    <div class="key">${swatch(INK, 3)}<span>solid: no axis repudiated</span></div>
-    <div class="key">${swatch(INK, 3, true)}<span>dashed: some axis is repudiated</span></div>
-    <h2>Marks on an arrow</h2>
-    <div class="key">${mk(`<circle cx="11" cy="9" r="8" fill="#f6efe0" stroke="${WARN}" stroke-width="2"/><text x="11" y="13.5" text-anchor="middle" font-size="13" font-weight="700" fill="${WARN}">≠</text>`)}<span><b>In contest</b> <span class="d">computed: another exclusive claim to the same title, active at the same time; mutual co-holders excepted</span></span></div>
-    <div class="key">${mk(`<path d="M11 0L20 9L11 18L2 9Z" fill="#f6efe0" stroke="${WARN}" stroke-width="2"/><text x="11" y="13.5" text-anchor="middle" font-size="12" font-weight="700" fill="${WARN}">≠</text>`)}<span><b>Contests its source</b> <span class="d">computed: exclusive, and the source was still ongoing at the transfer</span></span></div>
-    <div class="key">${mk(`<rect x="3" y="1" width="16" height="16" rx="3" fill="#f6efe0" stroke="#55483a" stroke-width="1.5"/><text x="11" y="13.5" text-anchor="middle" font-size="12" font-weight="700" fill="#55483a">∥</text>`)}<span><b>Shared</b> <span class="d">non-exclusive: more than one heir may hold it</span></span></div>
-    <div class="key">${mk(`<circle cx="11" cy="9" r="8" fill="${WARN}"/><path d="M7.5 5.5L14.5 12.5M14.5 5.5L7.5 12.5" stroke="#f6efe0" stroke-width="2"/>`)}<span><b>Rejected</b> <span class="d">an observer polity refused the claim</span></span></div>
-    <p class="d">The year beside an arrow is its transfer year. Lanes group polities by their main territory through a hand table, so they are an approximate presentation grouping. The time axis is compressed before 1000 and stretched after 1500.</p>`;
+  const kk = (sw, label, tip) => `<div class="key"${tip ? ' title="' + tip + '"' : ''}>${sw}<span>${label}</span></div>`;
+  $('#legend').innerHTML = [
+    kk(bar(FAINT, 2.5, 0.6), 'No claim', 'A polity no decided claim names'),
+    kk(bar(INK, 4), 'In a claim', 'A polity named by a decided claim'),
+    ...Object.keys(MODE).map((k) => kk(swatch(MODE[k].color, 3), MODE[k].label, k + ': ' + MODE[k].gloss)),
+    kk(swatch(INK, 3, true), 'Dashed: repudiated', 'Some axis of the claim is repudiated'),
+    `<div class="key">${[
+      ['In contest (computed) — rule: inheritance.md § Contests', mk(`<circle cx="11" cy="9" r="8" fill="#f6efe0" stroke="${WARN}" stroke-width="2"/><text x="11" y="13.5" text-anchor="middle" font-size="13" font-weight="700" fill="${WARN}">≠</text>`)],
+      ['Contests its source (computed) — rule: inheritance.md § Contests', mk(`<path d="M11 0L20 9L11 18L2 9Z" fill="#f6efe0" stroke="${WARN}" stroke-width="2"/><text x="11" y="13.5" text-anchor="middle" font-size="12" font-weight="700" fill="${WARN}">≠</text>`)],
+      ['Shared (non-exclusive)', mk(`<rect x="3" y="1" width="16" height="16" rx="3" fill="#f6efe0" stroke="#55483a" stroke-width="1.5"/><text x="11" y="13.5" text-anchor="middle" font-size="12" font-weight="700" fill="#55483a">∥</text>`)],
+    ].map(([t, g]) => `<span title="${t}">${g}</span>`).join('')}<span>Contest / shared</span></div>`,
+    kk(mk(`<circle cx="11" cy="9" r="8" fill="${WARN}"/><path d="M7.5 5.5L14.5 12.5M14.5 5.5L7.5 12.5" stroke="#f6efe0" stroke-width="2"/>`), 'Rejected', 'An observer polity refused the claim'),
+  ].join('');
 
   // ---- search + reset ------------------------------------------------------------------------------------------------------------------
   const dl = $('#names');
@@ -547,3 +530,4 @@
   renderPanel();
   setTimeout(drawOverlay, 200);
 })();
+document.getElementById('help').addEventListener('click', function () { const t = document.getElementById('helptext'); t.hidden = !t.hidden; this.setAttribute('aria-expanded', String(!t.hidden)); });
