@@ -4,7 +4,7 @@ Everything left open by today's work, one line each, with no recommendation. The
 
 ## Succession (collapse rule)
 
-Evidence: [decision brief](succession/2026-12-03-collapse-decision-brief.md) (0a695a0); [trial](succession/2026-12-03-collapse-rule-trial.md) (c269751, 5982bd0); [A/B experiment](succession/2026-12-03-collapse-ab-experiment.md) (69d2342, 111937f). Branch `strata-3d`.
+Evidence: [decision brief](archive/2026-12-03-collapse-decision-brief.md) (0a695a0); [trial](archive/2026-12-03-collapse-rule-trial.md) (c269751, 5982bd0); [A/B experiment](succession/2026-12-03-collapse-ab-experiment.md) (69d2342, 111937f). Branch `strata-3d`.
 
 1. ~~**Organs against installing.**~~ **DECIDED 2026-12-03: organs clause, Southern Ming `handover`** (`inheritance.md` question 3 and decision log). When the source's own organs carry on after a collapse and install a member of its house, is that a `handover` (organs clause) or an `assertion` (question 1's installing clause)? Case: Southern Ming 1644; Mamluk 1261 must stay outside either way.
 2. ~~**Earlier break.**~~ **DECIDED 2026-12-03: no earlier-break clause; ordinary questions only, otherwise computed candidates** (`inheritance.md` decision log). When an office-holder broke with a centre that still functioned, is the transfer the break or the later collapse? Case: Soissons, `seizure` 461 against likely U or no claim.
@@ -12,7 +12,7 @@ Evidence: [decision brief](succession/2026-12-03-collapse-decision-brief.md) (0a
 
 ## Rule 8 coverage
 
-Evidence: `docs/brainstorm/2026-12-03-rule8-coverage.md` (67f95db, ef794d4), branch `rule8-coverage`, worktree `../anagnosis-rule8`.
+Evidence: `docs/brainstorm/archive/2026-12-03-rule8-coverage.md` (67f95db, ef794d4), branch `rule8-coverage`, worktree `../anagnosis-rule8`.
 
 4. **DECIDED: yes** (`ARCHITECTURE.md`). **Database as consumer.** Does loading into `anagnosis.db` count as "a consumer in layer 2 or 3"? If not, `city`, `city_name`, `city_succession`, `source` and `fact_source` are dead data.
 5. **DONE: updated.** **Stale counts in `ARCHITECTURE.md`.** `polity.csv` 492 (now 493) and `polity_territory.csv` 812 (now 814): update them or leave them?
@@ -20,7 +20,7 @@ Evidence: `docs/brainstorm/2026-12-03-rule8-coverage.md` (67f95db, ef794d4), bra
 
 ## Validator warning triage
 
-Evidence: `docs/brainstorm/2026-12-03-warning-triage.md` (3a47955, 36a6ee3, f4d9b05), branch `warning-triage`, worktree `../anagnosis-warn`.
+Evidence: `docs/brainstorm/archive/2026-12-03-warning-triage.md` (3a47955, 36a6ee3, f4d9b05), branch `warning-triage`, worktree `../anagnosis-warn`.
 
 7. **DECIDED: no bulk promotion; one at a time by §2.2** (`polity.md` Q11). **`polity.md` Q11, promotion from stubs.** 1,679 panel ids are unresolved; a blind sample puts about half as polities and about a quarter as peoples, events or cultures. Who promotes them, by what test, and does a panel ref count as an inbound foreign key?
 8. **DECIDED: `none` id; 18 rows filled, 4 named** (`polity.md` Q6). **`polity.md` Q6, an empty religion.** Two classifiers agreed that 18 of the 48 empty rows are states with no state religion and 8 are unknown. Does the column need a `none` or `mixed` value?

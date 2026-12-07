@@ -1,6 +1,6 @@
 # Decision brief: two open questions on the collapse rule, 2026-12-03
 
-Not a decision and no recommendation. It sets out, for each option, which case rulings change, the experiment rows behind them, and the risk left over. Evidence: [trial](2026-12-03-collapse-rule-trial.md) (T) and [A/B experiment](2026-12-03-collapse-ab-experiment.md) (arms A and B). Grades are in the order Opus / Sonnet / Codex.
+Not a decision and no recommendation. It sets out, for each option, which case rulings change, the experiment rows behind them, and the risk left over. Evidence: [trial](2026-12-03-collapse-rule-trial.md) (T) and [A/B experiment](../succession/2026-12-03-collapse-ab-experiment.md) (arms A and B). Grades are in the order Opus / Sonnet / Codex.
 
 ## Question 1: does an installing act by the source's own organs make a collapse a `handover`?
 

@@ -34,3 +34,19 @@ Stop modelling succession as **one blended similarity edge per polity-pair**; mo
 | [`08-naming.md`](./08-naming.md) | **Decided:** layer renamed `succession_*` → `inheritance_*`; succession = the `prior`-source subset |
 | [`09-axes.md`](./09-axes.md) | **Decided:** the axis list + uniform overlap/stance/recognition model; `political_legitimacy` = edge-shadow of ideology |
 | [`05-open-questions.md`](./05-open-questions.md) | Unresolved: axis completeness, scoring, layer rename, migration plan |
+
+## Dated work since 2026-11-22
+
+Status as classified on 2026-12-07. The current state and open owner decisions are in [`docs/STATUS.md`](../../STATUS.md).
+
+| File | Status |
+|---|---|
+| [`2026-11-22-rome-cluster-cards.md`](./2026-11-22-rome-cluster-cards.md) | Open: cards 4, 5 and 11–14 proposed; cited by `inheritance.md` |
+| [`2026-11-25-if-else-procedure.md`](./2026-11-25-if-else-procedure.md) | Open: the two-layer target was deferred by the owner on 2026-11-29 |
+| [`2026-11-29-judged-questions.md`](./2026-11-29-judged-questions.md) | Open: Part 3.6 owner questions; partly superseded by r3 |
+| [`2026-11-29-judged-questions-r3.md`](./2026-11-29-judged-questions-r3.md) | Proposed, frozen: Part 2.3 departures for the owner |
+| [`2026-12-03-collapse-ab-experiment.md`](./2026-12-03-collapse-ab-experiment.md) | Evidence for the organs clause in `inheritance.md` |
+| [`2026-12-06-pilot-british-raj-india.md`](./2026-12-06-pilot-british-raj-india.md) | Evidence: India and Pakistan claims decided |
+| [`2026-12-06-pilot-roc-prc.md`](./2026-12-06-pilot-roc-prc.md) | Evidence: ROC and PRC decided; C3 (Wang Jingwei) not written |
+
+Settled and uncited files are in [`../archive/`](../archive/): the 2026-11-30 mode-unit trial, the 2026-12-03 collapse rule trial and decision brief, the day digest, and the rule 8 coverage and warning triage reports.
