@@ -68,6 +68,10 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 80 | Low | `code/makejson/inheritance.js` | Two claims by the same heir are never put in contest; the simplest reading, not in `inheritance.md` | owner, then succession-curator | Yes |
 | 82 | Low | `/api/territory`, `docs/model/api.md` | No region grouping exists for territories, so each lab page invents its own lane table (`public/lab/sigma-merged/app.js`). Found by lab round 1 | build-owner, ui-designer | Yes |
 | 83 | Low | `docs/model/graph.md` | Lab round 1 reported that graph.md gives a claim count of 11 while `/api/claim` serves 13. Not yet located | succession-curator | No |
+| 84 | Medium | `docs/model/inheritance.md` § Contests | Lab round 2: the same rivalry is flagged twice — `hre_from_byzantine` is `contested_with` `byzantine_from_roman` and also `contested_with_source`; `prc_from_roc` likewise with `roc_from_qing`. Decide whether intended | owner, succession-curator | Yes |
+| 85 | Medium | `csvs/inheritance_claim.csv` | Lab round 2: the colleague exception is untested — the doc's example `western_roman_from_roman` has no claim row, so no data exercises it | owner, succession-curator | Yes |
+| 86 | Low | `csvs/inheritance_claim.csv`, `csvs/inheritance_axis.csv` | Lab round 2: `russia_from_byzantine` transfers 1547, 94 years after its source ended 1453; its `roman_emperor` key sits on `political_legitimacy`, and its contest stops at 1721 because `tsardom_of_russia` ends there — confirm the Russian Empire is meant to carry no claim | owner, succession-curator | Yes |
+| 87 | Low | `csvs/inheritance_claim.csv` | Lab round 2: `turkey_from_ottoman` transfer 1922 precedes the heir's start 1923 (within the one-year tolerance) — confirm | succession-curator | No |
 
 ## Open curation
 
