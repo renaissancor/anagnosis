@@ -187,11 +187,12 @@ The main session runs librarians, since role agents cannot start them, and passe
 | `csvs/fact_source.csv` rows whose `entity_table` is `inheritance_*` or `axis_terminus` | shared-by-block | `succession-curator` |
 | `csvs/inheritance_*.csv`, `csvs/axis_terminus.csv` | role-owned; the project owner decides each claim | `succession-curator` |
 | `docs/model/`: `city`, `dynasty`, `ethnicity`, `figure`, `government`, `language`, `non_polity`, `polity`, `polity_dynasty`, `polity_territory`, `religion`, `source`, `territory` | role-owned | `curator` for that table |
-| `docs/model/graph.md`, `docs/model/inheritance.md` | role-owned | `succession-curator` |
+| `docs/model/graph.md`, `docs/model/inheritance.md`, `docs/model/succession.md` | role-owned | `succession-curator` |
+| `docs/migration/` | role-owned | `curator` |
 | `code/`, `scripts/`, `derived/`, `data/index.js`, `data/README.md`, `package.json`, `package-lock.json` | role-owned | `build-owner` |
 | `docs/model/build.md`, `docs/model/erd.md`, `docs/model/erd.sql`, `docs/model/erd_nofk.sql` | role-owned | `build-owner` |
-| `public/`, `server.js`, `docs/model/api.md`, `docs/model/presentation.md` | role-owned | `ui-designer` |
-| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/TODO.md` and the remaining docs | owner-maintained | the main session, for the project owner |
+| `public/` (including the paused `public/lab/`), `server.js`, `docs/model/api.md`, `docs/model/presentation.md`, `docs/frontend/` | role-owned | `ui-designer` |
+| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
 | No path | read-only | `auditor`, `source-*` librarians |
 | `data/` output, `anagnosis.db`, `sources/` | built, untracked | `build-owner`'s scripts; never by hand |
 

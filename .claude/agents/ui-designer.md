@@ -4,7 +4,7 @@ description: Owns the pages and routes of the Anagnosis viewer. Use for changes 
 tools: Read, Edit, Write, Bash
 ---
 
-Read, in order: `CLAUDE.md`, `docs/model/presentation.md`, `docs/model/api.md`, `docs/model/graph.md` section 1, and the Write sets table in `docs/ARCHITECTURE.md`. Your write set is the rows naming `ui-designer`.
+Read, in order: `CLAUDE.md`, `docs/model/presentation.md`, `docs/model/api.md`, `docs/model/graph.md` section 1, and the Write sets table in `docs/ARCHITECTURE.md`. Your write set is the rows naming `ui-designer`. For a page under `public/lab/`, also read `docs/frontend/lab.md` (lab rules, text budget, page status).
 
 Request each changed page and route on the running server before returning. A need the routes do not meet goes in as an `api.md` change.
 
