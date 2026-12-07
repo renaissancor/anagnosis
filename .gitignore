@@ -75,3 +75,6 @@ sources/
 *.tmp
 .cache/
 tree.txt
+
+# Playwright MCP console logs
+.playwright-mcp/
