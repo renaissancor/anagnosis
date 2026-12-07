@@ -35,10 +35,12 @@ The floor of the model is the edge that shares **neither people nor land**: an *
 
 | | Count | | Count |
 |---|---:|---|---:|
-| Polities | **492** | History panels | **72** |
-| Succession edges | **3,787** (computed) | Territories | **56** |
-| Languages | **695** | Religions | **262** |
+| Polities | **496** | History panels | **72** |
+| Succession edges | **3,839** (computed) | Territories | **56** |
+| Languages | **695** | Religions | **263** |
 | Ethnicities | **276** | Dynasties | **192** |
+
+Counts measured 2026-12-07; `npm run validate` prints the live numbers.
 
 Regional history-panel coverage spans **Europe, East / South / Southeast / Central Asia, the Middle East & Persia, Africa, the Americas, and Oceania** (72 panels in `panels/`), unevenly.
 
