@@ -38,3 +38,5 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .key { display: flex; align-items: center; gap: .55rem; margin: .22rem 0; }
 .key svg { flex: none; }
 .key b { font-weight: 500; }
+
+.sub[hidden] { display: none; }
