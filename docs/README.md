@@ -46,6 +46,7 @@ The index of repository documents. **Read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 | [model/naming.md](model/naming.md) | Id naming and collisions | curator |
 | [migration/merge_map.md](migration/merge_map.md) | Panel label to entity id | curator |
 | [frontend/succession_graph.md](frontend/succession_graph.md) | Graph page notes | ui-designer |
+| [frontend/lab.md](frontend/lab.md) | Prototype rounds in `public/lab/` and their status | ui-designer |
 | [brainstorm/succession/README.md](brainstorm/succession/README.md) | Archived succession design reasoning | succession-curator |
 
 Outside `docs/`: [`../README.md`](../README.md) for people, [`../CLAUDE.md`](../CLAUDE.md) for agents, [`../code/README.md`](../code/README.md) for generators, [`../data/README.md`](../data/README.md) for built files.

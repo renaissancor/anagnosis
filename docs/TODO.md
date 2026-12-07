@@ -66,6 +66,8 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 79 | Low | `csvs/polity.csv`, `csvs/polity_territory.csv` | No Company-rule row, so `british_raj`'s 1858 start has no source; `republic_of_china` has no territory after 1949 and no Taiwan territory | curator | Yes |
 | 81 | Medium | `csvs/polity.csv` | Umbrella rows that the split rule would cut: `republic_of_china` spans Yuan's empire 1915–16 (a clause-1 split), `song_dynasty` spans the 1127 new row; claims there are parked until the rows are fixed (owner 2026-12-06; see row 77) | curator | Yes |
 | 80 | Low | `code/makejson/inheritance.js` | Two claims by the same heir are never put in contest; the simplest reading, not in `inheritance.md` | owner, then succession-curator | Yes |
+| 82 | Low | `/api/territory`, `docs/model/api.md` | No region grouping exists for territories, so each lab page invents its own lane table (`public/lab/sigma-merged/app.js`). Found by lab round 1 | build-owner, ui-designer | Yes |
+| 83 | Low | `docs/model/graph.md` | Lab round 1 reported that graph.md gives a claim count of 11 while `/api/claim` serves 13. Not yet located | succession-curator | No |
 
 ## Open curation
 

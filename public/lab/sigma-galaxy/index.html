@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab B — Force galaxy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage"></div>
+<aside id="panel">
+  <h1>Force galaxy <small>lab B</small></h1>
+  <p class="lede">Polities pulled together by <em>computed candidate</em> succession edges (pencil, not decided). Each edge runs predecessor &rarr; successor; its colour fades from one end&rsquo;s colour to the other&rsquo;s.</p>
+
+  <label class="row">Find a polity
+    <input id="search" list="names" placeholder="e.g. Abbasid" autocomplete="off">
+    <datalist id="names"></datalist>
+  </label>
+
+  <fieldset>
+    <legend>Colour nodes by</legend>
+    <label><input type="radio" name="mode" value="time" checked> Start year (old &rarr; new)</label>
+    <label><input type="radio" name="mode" value="region"> Region (approximate)</label>
+    <label><input type="radio" name="mode" value="ethnicity"> Ruling ethnicity (top 10)</label>
+  </fieldset>
+  <div id="legend"></div>
+
+  <fieldset>
+    <legend>Edges shown (candidate relation)</legend>
+    <div id="rels"></div>
+    <label><input type="checkbox" id="unlinked"> Show polities with no shown edge</label>
+  </fieldset>
+
+  <label class="row">Highlight depth on hover
+    <select id="depth"><option value="1">1 step</option><option value="2">2 steps</option><option value="3" selected>3 steps</option><option value="99">whole chain</option></select>
+  </label>
+
+  <div id="chain"><p class="hint">Hover a node: its predecessors and successors light up and list here in time order. Click to pin.</p></div>
+  <p id="stat"></p>
+</aside>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/graphology-library.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

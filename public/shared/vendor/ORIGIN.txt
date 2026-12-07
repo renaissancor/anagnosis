@@ -19,3 +19,10 @@ three.module.min.js, three.core.min.js and three-OrbitControls.js are three.js
 examples/jsm/controls/OrbitControls.js), copied unmodified; MIT, see LICENSE-three.txt.
 
 d3.v7.min.js is d3 v7; ISC, see LICENSE-d3.txt.
+
+sigma.min.js is sigma 4.0.6 (npm sigma@4.0.6: dist/sigma.min.js, UMD global `Sigma`);
+graphology.umd.min.js is graphology 0.26.0 (dist/graphology.umd.min.js, global `graphology`);
+graphology-library.min.js is graphology-library 0.8.0 (dist/graphology-library.min.js,
+global `graphologyLibrary`, includes layout-forceatlas2). All copied unmodified on
+2026-12-07; MIT, see LICENSE-sigma.txt and LICENSE-graphology.txt (graphology-library
+shares the graphology MIT licence and author). Used by the /lab/ Sigma prototypes only.
