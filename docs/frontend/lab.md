@@ -29,3 +29,30 @@
 | `arc-diagram/` | Same, one time line; claims above, candidates below | 3 | testing |
 | `radial-ego/` | One polity's neighbours, walked hop by hop | 3 | testing |
 | `hive-plot/` | Cross-region flows over time, axis per approx. region | 3 | testing |
+
+## Where the lab stopped (2026-12-07)
+
+The lab is paused while succession curation resumes. Three rounds ran on 2026-12-07.
+
+- **Owner's verdict:** "all are not bad idea but not perfect either". No page has been picked or promoted.
+- **Owner's taste so far:**
+  - The dark, glowing, free-zoom galaxy look appeals.
+  - Text-heavy pages do not: the owner said "too much text", so the text budget below now applies to every page.
+- **Lessons:**
+  - Almost every review failure was about meaning, not looks. Examples: wrong contest wording, candidates ranked by an invented score, arrows that ran backward in time, claims and candidates mixed together, and time tilted or seeded to look real.
+  - Fix a meaning error by changing the drawing or by deleting the sentence. Adding caveats makes the pages wordy.
+- **Text budget:**
+  - Header: one line.
+  - Legend: 6 items or fewer, each a glyph and at most 3 words.
+  - No tables or paragraphs.
+  - Panels: key: value lines.
+- **Brief template:** the round-3 brief that every builder read is the model to reuse. It holds the data endpoints, the meaning rules, the text budget, the sigma 4 notes and a screenshot loop.
+- **To resume:** run `npm start`, open `/lab/`, pick a question, and run a round of build → fresh audit → fix → owner picks.
+- **Screenshot helper:** build pages were checked headless with playwright. Its install lived in a session scratch folder, so reinstall it when resuming (`npm i playwright` in a temp folder). Launch it with the cached chromium headless shell and `--use-gl=angle --use-angle=swiftshader` so WebGL works.
+- **Open ideas not yet tried:**
+  - a claim axis matrix: affirmed or repudiated per axis;
+  - a rebuttal page for public visitors;
+  - merging two round-3 forms, for example galaxy overview → radial walk on click.
+- **Blocked by data:**
+  - Region lanes and nebulae are approximate hand tables (TODO #82).
+  - With only 13 claims, every claim view is small.
