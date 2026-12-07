@@ -1,6 +1,6 @@
 # Collapse-rule A/B experiment, 2026-12-03 (record)
 
-Not a decision. `inheritance.md` is unchanged. An experiment run while the owner was away, to give the owner evidence on the two questions left by [the collapse-rule trial](2026-12-03-collapse-rule-trial.md). Designed, drafted (arm B) and written by the main session; audited after commit 69d2342, see [Audit](#audit).
+Not a decision. `inheritance.md` is unchanged. An experiment run while the owner was away, to give the owner evidence on the two questions left by [the collapse-rule trial](../archive/2026-12-03-collapse-rule-trial.md). Designed, drafted (arm B) and written by the main session; audited after commit 69d2342, see [Audit](#audit).
 
 **Arms.** Both carry the contract's mode questions in order, with "installing or hosting" restored in question 1, and rule A (in the collapse case the transfer is the collapse).
 - **Arm A:** rule A alone.
@@ -47,7 +47,7 @@ A fresh auditor checked commit 69d2342 on 2026-12-03. Nothing blocking. It re-me
 
 ## Files
 
-C1–C5 sheets are those embedded in the [trial record](2026-12-03-collapse-rule-trial.md) (`full.txt` there). `fullA.txt` and `fullB.txt` are the arm prompt followed by all eight sheets.
+C1–C5 sheets are those embedded in the [trial record](../archive/2026-12-03-collapse-rule-trial.md) (`full.txt` there). `fullA.txt` and `fullB.txt` are the arm prompt followed by all eight sheets.
 
 ```text
 67d4fdc62ab8f4d1b22f196a5917678a59f89010e49835a98a6e8efd6084c90b  protocol.md
