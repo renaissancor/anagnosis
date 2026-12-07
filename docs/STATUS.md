@@ -16,7 +16,8 @@ The step 9 pilot writes decided inheritance claims, one at a time.
   - India and Pakistan from the British Raj
   - ROC from the Qing and the PRC from the ROC
   - Evidence for both is in `docs/brainstorm/succession/2026-12-06-pilot-*.md`.
-- **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`).
+- **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`). Approvals are recorded in the `inheritance.md` decision log; a pilot file's own "PROPOSED" banner may predate them.
+- **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Ottoman chain, Russian chain, Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
 - **Role:** `succession-curator` drafts each claim, and the owner decides it.
 
@@ -25,12 +26,16 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 Each item lives in one place. Follow the link and do not copy it here.
 
 - **Succession rules:**
-  - TODO [#76, #80, #84–#87](TODO.md)
+  - TODO [#68, #76, #80, #84–#86](TODO.md)
   - the open cards and questions marked "Open" in [`brainstorm/succession/README.md`](brainstorm/succession/README.md#dated-work-since-2026-11-22)
 - **Polity and territory rules:**
-  - TODO #22, #28, #33, #37, #39, #45, #64, #68
+  - TODO #22, #28, #33, #37, #39, #45, #64
   - item 12 (vassal or overlord holdings) in [`brainstorm/2026-12-03-owner-decisions.md`](brainstorm/2026-12-03-owner-decisions.md)
 - **Tooling approvals:** TODO rows marked "Yes" whose owner role is `build-owner` or `ui-designer`.
+
+## Work that needs no owner decision
+
+TODO rows whose approval column is "No" (for example #67, #71, #73, #83, #87) can be given to their role while the owner is away; still audit each and commit only.
 
 ## Paused
 

@@ -12,7 +12,7 @@ Evidence: [decision brief](archive/2026-12-03-collapse-decision-brief.md) (0a695
 
 ## Rule 8 coverage
 
-Evidence: `docs/brainstorm/archive/2026-12-03-rule8-coverage.md` (67f95db, ef794d4), branch `rule8-coverage`, worktree `../anagnosis-rule8`.
+Evidence: `docs/brainstorm/archive/2026-12-03-rule8-coverage.md` (67f95db, ef794d4), kept as tag `archive/rule8-coverage`.
 
 4. **DECIDED: yes** (`ARCHITECTURE.md`). **Database as consumer.** Does loading into `anagnosis.db` count as "a consumer in layer 2 or 3"? If not, `city`, `city_name`, `city_succession`, `source` and `fact_source` are dead data.
 5. **DONE: updated.** **Stale counts in `ARCHITECTURE.md`.** `polity.csv` 492 (now 493) and `polity_territory.csv` 812 (now 814): update them or leave them?
@@ -20,7 +20,7 @@ Evidence: `docs/brainstorm/archive/2026-12-03-rule8-coverage.md` (67f95db, ef794
 
 ## Validator warning triage
 
-Evidence: `docs/brainstorm/archive/2026-12-03-warning-triage.md` (3a47955, 36a6ee3, f4d9b05), branch `warning-triage`, worktree `../anagnosis-warn`.
+Evidence: `docs/brainstorm/archive/2026-12-03-warning-triage.md` (3a47955, 36a6ee3, f4d9b05), kept as tag `archive/warning-triage`.
 
 7. **DECIDED: no bulk promotion; one at a time by §2.2** (`polity.md` Q11). **`polity.md` Q11, promotion from stubs.** 1,679 panel ids are unresolved; a blind sample puts about half as polities and about a quarter as peoples, events or cultures. Who promotes them, by what test, and does a panel ref count as an inbound foreign key?
 8. **DECIDED: `none` id; 18 rows filled, 4 named** (`polity.md` Q6). **`polity.md` Q6, an empty religion.** Two classifiers agreed that 18 of the 48 empty rows are states with no state religion and 8 are unknown. Does the column need a `none` or `mixed` value?
@@ -30,21 +30,23 @@ Evidence: `docs/brainstorm/archive/2026-12-03-warning-triage.md` (3a47955, 36a6e
 
 ## Territory holdings
 
-Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` (3857dbe frozen protocol, f230c08, d2c79f4) and `proposed/README.md` (ea9ed54, 25499a5, 2471f12), branch `viz-prototype`, worktree `../anagnosis-viz`.
+Evidence: `prototypes/timeline-bands/proposed/held-definitions.md` (3857dbe frozen protocol, f230c08, d2c79f4) and `proposed/README.md` (ea9ed54, 25499a5, 2471f12), tag `archive/viz-prototype` (the `prototypes/` paths exist only there), worktree `../anagnosis-viz`.
 
 12. **PARTLY DECIDED: direct rule over any part, brief occupation included; vassal/overlord still open** (`polity_territory.md`). **`polity_territory.md` Q1, what counts as "held"?** Three wordings were tested blind on 34 Anatolia polities: direct rule (D1), suzerainty included (D2) and majority of the area (D3). D1 and D2 give nearly the same map, with years of 3+ holders at 29% and 28%. D3 gives one holder at a time but leaves 32% of years empty and drops 17 of 29 holders. Graders agreed most under D3 (19/34) and least under D2 (15/34). The proposed Anatolia rows wait on this answer.
     - **Owner leaning, 2026-12-03 (superseded by the decision above, which includes brief occupations):** direct rule, any part however small, with raids, campaigns and passing occupations excluded (the existing PROPOSED test without the "substantial part" threshold). Overlap between holders is fine. The worry about hundreds of HRE principalities or daimyo is handled by the polity admission test (an inbound reference is required), not by `held`.
     - **Still open:** in a vassal structure (HRE princes, daimyo), does the overlord hold the vassal's land? Under D1 it does not.
 
-14. **DECIDED: adopt the 3 that pass step 4 (`lydia`, `trebizond_empire`, `cilician_armenia`); not the other 8; no rule change.** **Adopt the 11 proposed polities?** Tied to item 12. `prototypes/timeline-bands/proposed/polities-anatolia.md` (3839116, 0ccc5ff; branch `viz-prototype`). Blind graders pass 11 and 10 of 11 on rule, boundaries, place and novelty. The inbound-reference step passes 3 (`lydia`, `trebizond_empire`, `cilician_armenia`), passes 3 only with a panel or dynasty edit (Bithynia, Pontus, Antigonus), and fails 5 (Pergamon, Cappadocia, Galatia, Danishmendids, Karamanids). Open with it: whether a `polity_territory` row may count as an inbound reference.
+14. **DECIDED: adopt the 3 that pass step 4 (`lydia`, `trebizond_empire`, `cilician_armenia`); not the other 8; no rule change.** **Adopt the 11 proposed polities?** Tied to item 12. `prototypes/timeline-bands/proposed/polities-anatolia.md` (3839116, 0ccc5ff; tag `archive/viz-prototype` (the `prototypes/` paths exist only there)). Blind graders pass 11 and 10 of 11 on rule, boundaries, place and novelty. The inbound-reference step passes 3 (`lydia`, `trebizond_empire`, `cilician_armenia`), passes 3 only with a panel or dynasty edit (Bithynia, Pontus, Antigonus), and fails 5 (Pergamon, Cappadocia, Galatia, Danishmendids, Karamanids). Open with it: whether a `polity_territory` row may count as an inbound reference.
 
 ## Computed succession strength
 
-Evidence: `prototypes/strength/REPORT.md` (protocol frozen in 449b9f3; report ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md` (edc4b39, db39c44, 33e2650), branch `viz-prototype`.
+Evidence: `prototypes/strength/REPORT.md` (protocol frozen in 449b9f3; report ff14433, a1e3c72) and `prototypes/strength/related-ethnicity.md` (edc4b39, db39c44, 33e2650), tag `archive/viz-prototype` (the `prototypes/` paths exist only there).
 
 13. **DONE: `strength` replaced by an if-else `relation` class (kin, coexisted, continuation, replacement, revival, later_occupant; thresholds 10 and 50 years); `related_ethnicity` removed** (`graph.md`). Note: graph.md Q14 is about the claim-axis scale and stays open. **`graph.md` Q14, what `strength` is for.** At the extremes it separates continuity pairs from unrelated ones (blind mean grade 1.75 for the top 20 against 0.30 for 20 random pairs; Spearman 0.78). It barely orders pairs within the top 20 (0.11), and it does not rank the curated claims (Ottoman 1453 scores 2, 9th of 26 incoming, tied with 3). PROPOSED options, none recommended: relabel it as a continuity score; split it into a territorial and a cultural score; leave it, since candidates never decide. The dead `related_ethnicity` term is already `graph.md` Q8: remove it, or repair it (+62 edges, or +29 at one level).
 
 ## Branches and worktrees made today
+
+> 2026-12-07: all worktrees below were removed; the side branches are kept as `archive/*` tags (`git tag -l 'archive/*'`).
 
 | Branch | Worktree | Tip | Merged into `strata-3d` | Pushed |
 |---|---|---|---|---|
