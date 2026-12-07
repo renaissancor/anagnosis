@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time lanes — Sigma lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="bar">
+  <a href="/lab/" class="back">Lab</a>
+  <h1>Succession in time lanes</h1>
+  <input id="q" list="names" placeholder="Find a polity…" autocomplete="off">
+  <datalist id="names"></datalist>
+  <label class="tog"><input type="checkbox" id="cand"> all candidate edges</label>
+  <span class="legend"><i class="pencil"></i> computed candidate <i class="ink"></i> decided claim <i class="span"></i> time held</span>
+</header>
+<div id="stage">
+  <canvas id="grid"></canvas>
+  <div id="sigma"></div>
+  <aside id="info"><b>Hover a polity</b><br>Its chain of predecessors and successors lights up. Arrows point from predecessor to successor, leaving at the end of the old polity and arriving at the start of the new one.</aside>
+  <div id="status">Loading…</div>
+</div>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/graphology-library.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

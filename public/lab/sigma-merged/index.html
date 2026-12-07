@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merged — decided claims on lifespan lanes (Sigma lab)</title>
+<link rel="stylesheet" href="/shared/reading-room.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <a href="/lab/" class="back">Lab</a>
+  <h1>Decided claims on the polity lanes</h1>
+  <input id="q" list="names" placeholder="Find a polity…" autocomplete="off" aria-label="Find a polity">
+  <datalist id="names"></datalist>
+  <button id="reset" type="button">Reset view</button>
+  <p class="sub">Every polity is a bar from its first to its last year. Ink arrows are decided claims, drawn at the transfer year (or at the source's last year if it had already ended). Pencil lines are computed candidates, shown only for the polity you focus. Lanes are an approximate presentation grouping (no region field exists in the data); the time axis is compressed in the deep past.</p>
+</header>
+<main class="wrap">
+  <section class="stage" id="stage">
+    <svg id="grid" aria-hidden="true"></svg>
+    <div id="graph"></div>
+    <svg id="overlay" aria-hidden="true"></svg>
+    <svg id="axis" aria-hidden="true"></svg>
+    <div id="status" class="status">Loading…</div>
+  </section>
+  <aside class="side" id="side">
+    <div id="panel" class="panel"></div>
+    <div id="legend" class="legend"></div>
+  </aside>
+</main>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

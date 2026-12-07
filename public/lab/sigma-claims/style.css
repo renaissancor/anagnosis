@@ -1,0 +1,31 @@
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; }
+.bar { padding: .5rem 1rem; border-bottom: 1px solid var(--rule); }
+.bar h1 { font: 700 1.25rem var(--serif); margin: 0; }
+.sub { margin: .1rem 0 0; color: var(--ink-soft); font-size: .9rem; }
+.wrap { flex: 1; display: flex; min-height: 0; }
+.stage { position: relative; flex: 1; min-width: 0; }
+#graph, #overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+#overlay { pointer-events: none; }
+.status { position: absolute; left: .6rem; top: .4rem; font-size: .85rem; color: var(--pencil); }
+.side { width: 24rem; max-width: 42vw; overflow-y: auto; border-left: 1px solid var(--rule); background: var(--paper-raised); padding: .8rem 1rem; }
+.legend h2, .panel h2 { font: 700 1rem var(--serif); margin: .7rem 0 .3rem; }
+.legend h2:first-child { margin-top: 0; }
+.key { display: flex; align-items: center; gap: .55rem; margin: .22rem 0; font-size: .9rem; }
+.key svg { flex: none; }
+.key b { font-weight: 500; }
+.key span.d { color: var(--ink-soft); }
+.panel { border-bottom: 1px solid var(--rule); margin-bottom: .8rem; padding-bottom: .6rem; }
+.legend { font-size: .9rem; }
+.panel h2.title { font-size: 1.15rem; }
+.panel .arrow { color: var(--ink-soft); }
+.panel dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: .15rem .6rem; margin: .4rem 0; font-size: .9rem; }
+.panel dt { color: var(--ink-soft); }
+.panel dd { margin: 0; overflow-wrap: anywhere; }
+.panel blockquote { margin: .4rem 0; padding: .4rem .6rem; border-left: 3px solid var(--binding); background: var(--paper); font-family: var(--serif); font-size: .95rem; }
+.panel ul { margin: .2rem 0; padding-left: 1.1rem; font-size: .9rem; }
+.panel li { margin: .25rem 0; }
+.panel .pill { display: inline-block; padding: 0 .4rem; border: 1px solid var(--field-edge); border-radius: .6rem; font-size: .8rem; }
+.panel a, .panel button.lk { color: var(--binding); background: none; border: 0; padding: 0; font: inherit; text-decoration: underline; cursor: pointer; }
+.hint { color: var(--pencil); font-size: .9rem; }
+.tag-c { color: #7a2a2a; }

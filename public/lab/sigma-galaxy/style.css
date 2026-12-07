@@ -1,0 +1,23 @@
+html,body{margin:0;height:100%;font:14px/1.4 system-ui,sans-serif;background:#0d1117;color:#d8dee9}
+#stage{position:absolute;inset:0 340px 0 0}
+#panel{position:absolute;top:0;right:0;bottom:0;width:340px;box-sizing:border-box;padding:14px 16px;overflow:auto;background:#161b22;border-left:1px solid #2a313c}
+h1{font-size:18px;margin:0 0 6px}h1 small{font-weight:400;color:#8b949e;font-size:12px}
+.lede{color:#9aa4b2;margin:0 0 12px;font-size:12.5px}
+fieldset{border:1px solid #2a313c;margin:10px 0;padding:6px 10px}legend{color:#8b949e;font-size:12px;padding:0 4px}
+fieldset label{display:block;margin:2px 0}
+.row{display:block;margin:8px 0;color:#8b949e;font-size:12px}
+.row input,.row select{display:block;width:100%;box-sizing:border-box;margin-top:3px;background:#0d1117;color:#d8dee9;border:1px solid #2a313c;padding:5px;border-radius:3px}
+#legend{font-size:12px}#legend .ramp{height:10px;border-radius:2px;margin:4px 0 2px}
+#legend .ticks{display:flex;justify-content:space-between;color:#8b949e}
+#legend .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#legend div.k{display:inline-block;width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chain{font-size:12.5px;border-top:1px solid #2a313c;padding-top:8px}
+#chain .hint{color:#8b949e}
+#chain h2{font-size:14px;margin:0 0 4px}
+#chain ol{list-style:none;margin:4px 0;padding:0}
+#chain li{padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chain li.me{color:#fff;font-weight:600}
+#chain li .y{color:#8b949e;font-variant-numeric:tabular-nums;display:inline-block;width:9.5em}
+#chain li .ar{color:#8b949e}
+#chain .pre{color:#8b949e;font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-top:6px}
+#stat{color:#6e7681;font-size:11.5px}
