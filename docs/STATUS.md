@@ -5,7 +5,6 @@ The supervisor's entry point. Where the work stands, what waits on the owner, an
 ## Branches
 
 - `strata-3d` is the working line. `main` is behind it, and nothing is pushed.
-- `docs-refresh` carries this refresh on top of `strata-3d`.
 - Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them; their content predates the current model.
 
 ## Active work: succession curation
@@ -36,6 +35,11 @@ Each item lives in one place. Follow the link and do not copy it here.
 ## Work that needs no owner decision
 
 TODO rows whose approval column is "No" (for example #67, #71, #73, #83, #87) can be given to their role while the owner is away; still audit each and commit only.
+
+## Deferred by the owner (2026-12-07)
+
+- **Role smoke test:** in a fresh session, have `succession-curator` judge TODO #87 from the documents alone; what it asks or guesses is the next doc fix.
+- **The owner decisions above:** to be taken up later.
 
 ## Paused
 
