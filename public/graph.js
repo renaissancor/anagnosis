@@ -1,466 +1,505 @@
 /**
- * The one succession graph.
- * Decided claims are always drawn, in ink. Computed candidates are added
- * only on request, in pencil, and are never drawn in the claim style.
+ * /graph.html: the one succession graph, drawn as a dark star chart with sigma 4 + graphology.
+ * Every polity is a star at its start year; x is time and runs left to right, y only keeps stars apart.
+ * Decided claims (/api/claim) are glowing arrows, source → heir, coloured by transfer mode.
+ * Computed candidates are added only on request, as faint undirected pencil lines; they never take the claim glyph.
+ * URL: ?id=<polity> chooses a polity; &evidence=chosen|all adds candidates. Reads only /api/* routes (api.md).
  */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const NOW = new Date().getFullYear();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-const VIEW = { none: { height: 480, portrait: 960 }, chosen: { height: 820, portrait: 1800 }, all: { height: 1300, portrait: 2400 } };
-const PORTRAIT_BELOW = 700;
+  const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
+  const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
+  const STAR = { chosen: '#ffe3a1', ink: '#e4ebf8', near: '#a9b6cf', plain: '#6c7d9f' };
+  const PENCIL = { line: '#4b5b78', near: '#8a99b6', pick: '#c9d4e8' };
 
-const svg = d3.select('#graph');
-const status = document.getElementById('graph-status');
-const reading = document.getElementById('graph-reading');
-const choiceInput = document.getElementById('polity-choice');
+  const params = new URLSearchParams(location.search);
+  let chosenId = params.get('id');
+  let evidence = ['chosen', 'all'].includes(params.get('evidence')) ? params.get('evidence') : 'none';
+  let notice = '';
+  let standing = '';                  // what the data stops the page from drawing; shown on every view
 
-let polities = [], polityById = new Map(), polityByName = new Map();
-let claims = [], candidates = [];
-const params = new URLSearchParams(location.search);
-let chosenId = params.get('id');
-let evidence = ['chosen', 'all'].includes(params.get('evidence')) ? params.get('evidence') : 'none';
-let notice = '';
-let focusAfterDraw = null;
-let selectedClaimId = null;   // a decided edge the reader opened
-let anchors = { key: '', across: new Map() };
-let relabel = null;           // places labels again once web fonts arrive
-let dropped = 0;              // computed dots left out for crowding a decided dot
+  const status = $('graph-status'), panel = $('panel'), choice = $('polity-choice');
+  const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
+  const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
+  const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
+  const link = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
 
-const zoom = d3.zoom().scaleExtent([1, 8])
-  // A plain wheel keeps scrolling the page; ctrl+wheel and pinch zoom the graph.
-  .filter(e => (e.type !== 'wheel' || e.ctrlKey) && !e.button)
-  .on('zoom', e => svg.select('.stage').attr('transform', e.transform));
+  // Piecewise-linear time scale, copied from /polity/: later centuries get more room. Monotone, so later is always right.
+  const KNOTS = [[-3000, 0], [-1000, 250], [0, 520], [1000, 900], [1500, 1350], [1800, 2000], [2030, 2700]];
+  const Xc = y => { if (y <= KNOTS[0][0]) return KNOTS[0][1]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (y <= y1) { const [y0, x0] = KNOTS[i - 1]; return x0 + (y - y0) / (y1 - y0) * (x1 - x0); } } return KNOTS[KNOTS.length - 1][1]; };
+  const invXc = x => { if (x <= 0) return KNOTS[0][0]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (x <= x1) { const [y0, x0] = KNOTS[i - 1]; return y0 + (x - x0) / (x1 - x0) * (y1 - y0); } } return KNOTS[KNOTS.length - 1][0]; };
 
-load();
+  let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set();
+  let allCandidates = null;           // /api/succession, fetched only for evidence=all
+  let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
+  let G, renderer;
+  const state = { hover: null, hoverClaim: null, claim: null, pair: null };
 
-async function load() {
-  status.textContent = 'Loading the graph…';
-  try {
-    [polities, claims] = await Promise.all([cachedFetch('/api/polity'), cachedFetch('/api/claim')]);
-  } catch {
-    renderLoadError(status, 'The graph');
-    return;
+  const say = text => { status.textContent = text; };
+  const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  const touches = (c, id) => c.heir_polity_id === id || c.source_id === id;
+
+  // ── Layout ─────────────────────────────────────────────────────────────────
+
+  /** Distance from point p to segment ab. */
+  function segDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax, dy = by - ay, len = dx * dx + dy * dy;
+    const t = len ? clamp(((px - ax) * dx + (py - ay) * dy) / len, 0, 1) : 0;
+    return Math.hypot(px - ax - t * dx, py - ay - t * dy);
   }
-  polityById = new Map(polities.map(p => [p.id, p]));
-  polityByName = new Map(polities.map(p => [p.name.toLowerCase(), p]));
-  document.getElementById('polity-names').innerHTML =
-    polities.map(p => `<option value="${esc(p.name)}"></option>`).join('');
+  const offsets = function* (step) { yield 0; for (let k = 1; ; k++) { yield k * step; yield -k * step; } };
 
-  if (chosenId && !polityById.has(chosenId)) {
-    notice = `No polity has the id “${chosenId}”, so none is chosen.`;
-    chosenId = null;
-    evidence = 'none';
+  /**
+   * x is the start year. y carries no meaning: claim polities are placed first so no ink arrow
+   * passes over a polity it does not join; every other star is then set at the nearest free height.
+   */
+  function place(W, H) {
+    const pos = new Map();
+    const segs = [];
+    const CLAIM_GAP = 46, SEG_GAP = 26, STAR_GAP = 9, LANE = 34;
+    const partners = id => drawn.filter(c => touches(c, id)).map(c => (c.heir_polity_id === id ? c.source_id : c.heir_polity_id));
+    const inClaims = [...claimIds].map(id => P.get(id)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
+    for (const p of inClaims) {
+      const x = Xc(p.start), mates = partners(p.id).filter(o => pos.has(o));
+      const base = mates.length ? mates.reduce((s, o) => s + pos.get(o).y, 0) / mates.length : 0;
+      const own = new Set(partners(p.id));
+      for (const off of offsets(LANE)) {
+        const y = base + off;
+        const nearStar = [...pos.values()].some(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP);
+        // Two unrelated claims on one level would read as one chain; only a claim's own parties share a level.
+        const sameLevel = [...pos].some(([qid, q]) => !own.has(qid) && Math.abs(q.y - y) < LANE * 0.6 && Math.abs(q.x - x) < 600);
+        if (sameLevel) continue;
+        const onSeg = segs.some(s => segDist(x, y, ...s) < SEG_GAP);
+        const crosses = mates.some(o => { const m = pos.get(o); return [...pos].some(([qid, q]) => qid !== o && segDist(q.x, q.y, x, y, m.x, m.y) < SEG_GAP); });
+        if (nearStar || onSeg || crosses) continue;
+        pos.set(p.id, { x, y });
+        for (const o of mates) segs.push([pos.get(o).x, pos.get(o).y, x, y]);
+        break;
+      }
+    }
+    const claimPos = [...pos.values()];
+    const cell = new Map(), key = x => Math.floor(x / 20);
+    const rest = polities.filter(p => !claimIds.has(p.id)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
+    // The other stars start from a height hashed from the id, so the dust does not line up into rows.
+    const hash = s => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return ((h >>> 0) % 1000) / 1000; };
+    for (const p of rest) {
+      const x = Xc(p.start), start = (hash(p.id) - 0.5) * 160;
+      for (const off of offsets(3)) {
+        const y = start + off;
+        if (claimPos.some(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP * 0.5)) continue;
+        if (segs.some(s => segDist(x, y, ...s) < SEG_GAP * 0.5)) continue;
+        let free = true;
+        for (let k = key(x) - 1; free && k <= key(x) + 1; k++) for (const q of cell.get(k) || []) if (Math.hypot(q.x - x, q.y - y) < STAR_GAP) { free = false; break; }
+        if (!free) continue;
+        const q = { x, y };
+        pos.set(p.id, q);
+        if (!cell.has(key(x))) cell.set(key(x), []);
+        cell.get(key(x)).push(q);
+        break;
+      }
+    }
+    // Stretch the height to the stage's shape; stretching only widens gaps.
+    let lo = Infinity, hi = -Infinity;
+    for (const q of pos.values()) { lo = Math.min(lo, q.y); hi = Math.max(hi, q.y); }
+    const want = (Xc(NOW) - Xc(-3000)) * (H / W) * 0.82, k = hi > lo ? Math.max(1, want / (hi - lo)) : 1;
+    for (const q of pos.values()) q.y *= k;
+    return pos;
   }
-  if (chosenId) choiceInput.value = polityById.get(chosenId).name;
-  document.querySelector(`input[name="evidence"][value="${evidence}"]`).checked = true;
 
-  document.querySelectorAll('input[name="evidence"]').forEach(radio =>
-    radio.addEventListener('change', e => setEvidence(e.target.value)));
-  // Clearing with the search box's own button fires `search`, not `change`.
-  choiceInput.addEventListener('search', () => { if (!choiceInput.value) choose(null); });
-  choiceInput.addEventListener('change', () => {
-    const typed = choiceInput.value.trim();
-    const match = polityByName.get(typed.toLowerCase());
-    if (match || !typed) return choose(match ? match.id : null);
-    notice = `No polity is named “${typed}”.`;
-    status.textContent = statusText(visibleCandidates());
-  });
-  document.getElementById('zoom-in').addEventListener('click', () => svg.call(zoom.scaleBy, 1.5));
-  document.getElementById('zoom-out').addEventListener('click', () => svg.call(zoom.scaleBy, 1 / 1.5));
-  document.getElementById('zoom-fit').addEventListener('click', () => svg.call(zoom.transform, d3.zoomIdentity));
-  let resizeTimer;
-  addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(draw, 200); });
+  // ── Graph ──────────────────────────────────────────────────────────────────
 
-  await draw();
-  document.fonts?.ready.then(() => relabel?.());
-}
-
-function choose(id) {
-  chosenId = id;
-  selectedClaimId = null;
-  notice = '';
-  syncUrl();
-  draw();
-}
-
-function setEvidence(value) {
-  evidence = value;
-  notice = '';
-  syncUrl();
-  draw();
-}
-
-/** The address reproduces the view, so a shared link shows the same evidence. */
-function syncUrl() {
-  const url = new URL(location.href);
-  if (chosenId) url.searchParams.set('id', chosenId); else url.searchParams.delete('id');
-  if (evidence === 'none') url.searchParams.delete('evidence'); else url.searchParams.set('evidence', evidence);
-  history.replaceState(null, '', url);
-}
-
-async function ensureCandidates() {
-  if (!candidates.length) candidates = await cachedFetch('/api/succession');
-}
-
-/** Candidates to draw now. Empty unless the reader asked for them. */
-function visibleCandidates() {
-  if (evidence === 'all') return candidates;
-  if (evidence === 'chosen' && chosenId) return candidates.filter(c => c.from === chosenId || c.to === chosenId);
-  return [];
-}
-
-async function draw() {
-  if (evidence !== 'none') {
-    status.textContent = 'Loading computed overlaps…';
-    try {
-      await ensureCandidates();
-    } catch {
-      renderLoadError(status, 'The computed overlaps');
-      return;
+  function build() {
+    const { clientWidth: W, clientHeight: H } = $('graph');
+    const pos = place(W || 1200, H || 700);
+    G = new graphology.MultiDirectedGraph();
+    for (const p of polities) {
+      const q = pos.get(p.id);
+      G.addNode('h:' + p.id, { kind: 'halo', pid: p.id, x: q.x, y: q.y });
+      G.addNode(p.id, { kind: 'star', pid: p.id, x: q.x, y: q.y });
+    }
+    for (const c of drawn) {
+      const base = { claim: c, forward: P.get(c.source_id).start <= P.get(c.heir_polity_id).start };
+      G.addDirectedEdgeWithKey('cg:' + c.id, c.source_id, c.heir_polity_id, { ...base, kind: 'claimglow' });
+      G.addDirectedEdgeWithKey('c:' + c.id, c.source_id, c.heir_polity_id, { ...base, kind: 'claim' });
     }
   }
-  const shown = visibleCandidates();
-  status.textContent = statusText(shown);
 
-  const polityClaims = claims.filter(c => c.source_type === 'polity');
-  const decidedIds = new Set(polityClaims.flatMap(c => [c.heir_polity_id, c.source_id]));
-  const ids = new Set(decidedIds);
-  shown.forEach(c => { ids.add(c.from); ids.add(c.to); });
-  if (chosenId) ids.add(chosenId);
-
-  // Decided nodes last, so their labels sit on top of computed ones.
-  const nodes = [...ids].filter(id => polityById.has(id)).map(id => ({
-    id, name: polityById.get(id).name, start: polityById.get(id).start, decided: decidedIds.has(id),
-  })).sort((a, b) => a.decided - b.decided);
-  const nodeById = new Map(nodes.map(n => [n.id, n]));
-  const decidedEdges = polityClaims.filter(c => nodeById.has(c.heir_polity_id) && nodeById.has(c.source_id))
-    .map(c => ({ claim: c, source: nodeById.get(c.source_id), target: nodeById.get(c.heir_polity_id) }));
-  const computedEdges = shown.filter(c => nodeById.has(c.from) && nodeById.has(c.to))
-    .map(c => ({ source: nodeById.get(c.from), target: nodeById.get(c.to) }));
-
-  const width = svg.node().clientWidth;
-  const portrait = width < PORTRAIT_BELOW;
-  const height = VIEW[evidence][portrait ? 'portrait' : 'height'];
-  svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height);
-
-  anchorDecided(polityClaims, decidedIds, width, portrait);
-  layout(nodes, width, height, portrait, computedEdges, true);
-  // A computed dot with no clear place is left out, with its lines, and counted.
-  dropped = nodes.filter(n => n.dropped).length;
-  const kept = nodes.filter(n => !n.dropped);
-  const keptEdges = computedEdges.filter(e => !e.source.dropped && !e.target.dropped);
-  render(kept, decidedEdges, keptEdges, width, height, portrait);
-  renderReading();
-  if (focusAfterDraw) {
-    svg.select(`a[data-id="${focusAfterDraw}"]`).node()?.focus();
-    focusAfterDraw = null;
-  }
-}
-
-/**
- * Decided nodes keep one place across every view. They are laid out once on
- * their own, as on the view with no evidence, and that place is kept as a
- * share of the cross axis. Computed nodes are then fitted around them.
- */
-function anchorDecided(polityClaims, decidedIds, width, portrait) {
-  const key = `${width}|${portrait}|${[...decidedIds].sort().join(',')}`;
-  if (anchors.key === key) return;
-  const nodes = [...decidedIds].filter(id => polityById.has(id))
-    .map(id => ({ id, start: polityById.get(id).start, decided: true }));
-  const byId = new Map(nodes.map(n => [n.id, n]));
-  const edges = polityClaims.filter(c => byId.has(c.heir_polity_id) && byId.has(c.source_id))
-    .map(c => ({ source: byId.get(c.source_id), target: byId.get(c.heir_polity_id) }));
-  const height = VIEW.none[portrait ? 'portrait' : 'height'];
-  layout(nodes, width, height, portrait, edges, false);
-  anchors = { key, across: new Map(nodes.map(n => [n.id, portrait ? n.x / width : n.y / height])) };
-}
-
-/**
- * Room kept around a decided dot: two label heights. A computed dot inside it
- * would sit at the tip of an ink arrow and read as the end of a decided claim.
- */
-const CLEARANCE = 40;
-
-/**
- * Moves each computed or chosen dot, along the axis that is not time, to the
- * nearest place outside every decided dot's clearance. It tries the usual band
- * first, then the whole frame. A computed dot with no such place is left out
- * (`dropped`) rather than drawn at an arrow's tip; the chosen dot is never left out.
- */
-function keepClear(nodes, portrait, preferred, widest) {
-  const pinned = nodes.filter(n => n.pinned);
-  const along = portrait ? 'x' : 'y', time = portrait ? 'y' : 'x';
-  for (const n of nodes.filter(m => !m.pinned)) {
-    const blocked = pinned.map(d => {
-      const dt = Math.abs(n[time] - d[time]);
-      if (dt >= CLEARANCE) return null;
-      const need = Math.sqrt(CLEARANCE ** 2 - dt ** 2) + 0.5;
-      return [d[along] - need, d[along] + need];
-    }).filter(Boolean);
-    const clear = v => !blocked.some(([lo, hi]) => v > lo && v < hi);
-    if (clear(n[along])) continue;
-    const nearest = ([lo, hi]) => [lo, hi, ...blocked.flat()]
-      .filter(v => v >= lo && v <= hi && clear(v))
-      .sort((p, q) => Math.abs(p - n[along]) - Math.abs(q - n[along]))[0];
-    const place = nearest(preferred) ?? nearest(widest);
-    if (place !== undefined) n[along] = place;
-    else if (n.id !== chosenId) n.dropped = true;
-  }
-}
-
-/** Time fixes one axis; the simulation only separates nodes along the other. */
-function layout(nodes, width, height, portrait, edges, pinDecided) {
-  const margin = { start: portrait ? 64 : 48, end: portrait ? 40 : 170 };
-  const span = (portrait ? height : width) - margin.start - margin.end;
-  const years = d3.extent(nodes, n => n.start);
-  const time = d3.scaleLinear().domain(years).range([margin.start, margin.start + span]);
-  layout.time = time;
-  layout.portrait = portrait;
-
-  const across = portrait ? width : height;
-  const pad = portrait ? 12 : 44;
-  const clamp = v => (portrait ? Math.max(pad, Math.min(width * 0.55, v)) : Math.max(pad, Math.min(height - pad, v)));
-  nodes.forEach(n => {
-    n.fixed = time(n.start);
-    n.pinned = pinDecided && n.decided && anchors.across.has(n.id);
-    if (n.pinned) {
-      const place = clamp(anchors.across.get(n.id) * across);
-      if (portrait) { n.fx = place; n.fy = n.fixed; } else { n.fx = n.fixed; n.fy = place; }
+  /** Replaces the candidate lines. One undirected line per pair; the generator's from/to is ordering, not flow. */
+  function setCandidates(rows) {
+    G.forEachEdge((k, a) => { if (a.kind === 'cand') G.dropEdge(k); });
+    pairs = new Map();
+    for (const r of rows) {
+      if (!P.has(r.a) || !P.has(r.b) || r.a === r.b) continue;
+      const k = pairKey(r.a, r.b);
+      if (!pairs.has(k)) pairs.set(k, { a: r.a, b: r.b, rows: [] });
+      pairs.get(k).rows.push(r.row);
     }
-  });
-  const sim = d3.forceSimulation(nodes).stop()
-    .force('link', d3.forceLink(edges).strength(0.01))
-    .force('spread', d3.forceManyBody().strength(nodes.length > 100 ? -22 : -500))
-    .force('middle', d3[portrait ? 'forceX' : 'forceY'](across / 2).strength(0.04))
-    .force('collide', d3.forceCollide(n => (n.pinned ? CLEARANCE : nodes.length > 100 ? 7 : 24)));
-  for (let i = 0; i < (nodes.length > 100 ? 160 : 260); i++) {
-    sim.tick();
-    nodes.forEach(n => {
-      if (n.pinned) return;
-      if (portrait) { n.y = n.fixed; n.x = clamp(n.x); }
-      else { n.x = n.fixed; n.y = clamp(n.y); }
-    });
+    for (const [k, pr] of pairs) G.addDirectedEdgeWithKey('k:' + k, pr.a, pr.b, { kind: 'cand', pair: k });
   }
-  nodes.forEach(n => { if (n.pinned) { n.x = n.fx; n.y = n.fy; } delete n.fx; delete n.fy; });
-  if (pinDecided) keepClear(nodes, portrait, portrait ? [pad, width * 0.55] : [pad, height - pad], [pad, across - pad]);
-}
 
-function render(nodes, decidedEdges, computedEdges, width, height, portrait) {
-  svg.selectAll('*').remove();
-  // The head is sized in page units, 14 long, so it stays inside CLEARANCE when the line thickens.
-  svg.append('defs').append('marker').attr('id', 'ink-arrow').attr('viewBox', '0 -5 10 10')
-    .attr('markerUnits', 'userSpaceOnUse')
-    .attr('refX', 16).attr('markerWidth', 14).attr('markerHeight', 14).attr('orient', 'auto')
-    .append('path').attr('class', 'arrow-head').attr('d', 'M0,-5L10,0L0,5');
-  svg.select('defs').append('marker').attr('id', 'ink-arrow-dim').attr('viewBox', '0 -5 10 10')
-    .attr('markerUnits', 'userSpaceOnUse')
-    .attr('refX', 16).attr('markerWidth', 14).attr('markerHeight', 14).attr('orient', 'auto')
-    .append('path').attr('class', 'arrow-head dim').attr('d', 'M0,-5L10,0L0,5');
-
-  const stage = svg.append('g').attr('class', 'stage');
-  drawAxis(stage, width, height, portrait);
-
-  const many = computedEdges.length > 200;
-  stage.append('g').selectAll('path').data(computedEdges).join('path')
-    .attr('class', many ? 'edge-computed faint' : 'edge-computed').attr('d', e => edgePath(e, 0.08));
-  // A decided edge opens its claim below the graph, by pointer or keyboard.
-  const claimEdge = stage.append('g').selectAll('g').data(decidedEdges).join('g')
-    .attr('class', e => `claim-edge${e.claim.id === selectedClaimId ? ' selected' : ''}${chosenId && e.source.id !== chosenId && e.target.id !== chosenId ? ' distant' : ''}`)
-    .attr('tabindex', 0).attr('role', 'button')
-    .attr('aria-label', e => `Decided claim: ${e.claim.heir_name} inherits from ${e.claim.source_name}. Show its terms.`)
-    .on('click', (ev, e) => openClaim(e.claim.id))
-    .on('focus', (ev, e) => openClaim(e.claim.id))
-    .on('keydown', (ev, e) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openClaim(e.claim.id, true); } });
-  claimEdge.each(e => { e.d = edgePath(e, clearBend(e, many ? nodes.filter(n => n.decided) : nodes)); });
-  claimEdge.append('path').attr('class', 'edge-hit').attr('d', e => e.d);
-  const distant = e => chosenId && e.source.id !== chosenId && e.target.id !== chosenId && e.claim.id !== selectedClaimId;
-  claimEdge.append('path').attr('class', 'edge-decided').attr('d', e => e.d)
-    .attr('marker-end', e => (distant(e) ? 'url(#ink-arrow-dim)' : 'url(#ink-arrow)'));
-  claimEdge.append('title').text(e => `${e.claim.heir_name} inherits from ${e.claim.source_name}`);
-
-  const showLabel = n => !many || n.decided || n.id === chosenId;
-  const node = stage.append('g').selectAll('g').data(nodes, n => n.id).join('g')
-    .attr('class', n => `node${n.decided ? ' decided' : ''}${n.id === chosenId ? ' chosen' : ''}`)
-    .attr('transform', n => `translate(${n.x},${n.y})`);
-  const link = node.append('a').attr('href', n => `/polity/?id=${encodeURIComponent(n.id)}`)
-    .attr('data-id', n => n.id)
-    .attr('aria-label', n => `${n.name}, ${formatYear(n.start)}`)
-    .attr('tabindex', n => (showLabel(n) ? 0 : -1))
-    .on('click', (e, n) => {
-      if (e.metaKey || e.ctrlKey) return;
-      e.preventDefault();
-      focusAfterDraw = n.id;
-      choiceInput.value = n.name;
-      choose(n.id);
-    });
-  link.append('circle').attr('r', radius);
-  link.filter(showLabel).append('text').text(n => n.name);
-  link.append('title').text(n => `${n.name}, ${formatYear(n.start)}`);
-  // A name hidden to avoid a collision still shows on hover and focus, drawn on top.
-  const peek = stage.append('g').attr('class', 'node peek').attr('aria-hidden', 'true');
-  link.on('mouseenter focus', function (e, n) {
-    if (!this.querySelector('text.label-hidden')) return;
-    const t = this.querySelector('text');
-    peek.attr('transform', `translate(${n.x},${n.y})`).classed('decided', n.decided).selectAll('text').data([n]).join('text')
-      .attr('x', t.getAttribute('x')).attr('y', t.getAttribute('y')).attr('text-anchor', t.getAttribute('text-anchor')).text(n.name);
-  }).on('mouseleave blur', () => peek.selectAll('text').remove());
-
-  relabel = () => placeLabels(node, width, height, portrait);
-  relabel();
-  svg.call(zoom).call(zoom.transform, d3.zoomIdentity);
-}
-
-const radius = n => (n.decided || n.id === chosenId ? 7 : visibleCandidates().length > 200 ? 3 : 5);
-
-/**
- * Puts each name where it hits no other name, dot or axis label. Chosen and
- * decided names go first and always show; a computed name with no free place
- * is hidden until its dot is pointed at or focused. An axis label that a
- * decided name still covers steps aside.
- */
-function placeLabels(node, width, height, portrait) {
-  const boxes = [];
-  const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
-    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-  const axisLabels = svg.selectAll('.axis-label').classed('covered', false).nodes()
-    .map(el => { const b = el.getBBox(); return { el, x: b.x - 2, y: b.y - 1, w: b.width + 4, h: b.height + 2 }; });
-  node.each(n => { const r = radius(n) + (n.decided ? 9 : 2); boxes.push({ id: n.id, x: n.x - r, y: n.y - r, w: 2 * r, h: 2 * r }); });
-
-  const spots = portrait
-    ? [[11, 4, 'start'], [-11, 4, 'end'], [-6, -12, 'start'], [-6, 22, 'start'], [6, -12, 'end'], [6, 22, 'end'], [11, 18, 'start'], [11, -10, 'start'], [-11, 18, 'end'], [-11, -10, 'end']]
-    : [[-6, -12, 'start'], [10, 4, 'start'], [-6, 22, 'start'], [-10, 4, 'end'], [6, -12, 'end'], [6, 22, 'end'], [10, -24, 'start'], [10, 34, 'start'], [-10, -24, 'end'], [-10, 34, 'end']];
-  const rank = n => (n.id === chosenId ? 0 : n.decided ? 1 : 2);
-  const labelled = node.filter(function () { return this.querySelector('text'); }).nodes()
-    .map(g => ({ g, n: d3.select(g).datum(), text: g.querySelector('text') }))
-    .sort((a, b) => rank(a.n) - rank(b.n) || a.n.start - b.n.start);
-
-  let hidden = 0;
-  for (const { n, text } of labelled) {
-    text.classList.remove('label-hidden');
-    // Measure the real glyph box once, with the baseline at 0.
-    text.setAttribute('x', 0); text.setAttribute('y', 0); text.setAttribute('text-anchor', 'start'); text.removeAttribute('dy');
-    const glyph = text.getBBox();
-    const w = glyph.width;
-    const boxOf = ([dx, dy, anchor]) => ({
-      x: n.x + dx - (anchor === 'end' ? w : 0) - 1, y: n.y + dy + glyph.y, w: w + 2, h: glyph.height,
-    });
-    const cost = spot => {
-      const box = boxOf(spot);
-      let total = boxes.reduce((sum, b) => sum + (b.id === n.id ? 0 : overlap(box, b)), 0);
-      total += axisLabels.reduce((sum, b) => sum + overlap(box, b), 0) * (n.decided || n.id === chosenId ? 0.25 : 1);
-      if (box.x < 0 || box.x + box.w > width || box.y < 0 || box.y + box.h > height) total += 1e6;
-      return total;
-    };
-    const costs = spots.map(cost);
-    let best = costs.indexOf(0);
-    const mustShow = n.decided || n.id === chosenId;
-    if (best === -1 && mustShow) best = costs.indexOf(Math.min(...costs));
-    if (best === -1) { text.classList.add('label-hidden'); hidden++; best = 0; }
-    const [dx, dy, anchor] = spots[best];
-    text.setAttribute('x', dx); text.setAttribute('y', dy); text.setAttribute('text-anchor', anchor);
-    text.removeAttribute('dy');
-    if (!text.classList.contains('label-hidden')) {
-      const box = boxOf(spots[best]);
-      boxes.push(box);
-      axisLabels.forEach(a => { if (overlap(box, a) > 0) a.el.classList.add('covered'); });
-    }
-  }
-  placeLabels.hidden = hidden;
-  status.textContent = statusText(visibleCandidates());
-}
-
-function controlPoint({ source: a, target: b }, bend) {
-  return { x: (a.x + b.x) / 2 - (b.y - a.y) * bend, y: (a.y + b.y) / 2 + (b.x - a.x) * bend };
-}
-
-function edgePath(edge, bend) {
-  const { source: a, target: b } = edge;
-  const c = controlPoint(edge, bend);
-  return `M${a.x},${a.y}Q${c.x},${c.y} ${b.x},${b.y}`;
-}
-
-/**
- * The smallest curve that misses every other node. An ink line through a
- * polity it does not join would read as a lineage nobody decided.
- */
-function clearBend(edge, nodes) {
-  const { source: a, target: b } = edge;
-  const others = nodes.filter(n => n !== a && n !== b);
-  const distanceToNearest = bend => {
-    const c = controlPoint(edge, bend);
-    let nearest = Infinity;
-    for (let t = 0.04; t < 1; t += 0.04) {
-      const x = (1 - t) ** 2 * a.x + 2 * t * (1 - t) * c.x + t ** 2 * b.x;
-      const y = (1 - t) ** 2 * a.y + 2 * t * (1 - t) * c.y + t ** 2 * b.y;
-      for (const n of others) nearest = Math.min(nearest, Math.hypot(n.x - x, n.y - y));
-    }
-    return nearest;
+  const neighbours = () => {
+    if (evidence !== 'chosen' || !chosenId) return new Set();
+    return new Set([...pairs.values()].map(pr => (pr.a === chosenId ? pr.b : pr.a)));
   };
-  const bends = [0.08, -0.08, 0.16, -0.16, 0.26, -0.26, 0.38, -0.38, 0.5, -0.5];
-  return bends.find(bend => distanceToNearest(bend) >= 20) ?? d3.greatest(bends, distanceToNearest);
-}
 
-function drawAxis(stage, width, height, portrait) {
-  const axis = stage.append('g');
-  const ticks = layout.time.ticks(portrait ? 8 : 10);
-  axis.selectAll('line').data(ticks).join('line').attr('class', 'axis-line')
-    .attr('x1', t => (portrait ? 0 : layout.time(t))).attr('x2', t => (portrait ? width : layout.time(t)))
-    .attr('y1', t => (portrait ? layout.time(t) : 0)).attr('y2', t => (portrait ? layout.time(t) : height));
-  axis.selectAll('text').data(ticks).join('text').attr('class', 'axis-label')
-    .attr('x', t => (portrait ? width - 4 : layout.time(t) + 4))
-    .attr('y', t => (portrait ? layout.time(t) - 4 : 16))
-    .attr('text-anchor', portrait ? 'end' : 'start')
-    // There is no year 0: the tick between 1 BCE and 1 CE reads as 1 CE.
-    .text(t => formatYear(t === 0 ? 1 : t));
-}
-
-function statusText(shown) {
-  const claimCount = `${claims.length} decided claims`;
-  const lead = notice ? `${notice} ` : '';
-  const hidden = placeLabels.hidden ? ` ${placeLabels.hidden} ${placeLabels.hidden === 1 ? 'name is' : 'names are'} hidden where ${placeLabels.hidden === 1 ? 'it' : 'they'} would overlap; point at a dot to read it.` : '';
-  const left = dropped ? ` ${dropped} computed ${dropped === 1 ? 'polity is' : 'polities are'} left out because no place clear of the decided ones was free.` : '';
-  if (evidence === 'none') return `${lead}Showing ${claimCount}. Select a claim's line for its terms.${hidden}`;
-  if (evidence === 'chosen' && !chosenId) return `${lead}Showing ${claimCount}. Choose a polity to add its computed overlaps.${hidden}`;
-  return `${lead}Showing ${claimCount} and ${shown.length.toLocaleString('en')} computed overlaps.${hidden}${left}`;
-}
-
-/** The open claim's line is full ink even when it is away from the chosen polity. */
-function markSelected() {
-  svg.selectAll('.claim-edge').classed('selected', e => e.claim.id === selectedClaimId)
-    .select('.edge-decided').attr('marker-end', e => (e.claim.id !== selectedClaimId &&
-      chosenId && e.source.id !== chosenId && e.target.id !== chosenId ? 'url(#ink-arrow-dim)' : 'url(#ink-arrow)'));
-}
-
-/** Opens one decided claim below the graph; `move` takes the reader there. */
-function openClaim(id, move = false) {
-  if (selectedClaimId === id && !move) return;
-  selectedClaimId = id;
-  markSelected();
-  renderReading();
-  if (move) reading.querySelector('h2')?.focus();
-}
-
-/** The graph's content as text, which also serves keyboard and screen-reader use. */
-function renderReading() {
-  const byId = claimsByIdOf(claims);
-  const rows = list => `<ul class="claim-rows">${list.map(c => `<li>${claimRowHtml(c, byId)}</li>`).join('')}</ul>${claimGlossaryHtml(CLAIM_ROW_TERMS)}`;
-  const opened = selectedClaimId && claims.find(c => c.id === selectedClaimId);
-  if (opened) {
-    reading.innerHTML = `
-      <h2 tabindex="-1">${esc(opened.heir_name)} inherits from ${esc(opened.source_name)}</h2>
-      ${rows([opened])}
-      <p><button type="button" class="quiet-button" id="close-claim">Show all decided claims</button></p>`;
-    document.getElementById('close-claim').addEventListener('click', () => {
-      selectedClaimId = null;
-      markSelected();
-      renderReading();
-    });
-    return;
+  function nodeStyle(a, near) {
+    const id = a.pid, chosen = id === chosenId, ink = claimIds.has(id), on = id === state.hover;
+    if (a.kind === 'halo') {
+      if (!chosen && !ink) return { x: a.x, y: a.y, size: 0.1, color: 'rgba(0,0,0,0)', visibility: 'hidden' };
+      return { x: a.x, y: a.y, color: chosen ? STAR.chosen : STAR.ink, size: chosen ? 18 : 12, opacity: chosen ? 0.24 : 0.14, zIndex: 1 };
+    }
+    if (chosen) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.chosen, size: 7, zIndex: 10 };
+    if (ink) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.ink, size: on ? 6 : 4.5, zIndex: 8 };
+    if (near.has(id)) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.near, size: on ? 4.5 : 3.2, zIndex: 6 };
+    return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.plain, size: on ? 4 : 2.2, opacity: on ? 1 : 0.8, zIndex: 2 };
   }
-  const chosen = chosenId && polityById.get(chosenId);
-  const own = chosen ? claims.filter(c => c.heir_polity_id === chosenId || (c.source_type === 'polity' && c.source_id === chosenId)) : [];
-  reading.innerHTML = chosen ? `
-    <h2 tabindex="-1">${esc(chosen.name)}</h2>
-    <p>${esc(formatDateRange(chosen.start, chosen.end))}. <a href="/polity/?id=${encodeURIComponent(chosen.id)}">Read the entry</a></p>
-    ${own.length ? rows(own) : '<p>No succession has been decided for this polity yet.</p>'}` : `
-    <h2 tabindex="-1">All decided claims</h2>
-    ${rows(claims)}`;
-}
+
+  function edgeStyle(a, head) {
+    if (a.kind === 'claim' || a.kind === 'claimglow') {
+      const c = a.claim, pick = state.claim === c.id;
+      const dim = chosenId && !touches(c, chosenId) && !pick;
+      if (a.kind === 'claimglow') return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
+      return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
+    }
+    if (a.kind === 'cand') {
+      const pr = pairs.get(a.pair), pick = state.pair === a.pair;
+      const lit = state.hover && (pr.a === state.hover || pr.b === state.hover);
+      if (pick) return { color: PENCIL.pick, size: 1.8, opacity: 1, head: 'none', zIndex: 5 };
+      if (lit || evidence === 'chosen') return { color: PENCIL.near, size: 1, opacity: lit ? 0.95 : 0.7, head: 'none', zIndex: 3 };
+      return { color: PENCIL.line, size: 0.6, opacity: state.hover ? 0.08 : 0.2, head: 'none', zIndex: 0 };
+    }
+    return { visibility: 'hidden' };
+  }
+
+  function stage() {
+    const R = Sigma.rendering, Pr = Sigma.primitives;
+    const arrow = R.extremityArrow({ lengthRatio: 3.6, widthRatio: 3 });
+    let near = neighbours();
+    renderer = new Sigma(G, $('graph'), {
+      primitives: { edges: Object.assign({}, Pr.DEFAULT_EDGE_PRIMITIVES, { extremities: [arrow], layers: [R.layerPlain()], defaultHead: 'none' }) },
+      styles: {
+        nodes: { x: { attribute: 'x' }, y: { attribute: 'y' }, size: { attribute: 'size', defaultValue: 2 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, visibility: { attribute: 'visibility', defaultValue: 'visible' }, labelVisibility: 'hidden' },
+        edges: { size: { attribute: 'size', defaultValue: 1 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, head: { attribute: 'head', defaultValue: 'none' }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, visibility: { attribute: 'visibility', defaultValue: 'visible' } },
+      },
+      settings: {
+        enableEdgeEvents: true, hideEdgesOnMove: false, renderLabels: false, stagePadding: 40, itemSizesReference: 'screen',
+        minCameraRatio: 0.02, maxCameraRatio: 3, zoomToSizeRatioFunction: () => 1,
+      },
+      nodeReducer: n => nodeStyle(G.getNodeAttributes(n), near),
+      edgeReducer: k => edgeStyle(G.getEdgeAttributes(k), arrow.name),
+    });
+    renderer.restyle = () => { near = neighbours(); renderer.refresh(); };
+    renderer.near = () => near;
+
+    const el = $('graph');
+    const over = e => {
+      const a = e.node ? G.getNodeAttributes(e.node) : G.getEdgeAttributes(e.edge);
+      el.style.cursor = 'pointer';
+      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; renderer.refresh(); }
+    };
+    const out = () => { el.style.cursor = ''; if (state.hover || state.hoverClaim) { state.hover = null; state.hoverClaim = null; renderer.refresh(); } };
+    renderer.on('enterNode', over); renderer.on('leaveNode', out);
+    renderer.on('enterEdge', over); renderer.on('leaveEdge', out);
+    renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'pid'); choice.value = P.get(id).name; choose(id, false); });
+    renderer.on('clickEdge', ({ edge }) => {
+      const a = G.getEdgeAttributes(edge);
+      if (a.claim) return openClaim(a.claim);
+      else if (a.pair) { state.pair = a.pair; state.claim = null; show(pairPanel(pairs.get(a.pair))); }
+      renderer.refresh();
+    });
+    renderer.on('clickStage', () => { state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); });
+    overlay();
+  }
+
+  // ── Overlay: year grid, axis, names ────────────────────────────────────────
+
+  function overlay() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const grid = $('grid'), over = $('overlay'), axis = $('axis');
+    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+    const mctx = document.createElement('canvas').getContext('2d');
+    const tw = (t, size, bold) => { mctx.font = `${bold ? '700 ' : ''}${size}px 'Alegreya Sans', system-ui, sans-serif`; return mctx.measureText(t).width; };
+    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const vp = (x, y) => renderer.graphToViewport({ x, y });
+
+    function years(W) {
+      const lo = invXc(renderer.viewportToGraph({ x: 0, y: 0 }).x), hi = invXc(renderer.viewportToGraph({ x: W, y: 0 }).x);
+      const out = [];
+      for (const step of [1000, 500, 250, 100, 50, 25, 10, 5]) {
+        for (let y = Math.ceil(Math.max(lo, -3000) / step) * step; y <= Math.min(hi, NOW); y += step) {
+          if (y === 0) continue;
+          const px = vp(Xc(y), 0).x;
+          if (px < -2 || px > W + 2) continue;
+          if (out.every(c => c.y !== y && Math.abs(c.px - px) >= 70)) out.push({ y, px, step });
+        }
+      }
+      return out;
+    }
+
+    function draw() {
+      const box = over.getBoundingClientRect(), W = box.width, H = box.height;
+      if (!W || !H) return;
+      grid.innerHTML = ''; over.innerHTML = ''; axis.innerHTML = '';
+      for (const c of years(W)) {
+        el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
+        el('text', { x: c.px + 4, y: 15, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
+      }
+      // Stars stand at start years; each claim's transfer year is its own tick on the axis, in the claim's colour.
+      const lit = state.claim || state.hoverClaim;
+      for (const c of drawn) {
+        if (!Number.isInteger(c.transfer_year)) continue;
+        const px = vp(Xc(c.transfer_year), 0).x, on = c.id === lit;
+        if (px < 0 || px > W) continue;
+        const dim = chosenId && !touches(c, chosenId) && !on;
+        el('line', { x1: px, x2: px, y1: on ? 6 : 13, y2: 22, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-width': on ? 3 : 2, opacity: dim ? 0.35 : 1 }, axis);
+        if (on) el('line', { x1: px, x2: px, y1: 0, y2: H, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-dasharray': '3 4', opacity: 0.5 }, grid);
+      }
+      const near = renderer.near();
+      const zoomed = renderer.getCamera().getState().ratio < 0.3;
+      const rank = id => (id === chosenId ? 0 : id === state.hover ? 1 : claimIds.has(id) ? 2 : near.has(id) ? 3 : 4);
+      const ids = polities.map(p => p.id).filter(id => rank(id) < 3 || zoomed).sort((a, b) => rank(a) - rank(b));
+      // A name never sits on an ink arrow or on a bright star: it would read as part of the claim.
+      const segs = drawn.map(c => { const s = G.getNodeAttributes(c.source_id), h = G.getNodeAttributes(c.heir_polity_id); return [vp(s.x, s.y), vp(h.x, h.y)]; });
+      const stars = [...new Set([...claimIds, ...near, chosenId].filter(Boolean))].map(id => { const a = G.getNodeAttributes(id), p = vp(a.x, a.y); return { id, x: p.x - 7, y: p.y - 7, w: 14, h: 14 }; });
+      const cuts = (b, [s, e]) => {
+        let t0 = 0, t1 = 1;
+        const dx = e.x - s.x, dy = e.y - s.y;
+        for (const [p, q] of [[-dx, s.x - b.x], [dx, b.x + b.w - s.x], [-dy, s.y - b.y], [dy, b.y + b.h - s.y]]) {
+          if (p === 0) { if (q < 0) return false; continue; }
+          const t = q / p;
+          if (p < 0) { if (t > t1) return false; t0 = Math.max(t0, t); } else { if (t < t0) return false; t1 = Math.min(t1, t); }
+        }
+        return true;
+      };
+      // Names never go under the legend, the panel, the controls or the status line.
+      const placed = ['legend', 'panel', 'graph-reading', 'graph-status'].map($).concat([document.querySelector('.zoom')])
+        .filter(n => n && n.offsetParent && n.offsetWidth > 1)
+        .map(n => { const r = n.getBoundingClientRect(); return { x: r.left - box.left - 4, y: r.top - box.top - 4, w: r.width + 8, h: r.height + 8 }; });
+      for (const id of ids) {
+        const a = G.getNodeAttributes(id), p = vp(a.x, a.y), r = rank(id);
+        if (p.x < -50 || p.x > W + 50 || p.y < 6 || p.y > H + 4) continue;
+        const size = r === 0 ? 14 : r <= 2 ? 13 : 12, bold = r <= 1, w = tw(P.get(id).name, size, bold), gap = r === 0 ? 10 : 7;
+        const spots = [[p.x + gap, p.y + 4], [p.x - gap - w, p.y + 4], [p.x - w / 2, p.y - gap - 2], [p.x - w / 2, p.y + gap + size]];
+        let best = null, bestCost = Infinity;
+        for (const [x, y] of spots) {
+          const b = { x, y: y - size + 2, w, h: size };
+          let cost = 0;
+          if (b.x < 2 || b.x + b.w > W - 2 || b.y < 4 || b.y + b.h > H) cost += 1000;
+          if (placed.some(q => hit(q, b))) cost += 100;
+          cost += 10 * segs.filter(sg => cuts(b, sg)).length;
+          cost += 5 * stars.filter(s => s.id !== id && hit(s, b)).length;
+          if (cost < bestCost) { best = { x, y, b }; bestCost = cost; }
+          if (!cost) break;
+        }
+        // Claim and chosen names show unless they would cover another name; others only where they fit cleanly.
+        if (bestCost && (r > 2 || bestCost >= 100)) continue;
+        placed.push(best.b);
+        const fill = r === 0 ? STAR.chosen : r === 1 ? '#ffffff' : r === 2 ? '#dfe6f3' : r === 3 ? '#a9b6cf' : '#8a99b6';
+        el('text', { x: best.x, y: best.y, 'font-family': "'Alegreya Sans', system-ui, sans-serif", 'font-size': size, 'font-weight': bold ? 700 : 400, 'font-style': r === 3 ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
+      }
+    }
+    renderer.on('afterRender', draw);
+    window.addEventListener('resize', draw);
+    requestAnimationFrame(draw);
+  }
+
+  // ── Panels: key: value lines ───────────────────────────────────────────────
+
+  function openClaim(c) { state.claim = c.id; state.pair = null; show(claimPanel(c)); renderer.refresh(); }
+
+  function show(html) { panel.innerHTML = html; panel.hidden = false; }
+
+  function claimPanel(c) {
+    const lines = [
+      kv('from', link(c.source_id, c.source_name)),
+      kv('to', link(c.heir_polity_id, c.heir_name)),
+      kv('year', Number.isInteger(c.transfer_year) ? esc(formatYear(c.transfer_year)) : 'not recorded'),
+      kv('mode', `<span style="color:${MODE[c.transfer_mode] || 'inherit'}">${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))}</span>`),
+      kv('kind', esc(humanize(c.topology || '').toLowerCase())),
+      kv('by', esc(humanize(c.mechanism || '').toLowerCase())),
+    ];
+    if (c.exclusivity) lines.push(kv('exclusivity', esc(c.exclusivity)));
+    if (c.temporal_gap_years > 0) lines.push(kv('gap', `${c.temporal_gap_years} years`));
+    if (c.source_temporal_status === 'ongoing') lines.push(kv('source', 'continues'));
+    for (const a of c.axes || []) lines.push(kv(humanize(a.axis).toLowerCase(), esc(a.stance || 'no stance')));
+    const rivals = (c.contested_with || []).map(id => { const o = claimsById.get(id); return o ? link(o.heir_polity_id, o.heir_name) : esc(humanize(id)); });
+    if (rivals.length) lines.push(kv('contested with (computed)', andList(rivals), 'pn'));
+    if (c.contested_with_source) lines.push(kv('contests its source (computed)', 'yes', 'pn'));
+    const rec = c.recognition || [];
+    if (rec.length) for (const r of rec) lines.push(kv(r.degree || 'recognition', claimPartyHtml(r.observer_id, r.observer_name, r.observer_type)));
+    else lines.push(kv('recognition', 'none recorded'));
+    if (c.provenance) lines.push(kv('cited', provenanceHtml(c.provenance)));
+    if (c.note) lines.push(kv('note', esc(c.note), 'one'));
+    return `<h2>Decided claim</h2>${lines.join('')}`;
+  }
+
+  function pairPanel(pr) {
+    const rows = pr.rows, any = f => rows.some(r => r[f]);
+    const same = [any('same_ethnicity') && 'ruling people', any('same_language') && 'language', any('same_religion') && 'religion'].filter(Boolean);
+    const land = [...new Set(rows.flatMap(r => r.shared_territories || []))];
+    const cls = [...new Set(rows.map(r => r.relation).filter(Boolean))].map(v => v.replace(/_/g, ' '));
+    return `<h2 class="pencil-h">Computed candidate</h2>`
+      + kv('between', `${link(pr.a, P.get(pr.a).name)} · ${link(pr.b, P.get(pr.b).name)}`, 'pn')
+      + kv('class', esc(cls.join(', ') || 'unclassified'), 'pn')
+      + kv('shared land', land.length ? land.map(t => esc(placeName(t))).join(', ') : 'none listed', 'pn')
+      + kv('same', same.length ? same.join(', ') : 'none', 'pn');
+  }
+
+  async function polityPanel(id) {
+    const p = P.get(id);
+    const heir = drawn.filter(c => c.heir_polity_id === id).length, source = drawn.filter(c => c.source_id === id).length;
+    const head = `<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}`
+      + kv('decided claims', heir || source ? [heir && `heir in ${heir}`, source && `source in ${source}`].filter(Boolean).join(', ') : 'none yet');
+    const go = `<a class="go" href="/polity/?id=${encodeURIComponent(id)}">Open entry →</a>`;
+    show(head + go);
+    try {
+      const full = await cachedFetch(`/api/polity/${encodeURIComponent(id)}`);
+      const n = new Set([...(full.predecessors || []), ...(full.successors || [])].map(e => e.id).filter(x => x !== id)).size;
+      if (chosenId === id && !state.claim && !state.pair) show(head + kv('candidates (computed)', String(n), 'pn') + go);
+    } catch { /* the count is optional */ }
+  }
+
+  // ── State, URL, controls ───────────────────────────────────────────────────
+
+  function syncUrl() {
+    const url = new URL(location.href);
+    if (chosenId) url.searchParams.set('id', chosenId); else url.searchParams.delete('id');
+    if (evidence === 'none') url.searchParams.delete('evidence'); else url.searchParams.set('evidence', evidence);
+    history.replaceState(null, '', url);
+  }
+
+  /** Candidate rows for the current view, as {a, b, row}. Empty unless the reader asked. */
+  async function candidateRows() {
+    if (evidence === 'all') {
+      if (!allCandidates) allCandidates = await cachedFetch('/api/succession');
+      return allCandidates.map(r => ({ a: r.from, b: r.to, row: r }));
+    }
+    if (evidence === 'chosen' && chosenId) {
+      const full = await cachedFetch(`/api/polity/${encodeURIComponent(chosenId)}`);
+      return [...(full.predecessors || []), ...(full.successors || [])].map(e => ({ a: chosenId, b: e.id, row: e }));
+    }
+    return [];
+  }
+
+  async function refreshEvidence() {
+    if (evidence !== 'none') say('Loading candidates…');
+    let rows = [];
+    try { rows = await candidateRows(); } catch { renderLoadError(status, 'The computed candidates'); return; }
+    setCandidates(rows);
+    renderer.restyle();
+    say([notice, standing, evidence === 'chosen' && !chosenId ? 'Choose a polity for its candidates.' : ''].filter(Boolean).join(' '));
+    header();
+  }
+
+  function header() {
+    const n = pairs.size;
+    $('count').innerHTML = `${drawn.length} decided claims` + (evidence !== 'none' && (evidence === 'all' || chosenId) ? ` · <span class="pn">${n.toLocaleString('en')} candidates</span>` : '');
+    const items = [];
+    if (chosenId) items.push([STAR.chosen, 'dot glow', 'chosen polity']);
+    const modes = new Set(drawn.map(c => c.transfer_mode));
+    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
+    if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
+    items.push([STAR.plain, 'dot', 'polity start year']);
+    $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
+  }
+
+  /** Frames the chosen polity with its claim partners and any candidates drawn for it. */
+  function focus(animate) {
+    const cam = renderer.getCamera();
+    if (!chosenId) return animate ? cam.reset({ duration: 400 }) : cam.setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
+    const ids = [chosenId, ...drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id]), ...renderer.near()];
+    const ds = ids.map(id => renderer.getNodeDisplayData(id)).filter(Boolean);
+    const xs = ds.map(d => d.x), ys = ds.map(d => d.y);
+    const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys);
+    // At ratio 1 the stage width spans one camera unit. Leave room for the panel: on the right on wide screens, at the bottom on narrow ones.
+    const W = $('graph').clientWidth, H = $('graph').clientHeight, pr = panel.hidden ? null : panel.getBoundingClientRect();
+    const bottom = pr && W <= 640, pw = pr && !bottom && W > 800 ? pr.width + 24 : 0, ph = bottom ? pr.height + 16 : 0;
+    const ratio = clamp(Math.max(dx * 1.2 / ((W - pw) / W), dy * 1.3 / ((H - ph) / W)), 0.08, 1);
+    const target = { x: (Math.max(...xs) + Math.min(...xs)) / 2 + pw / W * ratio / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - ph / W * ratio / 2, ratio };
+    if (animate) cam.animate(target, { duration: 500 }); else cam.setState(target);
+  }
+
+  async function choose(id, move) {
+    chosenId = id;
+    notice = '';
+    state.claim = null; state.pair = null;
+    syncUrl();
+    if (id) polityPanel(id); else panel.hidden = true;
+    await refreshEvidence();
+    if (move) focus(true);
+  }
+
+  async function setEvidence(value) {
+    evidence = value;
+    notice = '';
+    state.pair = null;
+    syncUrl();
+    await refreshEvidence();
+    if (chosenId) focus(true);
+  }
+
+  function readingList() {
+    const nav = $('graph-reading');
+    nav.innerHTML = `<ul>${drawn.map(c => `<li><button type="button" data-claim="${esc(c.id)}">${esc(c.source_name)} → ${esc(c.heir_name)}: ${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))} ${esc(transferYearText(c))}</button></li>`).join('')}</ul>`;
+    nav.addEventListener('click', e => { const b = e.target.closest('button[data-claim]'); if (b) openClaim(claimsById.get(b.dataset.claim)); });
+    nav.addEventListener('focusin', () => renderer.refresh());
+    nav.addEventListener('focusout', () => setTimeout(() => renderer.refresh()));
+  }
+
+  async function load() {
+    try {
+      [polities, claims] = await Promise.all([cachedFetch('/api/polity'), cachedFetch('/api/claim')]);
+    } catch { renderLoadError(status, 'The graph'); return; }
+    const listed = polities.length;
+    polities = polities.filter(p => Number.isInteger(p.start));
+    P = new Map(polities.map(p => [p.id, p]));
+    claimsById = claimsByIdOf(claims);
+    // Only claims between two polities are drawn; a claim on an idea or a people has no star to start from.
+    drawn = claims.filter(c => c.source_type === 'polity' && P.has(c.source_id) && P.has(c.heir_polity_id));
+    claimIds = new Set(drawn.flatMap(c => [c.source_id, c.heir_polity_id]));
+    const backward = drawn.filter(c => P.get(c.source_id).start > P.get(c.heir_polity_id).start).length;
+    standing = [
+      listed > polities.length && `${listed - polities.length} polities not drawn: no start year.`,
+      drawn.length < claims.length && `${claims.length - drawn.length} claims not drawn: a party is not drawn.`,
+      backward && `${backward} claims drawn without arrow: the heir starts first.`,
+    ].filter(Boolean).join(' ');
+    $('polity-names').innerHTML = [...polities].sort((a, b) => a.name.localeCompare(b.name)).map(p => `<option value="${esc(p.name)}"></option>`).join('');
+
+    if (chosenId && !P.has(chosenId)) {
+      notice = `No polity has the id “${chosenId}”, so none is chosen.`;
+      chosenId = null;
+      evidence = 'none';
+      syncUrl();
+    }
+    if (chosenId) choice.value = P.get(chosenId).name;
+    document.querySelector(`input[name="evidence"][value="${evidence}"]`).checked = true;
+
+    build();
+    stage();
+    window.__graph = renderer;
+    readingList();
+    if (chosenId) polityPanel(chosenId);
+    await refreshEvidence();
+    focus(false);
+
+    document.querySelectorAll('input[name="evidence"]').forEach(r => r.addEventListener('change', e => setEvidence(e.target.value)));
+    choice.addEventListener('search', () => { if (!choice.value) choose(null, true); });
+    choice.addEventListener('change', () => {
+      const q = choice.value.trim().toLowerCase();
+      if (!q) return choose(null, true);
+      const p = polities.find(x => x.name.toLowerCase() === q) || polities.find(x => x.name.toLowerCase().includes(q));
+      if (p) { choice.value = p.name; return choose(p.id, true); }
+      say(`No polity is named “${choice.value.trim()}”.`);
+    });
+    $('zoom-in').addEventListener('click', () => renderer.getCamera().zoomIn({ duration: 300 }));
+    $('zoom-out').addEventListener('click', () => renderer.getCamera().zoomOut({ duration: 300 }));
+    $('zoom-fit').addEventListener('click', () => renderer.getCamera().reset({ duration: 400 }));
+  }
+
+  const run = () => load().catch(err => { console.error(err); renderLoadError(status, 'This page'); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+})();
