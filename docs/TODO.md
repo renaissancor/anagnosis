@@ -89,6 +89,7 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 103 | Low | `docs/model/api.md:127`, `:132-133`, `:157`, `:176-177`, `:188`; `public/shared/site.js:144-197`; `public/shared/reading-room.css` | Frontend loop round 7: home page no longer uses claimRowHtml — api.md consumer lines omit public/home.js and still name index.html; claimRowHtml, claimGlossaryHtml, CLAIM_ROW_TERMS and .start-list/.after-key/.claim-total now have no callers. The index.html parts of #88 and #94 are done | build-owner (api.md), ui-designer | No |
 | 104 | High | public viewer | Rebuttal channel required for public deploy (owner decision 2026-11-22: a way to dispute a claim wherever the structure allows, one shareable page per claim) — no page offers one; owner must pick the channel (issue tracker or email) | owner, then ui-designer | Yes |
 | 105 | Low | `public/index.html` | Frontend loop round 7 removed the old home note that polity notes and history labels are curated description, not decided claims. Decide whether that point needs a home (e.g. on /polity/ or /history/) | owner | Yes |
+| 106 | Low | `docs/model/api.md:85` | Frontend loop round 9: api.md says /api/succession serves 3736 edges; it serves 3,839 rows (3,808 unordered pairs, 31 listed both ways), matching graph.md | build-owner | No |
 
 ## Open curation
 
