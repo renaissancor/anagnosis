@@ -25,8 +25,13 @@
     <p class="status" id="status" role="status">Loading…</p>
     <aside class="panel" id="panel" hidden></aside>
     <div class="legend" id="legend"></div>
+    <div class="zoom" id="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit">Fit</button>
+    </div>
+    <nav class="reading" id="reading" aria-label="Everything drawn"></nav>
   </section>
-  <nav class="sr-only" id="all" aria-label="All polities"></nav>
 </main>
 <div id="site-footer"></div>
 <script src="/shared/cache.js"></script>

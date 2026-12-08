@@ -86,24 +86,9 @@ function claimSentenceHtml(claim) {
   return `${claimPartyHtml(claim.heir_polity_id, claim.heir_name)} inherits from ${claimPartyHtml(claim.source_id, claim.source_name, claim.source_type)}`;
 }
 
-const RECOGNITION_WORDS = { recognized: 'Recognized by', partial: 'Partly recognized by', rejected: 'Rejected by' };
-
 /** "A", "A and B", "A, B and C". */
 function andList(items) {
   return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
-}
-
-/** Who at the time recognized or rejected a claim, grouped by degree; silence is said, not left blank. */
-function recognitionSummaryHtml(claim) {
-  const entries = claim.recognition || [];
-  if (!entries.length) return 'No recognition or rejection recorded.';
-  const byDegree = new Map();
-  for (const r of entries) {
-    if (!byDegree.has(r.degree)) byDegree.set(r.degree, []);
-    byDegree.get(r.degree).push(claimPartyHtml(r.observer_id, r.observer_name, r.observer_type));
-  }
-  return [...byDegree].map(([degree, names]) =>
-    `${RECOGNITION_WORDS[degree] || esc(humanize(degree))} ${andList(names)}.`).join(' ');
 }
 
 /** How the inheritance passed (`transfer_mode`), worded for a reader. */
@@ -135,54 +120,9 @@ function contestHtml(claim, claimsById) {
   return `<p class="claim-meta pencil claim-contest"><span class="contest-mark" aria-hidden="true">⇄</span> Computed: ${parts.join('; ')}.</p>`;
 }
 
-/**
- * One decided claim as a small diagram: source, an arrow carrying the
- * mechanism, heir; then mode, year and gap, any computed contest,
- * recognition, and the cited source.
- * Ink only: this is for claims, never for computed candidates; the contest line is pencil.
- */
-function claimRowHtml(claim, claimsById) {
-  const gap = claim.temporal_gap_years > 0 ? `${claim.temporal_gap_years}-year gap` : 'no gap';
-  return `<div class="claim-row">
-    <p class="claim-link">
-      <span class="claim-end">${claimPartyHtml(claim.source_id, claim.source_name, claim.source_type)}</span>
-      <span class="claim-arrow"><span class="claim-mechanism">${esc(humanize(claim.mechanism).toLowerCase())}</span><span class="sr-only">, passed to</span></span>
-      <span class="claim-end">${claimPartyHtml(claim.heir_polity_id, claim.heir_name)}</span>
-    </p>
-    <p class="claim-meta">${esc(humanize(transferModeText(claim)))} ${esc(transferYearText(claim))}; ${esc(gap)}.</p>
-    ${contestHtml(claim, claimsById)}
-    <p class="claim-meta">${recognitionSummaryHtml(claim)}</p>
-    <p class="claim-meta claim-cited">Source: ${provenanceHtml(claim.provenance)}</p>
-  </div>`;
-}
-
-/**
- * The one authored wording for claim terms. Each page asks for the parts it
- * shows, so a term is explained wherever it appears and written only here.
- */
-const CLAIM_GLOSSARY = {
-  topology: 'The first word says what kind of link this is.',
-  mode: 'The mode says how the inheritance passed, not whether it was legitimate: handed over by the source, taken by force, or declared by the heir when nothing passed. The year is when it passed or was first declared.',
-  exclusivity: 'Exclusive means the heir admits no co-heir, though rival heirs can each make that claim; shared means it accepts others.',
-  gap: 'No gap means the inheritance was immediate; a gap in years means the heir revived the source after that long.',
-  axes: "The bold lines are the parts of an identity that passed along. Affirmed means the heir kept it, transformed that it changed it, and repudiated that it rejected it. Strength is a curator's grade from 1 to 5; the rules for that grade are not settled yet.",
-  recognition: 'Recognition is what historical actors did at the time, not a modern verdict.',
-  contest: "A contest is computed, not decided: two exclusive claims to the same title whose years overlap. Its own source means the source polity had not yet ended at the transfer year.",
-};
-
 /** A lookup from claim id to claim, for naming rivals in contestHtml. */
 function claimsByIdOf(claims) {
   return new Map((claims || []).map(c => [c.id, c]));
-}
-
-/** The terms a claim row (claimRowHtml) shows, so every page that draws rows explains the same ones. */
-const CLAIM_ROW_TERMS = ['mode', 'gap', 'contest', 'recognition'];
-
-function claimGlossaryHtml(parts) {
-  return `<details class="claim-glossary">
-  <summary>What these terms mean</summary>
-  ${parts.map(part => `<p>${esc(CLAIM_GLOSSARY[part])}</p>`).join('')}
-</details>`;
 }
 
 /** Turns a provenance receipt into a link where its prefix is known. */

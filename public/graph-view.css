@@ -1,5 +1,5 @@
 /* /graph.html only: a dark star chart. Stars are polities at their start year; decided claims glow; computed candidates are faint pencil.
-   Page-only on purpose: /shared/graph.css still styles /territory/. Palette copied from /polity/style.css. */
+   Page-only on purpose: each galaxy page keeps its own stylesheet. Palette copied from /polity/style.css. */
 body.galaxy {
   color-scheme: dark;
   --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
