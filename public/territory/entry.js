@@ -1,0 +1,496 @@
+/**
+ * /territory/?id=<id>: one territory's holders on a dark time chart. Time runs left to right; one row per polity,
+ * in order of its first holding here. Rows carry no meaning beyond that order.
+ * Spans come from polity_territory, so a bar shows the holding, not the polity's life. Adjoining spans of one
+ * polity are drawn as one bar. A span that only repeats the polity's whole lifespan (polity_territory.md, TODO #13)
+ * is drawn hollow and dashed: the polity was here at some point, the years are not known.
+ * ?year=<year> (BCE negative) draws a year cursor and lists who is recorded then, curated apart from lifespan only.
+ * Computed candidates stay hidden until asked for, then sit in their own pencil gutter, outside the time axis,
+ * as undirected arcs between rows. No decided claim is drawn here. Reads only /api/* routes (api.md).
+ */
+(function () {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const territoryId = params.get('id');
+  if (!territoryId) return;
+
+  const $ = id => document.getElementById(id);
+  const NOW = new Date().getFullYear();
+  const FONT = "'Alegreya Sans', system-ui, sans-serif";
+  const NS = 'http://www.w3.org/2000/svg';
+  const SOLID = { stroke: '#8fd3ff', fill: 'rgba(143,211,255,.30)' };
+  const HOLLOW = '#7f8fae';
+  const CURSOR = '#ffe3a1';
+  const PENCIL = '#4b5b78', PENCIL_ON = '#9fb0cf';
+  const ROW = 24, BAR = 10, AXIS = 26, GUTTER = 120;
+
+  const svg = $('plot'), status = $('status'), panel = $('panel');
+  const say = text => { status.textContent = text; status.hidden = !text; };
+  const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
+  const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
+  const rangeText = (a, b) => `${yearText(a)} – ${b == null ? 'present' : yearText(b)}`;
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const mctx = document.createElement('canvas').getContext('2d');
+  const tw = (t, size, weight = 400) => { mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width; };
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const polityLink = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
+
+  /** "1500", "1500 CE", "300 BCE", "-300" → integer year, BCE negative. There is no year 0. */
+  function parseYear(text) {
+    const match = String(text ?? '').trim().match(/^(-?\d{1,5})\s*(bce|bc|ce|ad)?\.?$/i);
+    if (!match) return null;
+    let year = Number(match[1]);
+    if (/^bc/i.test(match[2] || '')) year = -Math.abs(year);
+    return year === 0 || year > NOW ? null : year;
+  }
+  /** A holding counts in a year when the year falls within it, both ends included; an ongoing one has no end. */
+  const holdsIn = (span, year) => span.start <= year && (span.end === null || year <= span.end);
+
+  /** One span per unbroken holding. Adjoining periods of a polity read as one bar. */
+  function holdings(territory, polityById) {
+    const periods = territory.polities
+      .filter(p => polityById.has(p.polity_id))
+      .map(p => ({ id: p.polity_id, start: p.start_year, end: p.end_year ?? null }))
+      .sort((a, b) => a.id.localeCompare(b.id) || a.start - b.start);
+    const merged = [];
+    for (const period of periods) {
+      const last = merged[merged.length - 1];
+      if (last && last.id === period.id && last.end !== null && period.start <= last.end) {
+        last.end = period.end === null ? null : Math.max(last.end, period.end);
+      } else merged.push({ ...period });
+    }
+    return merged.map(h => {
+      const polity = polityById.get(h.id);
+      const whole = h.start === polity.start && h.end === (polity.end ?? null);
+      return { ...h, to: h.end ?? NOW, whole };
+    });
+  }
+
+  let rows = [], from = 0, to = 0, P = new Map();
+  const cam = { s: 1, px: 0, py: 0 };
+  const sel = { hover: null, pinned: null };
+  let year = null, cands = null, layers = null;
+
+  async function run() {
+    // Set the attribute: an SVG element has no hidden property.
+    for (const id of ['picker', 'year-form', 'cand', 'plot']) $(id).removeAttribute('hidden');
+    for (const id of ['graph', 'map', 'overlay']) $(id).setAttribute('hidden', '');
+    $('stage').setAttribute('aria-label', 'Holders over time');
+    let territories, polities;
+    try {
+      [territories, polities] = await Promise.all([cachedFetch('/api/territory'), cachedFetch('/api/polity')]);
+    } catch { renderLoadError(status, 'This territory'); return; }
+    P = new Map(polities.map(p => [p.id, p]));
+    const sorted = [...territories].sort((a, b) => placeName(a.id).localeCompare(placeName(b.id)));
+    const picker = $('picker');
+    picker.innerHTML = sorted.map(t => `<option value="${esc(t.id)}"${t.id === territoryId ? ' selected' : ''}>${esc(placeName(t.id))}</option>`).join('');
+    picker.addEventListener('change', () => { location.href = `/territory/?id=${encodeURIComponent(picker.value)}`; });
+
+    const territory = territories.find(t => t.id === territoryId);
+    if (!territory) {
+      document.title = 'Territory not found — Anagnosis';
+      $('title').textContent = 'Territory not found';
+      picker.insertAdjacentHTML('afterbegin', '<option value="" selected disabled>Choose a territory</option>');
+      $('year-form').hidden = $('cand').hidden = $('zoom').hidden = true;
+      status.innerHTML = `No territory has the id “${esc(territoryId)}”. <a href="/territory/">All territories</a>`;
+      return;
+    }
+    const name = placeName(territory.id);
+    document.title = `${name} — Anagnosis`;
+    $('title').textContent = name;
+
+    const byPolity = new Map();
+    for (const s of holdings(territory, P)) {
+      if (!byPolity.has(s.id)) byPolity.set(s.id, { id: s.id, name: P.get(s.id).name, polity: P.get(s.id), segs: [] });
+      byPolity.get(s.id).segs.push(s);
+    }
+    rows = [...byPolity.values()];
+    for (const r of rows) { r.segs.sort((a, b) => a.start - b.start); r.start = r.segs[0].start; r.to = Math.max(...r.segs.map(s => s.to)); }
+    rows.sort((a, b) => a.start - b.start || a.to - b.to || a.name.localeCompare(b.name));
+    rows.forEach((r, i) => { r.i = i; });
+    if (!rows.length) { $('year-form').hidden = $('cand').hidden = $('zoom').hidden = true; say(`No polity is recorded on ${name} yet: not curated, not empty.`); return; }
+
+    const first = rows[0].start, lastTo = Math.max(...rows.map(r => r.to));
+    const ongoing = rows.some(r => r.segs.some(s => s.end === null));
+    $('count').textContent = `${rows.length} ${rows.length === 1 ? 'polity' : 'polities'} · ${rangeText(first, ongoing ? null : lastTo)}`;
+    const pad = Math.max(5, (lastTo - first) * 0.02);
+    from = first - pad; to = Math.min(lastTo + pad, NOW + 1);
+    if (to - from < 20) to = from + 20;
+
+    say('');
+    wireYear();
+    wireCandidates();
+    wireCamera();
+    build();
+    legend();
+    const fromUrl = params.get('year');
+    if (fromUrl !== null && fromUrl !== '') {
+      const value = parseYear(fromUrl);
+      if (value === null) say(`“${fromUrl}” in the address is not a year: try 1500, 300 BCE or -300.`);
+      else { year = value; $('year').value = formatYear(year); revealYear(); }
+    }
+    showYearState();
+    clampCam(geom());
+    draw();
+  }
+
+  // ── Geometry: time on x (zoomable), rows on y (scroll) ─────────────────────────────────────────────
+
+  const geom = () => {
+    const W = svg.clientWidth, H = svg.clientHeight;
+    const left = 8 + (cands ? GUTTER : 0), right = W - 8;
+    return { W, H, left, right, top: AXIS, k: Math.max(1, right - left) / (to - from) * cam.s };
+  };
+  const X = (g, y) => g.left + (y - from) * g.k - cam.px;
+  const Y = (g, i) => g.top + 8 + i * ROW - cam.py;
+  const yearAt = (g, x) => Math.round(from + (x - g.left + cam.px) / g.k);
+
+  function clampCam(g) {
+    const lg = $('legend'), under = lg.offsetParent && lg.childElementCount ? g.H - lg.offsetTop + 4 : 0;
+    const spanX = (to - from) * g.k, viewX = g.right - g.left;
+    cam.px = clamp(cam.px, 0, Math.max(0, spanX - viewX));
+    const spanY = rows.length * ROW + 16 + under, viewY = g.H - g.top;
+    cam.py = spanY <= viewY ? 0 : clamp(cam.py, 0, spanY - viewY);
+  }
+  function zoomAt(factor, mx) {
+    const g0 = geom(), at = from + (mx - g0.left + cam.px) / g0.k;
+    cam.s = clamp(cam.s * factor, 1, 400);
+    const g = geom();
+    cam.px = g.left + (at - from) * g.k - mx;
+    clampCam(g); draw();
+  }
+  function fit() { cam.s = 1; cam.px = 0; cam.py = 0; clampCam(geom()); draw(); }
+  /** Scrolls the least distance that brings a row into view. */
+  function reveal(r) {
+    const g = geom(), y0 = Y(g, r.i), y1 = y0 + ROW;
+    const x0 = X(g, r.start), x1 = X(g, r.to);
+    if (y0 < g.top) cam.py -= g.top - y0 + 4; else if (y1 > g.H - 48) cam.py += y1 - g.H + 56;
+    if (x1 < g.left + 20) cam.px -= g.left + 40 - x1; else if (x0 > g.right - 20) cam.px += x0 - g.right + 60;
+    clampCam(g); draw();
+  }
+  /** Brings the year cursor and the first row recorded then into view. */
+  function revealYear() {
+    const g = geom();
+    if (year < from || year > to) return;
+    const x = X(g, year);
+    if (x < g.left || x > g.right) cam.px += x - (g.left + g.right) / 2;
+    const r = rows.find(row => row.segs.some(s => holdsIn(s, year)));
+    if (r) { const y = Y(g, r.i); if (y < g.top || y > g.H - 60) cam.py += y - g.top - 2 * ROW; }
+    clampCam(g);
+  }
+
+  function wireCamera() {
+    let drag = null;
+    const pts = new Map();
+    svg.addEventListener('wheel', ev => {
+      ev.preventDefault();
+      if (!ev.ctrlKey && !ev.metaKey) {
+        const step = ev.deltaMode === 1 ? 16 : 1;
+        cam.px += (ev.shiftKey ? ev.deltaY : ev.deltaX) * step; cam.py += (ev.shiftKey ? 0 : ev.deltaY) * step;
+        clampCam(geom()); draw(); return;
+      }
+      const r = svg.getBoundingClientRect();
+      zoomAt(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', ev => {
+      pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      drag = { x: ev.clientX, y: ev.clientY, px: cam.px, py: cam.py, moved: false, dist: null };
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.dist = Math.abs(a.x - b.x) || 1; }
+    });
+    svg.addEventListener('pointermove', ev => {
+      if (!drag) return;
+      pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pts.size === 2 && drag.dist) {
+        const [a, b] = [...pts.values()], d = Math.abs(a.x - b.x) || 1, r = svg.getBoundingClientRect();
+        zoomAt(d / drag.dist, (a.x + b.x) / 2 - r.left);
+        drag.dist = d; drag.moved = true; return;
+      }
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      if (!drag.moved) { drag.moved = true; svg.setPointerCapture(ev.pointerId); svg.classList.add('dragging'); }
+      cam.px = drag.px - dx; cam.py = drag.py - dy;
+      clampCam(geom()); draw();
+    });
+    const end = ev => {
+      pts.delete(ev.pointerId);
+      if (drag?.moved) svg.dataset.dragged = '1';
+      if (!pts.size) { drag = null; svg.classList.remove('dragging'); }
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    // Selecting empty space unpins a row, or sets the year there; a row stays a link.
+    svg.addEventListener('click', ev => {
+      if (svg.dataset.dragged) { delete svg.dataset.dragged; return; }
+      if (ev.target.closest('.item')) return;
+      if (sel.pinned) { sel.pinned = null; paintPanel(); draw(); return; }
+      const g = geom(), r = svg.getBoundingClientRect(), mx = ev.clientX - r.left;
+      if (mx < g.left || mx > g.right) return;
+      const value = yearAt(g, mx);
+      setYear(value === 0 ? 1 : value);
+    });
+    const mid = () => (geom().left + geom().right) / 2;
+    $('zoom-in').addEventListener('click', () => zoomAt(1.5, year !== null && year >= from && year <= to ? X(geom(), year) : mid()));
+    $('zoom-out').addEventListener('click', () => zoomAt(1 / 1.5, mid()));
+    $('zoom-fit').addEventListener('click', fit);
+    addEventListener('keydown', ev => { if (ev.key === 'Escape' && sel.pinned) { sel.pinned = null; paintPanel(); draw(); } });
+    addEventListener('resize', () => { clampCam(geom()); draw(); });
+    document.fonts?.ready.then(draw);
+  }
+
+  // ── The year cursor ────────────────────────────────────────────────────────────────────────────────
+
+  function showYearState() {
+    $('year-clear').hidden = year === null;
+    legend();
+    paintPanel();
+  }
+  function setYear(value) {
+    year = value;
+    $('year').value = year === null ? '' : formatYear(year);
+    const url = new URL(location.href);
+    if (year === null) url.searchParams.delete('year'); else url.searchParams.set('year', year);
+    history.replaceState(null, '', url);
+    say('');
+    if (year !== null) revealYear();
+    showYearState();
+    draw();
+  }
+  function wireYear() {
+    const form = $('year-form'), input = $('year');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const typed = input.value.trim();
+      if (!typed) return setYear(null);
+      const value = parseYear(typed);
+      if (value === null) { say(`“${typed}” is not a year: try 1500, 300 BCE or -300.`); return; }
+      setYear(value);
+    });
+    $('year-clear').addEventListener('click', () => { setYear(null); input.focus(); });
+  }
+
+  // ── Computed candidates: pencil arcs in their own gutter, off until asked for ─────────────────────────
+
+  function wireCandidates() {
+    const btn = $('cand');
+    btn.addEventListener('click', async () => {
+      if (cands) { cands = null; btn.setAttribute('aria-pressed', 'false'); legend(); paintPanel(); clampCam(geom()); draw(); return; }
+      btn.setAttribute('aria-pressed', 'true');
+      say('Loading candidates…');
+      let all;
+      try { all = await cachedFetch('/api/succession'); } catch {
+        btn.setAttribute('aria-pressed', 'false');
+        renderLoadError(status, 'The computed candidates');
+        return;
+      }
+      const rowOf = new Map(rows.map(r => [r.id, r]));
+      const pairs = new Map();
+      for (const e of all) {
+        const a = rowOf.get(e.from), b = rowOf.get(e.to);
+        if (!a || !b || a === b) continue;
+        const [lo, hi] = a.i < b.i ? [a, b] : [b, a];
+        pairs.set(`${lo.id}|${hi.id}`, { a: lo, b: hi });
+      }
+      cands = [...pairs.values()];
+      say(cands.length ? '' : 'No computed candidate joins two holders here.');
+      legend(); paintPanel(); clampCam(geom()); draw();
+    });
+  }
+
+  function legend() {
+    const items = [];
+    if (rows.some(r => r.segs.some(s => !s.whole))) items.push(['solid', 'curated years']);
+    if (rows.some(r => r.segs.some(s => s.whole))) items.push(['hollow', 'lifespan only']);
+    if (year !== null) items.push(['cursor', 'chosen year']);
+    if (cands?.length) items.push(['arc', 'computed candidate']);
+    $('legend').innerHTML = items.map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
+  }
+
+  // ── Drawing ────────────────────────────────────────────────────────────────────────────────────────
+
+  /** One focusable link per row; paint() only moves its parts. */
+  function build() {
+    svg.innerHTML = '';
+    const defs = el('defs', {}, svg);
+    const f = el('filter', { id: 'glow', x: '-20%', y: '-80%', width: '140%', height: '260%' }, defs);
+    el('feGaussianBlur', { stdDeviation: 3 }, f);
+    layers = { bg: el('g', {}, svg), arcs: el('g', {}, svg), items: el('g', {}, svg), heads: el('g', {}, svg) };
+    for (const r of rows) {
+      const spans = r.segs.map(s => `${rangeText(s.start, s.end)}${s.whole ? ', lifespan only' : ''}`).join('; ');
+      const a = el('a', { class: 'item', href: `/polity/?id=${encodeURIComponent(r.id)}`, 'aria-label': `${r.name}: ${spans}` }, layers.items);
+      r.hit = el('rect', { class: 'hit', fill: 'transparent', rx: 4 }, a);
+      r.glows = r.segs.map(s => (s.whole ? null : el('rect', { rx: 3, fill: 'none', stroke: SOLID.stroke, 'stroke-width': 4, opacity: 0.6, filter: 'url(#glow)' }, a)));
+      r.bars = r.segs.map(s => el('rect', s.whole
+        ? { rx: 3, fill: 'none', stroke: HOLLOW, 'stroke-width': 1.2, 'stroke-dasharray': '4 3' }
+        : { rx: 3, fill: SOLID.fill, stroke: SOLID.stroke, 'stroke-width': 1 }, a));
+      r.label = el('text', { 'font-size': 12.5, 'font-family': FONT, stroke: 'rgba(7,10,16,.9)', 'stroke-width': 3, 'paint-order': 'stroke' }, a);
+      r.a = a;
+      a.addEventListener('pointerenter', () => { sel.hover = r; paintPanel(); draw(); });
+      a.addEventListener('pointerleave', () => { if (sel.hover === r) { sel.hover = null; paintPanel(); draw(); } });
+      a.addEventListener('focus', () => { sel.hover = r; reveal(r); paintPanel(); });
+      a.addEventListener('blur', () => { if (sel.hover === r) { sel.hover = null; paintPanel(); draw(); } });
+      a.addEventListener('click', ev => {
+        // A mouse click pins the row; Enter follows the link to the polity.
+        if (ev.detail === 0) return;
+        ev.preventDefault();
+        if (svg.dataset.dragged) return;
+        sel.pinned = sel.pinned === r ? null : r;
+        paintPanel(); draw();
+      });
+    }
+  }
+
+  function occluders() {
+    const base = svg.getBoundingClientRect();
+    return ['legend', 'panel', 'zoom', 'status'].map($).filter(n => !n.hidden && n.offsetParent && (n.childElementCount || n.textContent.trim()))
+      .map(n => { const r = n.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; })
+      .filter(r => r.w > 2 && r.h > 2);
+  }
+
+  function ticks(g) {
+    const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+    const step = steps.find(s => s * g.k >= 72) ?? 5000;
+    const lo = yearAt(g, g.left), hi = Math.min(yearAt(g, g.right), NOW);
+    const out = [];
+    for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) if (y !== 0) out.push({ y, x: X(g, y), major: y % (step * 5) === 0 });
+    return out;
+  }
+
+  let queued = false;
+  function draw() {
+    if (!layers || queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; paint(); });
+  }
+
+  function paint() {
+    const g = geom();
+    if (!g.W || !g.H) return;
+    const { bg, arcs, heads } = layers;
+    bg.innerHTML = ''; arcs.innerHTML = ''; heads.innerHTML = '';
+
+    // Row stripes and the year grid.
+    for (const r of rows) {
+      const y = Y(g, r.i);
+      if (r.i % 2 && y + ROW > g.top && y < g.H) el('rect', { x: g.left, y, width: g.right - g.left, height: ROW, fill: 'rgba(143,170,220,.03)' }, bg);
+    }
+    const tk = ticks(g);
+    for (const t of tk) el('line', { x1: t.x, x2: t.x, y1: g.top, y2: g.H, stroke: t.major ? 'rgba(143,170,220,.14)' : 'rgba(143,170,220,.07)' }, bg);
+
+    const active = sel.pinned || sel.hover;
+    const occ = occluders();
+    for (const r of rows) {
+      const y = Y(g, r.i), cy = y + ROW / 2;
+      // Full strength only where curated years include the chosen year; lifespan-only rows stay half lit.
+      const atYear = year === null ? true : r.segs.some(s => holdsIn(s, year));
+      const curatedAt = year === null || r.segs.some(s => !s.whole && holdsIn(s, year));
+      const on = r === active;
+      r.a.style.opacity = on ? 1 : (active && sel.pinned) ? 0.45 : !atYear ? 0.3 : curatedAt ? 1 : 0.6;
+      let x0min = Infinity, x1max = -Infinity;
+      r.segs.forEach((s, j) => {
+        const x0 = X(g, s.start), x1 = Math.max(X(g, s.to), x0 + 3);
+        x0min = Math.min(x0min, x0); x1max = Math.max(x1max, x1);
+        const lit = on || (year !== null && !s.whole && holdsIn(s, year));
+        for (const rect of [r.bars[j], r.glows[j]].filter(Boolean)) {
+          rect.setAttribute('x', x0); rect.setAttribute('y', cy - BAR / 2); rect.setAttribute('width', x1 - x0); rect.setAttribute('height', BAR);
+        }
+        if (!s.whole) r.bars[j].setAttribute('stroke', lit ? '#ffffff' : SOLID.stroke);
+        else r.bars[j].setAttribute('stroke', on ? '#dfe6f3' : HOLLOW);
+      });
+
+      // Name left of the first bar; else right of the last; else over the bar, held inside the view.
+      const weight = on ? 700 : 500, w = tw(r.name, 12.5, weight);
+      let lx = x0min - 6 - w;
+      if (lx < g.left + 2) lx = x1max + 6;
+      if (lx + w > g.right - 2) lx = clamp(x0min + 6, g.left + 4, g.right - 4 - w);
+      const box = { x: lx, y: cy - 9, w, h: 15 };
+      const show = cy - 7 > g.top && cy + 7 < g.H && !occ.some(o => hit(o, box));
+      r.label.textContent = show ? r.name : '';
+      r.label.setAttribute('x', lx); r.label.setAttribute('y', cy + 4.5);
+      r.label.setAttribute('font-weight', weight);
+      r.label.setAttribute('fill', on ? '#ffffff' : r.segs.every(s => s.whole) ? '#a9b6cf' : '#e6eefb');
+      const hx0 = Math.min(lx, x0min) - 2, hx1 = Math.max(lx + w, x1max) + 2;
+      r.hit.setAttribute('x', hx0); r.hit.setAttribute('y', y + 2); r.hit.setAttribute('width', Math.max(0, hx1 - hx0)); r.hit.setAttribute('height', ROW - 4);
+    }
+
+    // Candidates: undirected arcs in a gutter left of the time axis, so no arc stands at a year.
+    if (cands) {
+      const gx = g.left - 10;
+      el('rect', { x: g.left - GUTTER + 2, y: g.top, width: GUTTER - 4, height: g.H - g.top, fill: 'rgba(7,10,16,.55)' }, arcs);
+      el('line', { x1: g.left - 2, x2: g.left - 2, y1: g.top, y2: g.H, stroke: '#1f2838' }, arcs);
+      const many = cands.length > 120;
+      const ends = new Set();
+      for (const c of cands) {
+        const ya = Y(g, c.a.i) + ROW / 2, yb = Y(g, c.b.i) + ROW / 2;
+        if (yb < g.top || ya > g.H) continue;
+        const touch = active && (c.a === active || c.b === active);
+        const d = Math.min(GUTTER - 18, 8 + (c.b.i - c.a.i) * 5);
+        el('path', { d: `M${gx},${ya} C${gx - d},${ya} ${gx - d},${yb} ${gx},${yb}`, fill: 'none',
+          stroke: touch ? PENCIL_ON : PENCIL, 'stroke-width': touch ? 1.2 : 0.8, 'stroke-dasharray': '2 3',
+          opacity: touch ? 0.95 : active ? 0.12 : many ? 0.4 : 0.65 }, arcs);
+        ends.add(c.a).add(c.b);
+      }
+      for (const r of ends) el('circle', { cx: gx, cy: Y(g, r.i) + ROW / 2, r: 1.6, fill: r === active ? PENCIL_ON : PENCIL }, arcs);
+    }
+
+    // The year cursor, above the rows.
+    if (year !== null && year >= from && year <= to) {
+      const x = X(g, year);
+      if (x >= g.left && x <= g.right) el('line', { x1: x, x2: x, y1: g.top, y2: g.H, stroke: CURSOR, 'stroke-width': 1.5, opacity: 0.85 }, heads);
+    }
+
+    // Axis band, sticky along the top.
+    el('rect', { x: 0, y: 0, width: g.W, height: g.top, fill: 'rgba(7,10,16,.9)' }, heads);
+    el('line', { x1: 0, x2: g.W, y1: g.top - 0.5, y2: g.top - 0.5, stroke: '#1f2838' }, heads);
+    const cursorX = year !== null && year >= from && year <= to ? X(g, year) : null;
+    const cursorText = cursorX !== null && cursorX >= g.left && cursorX <= g.right ? yearText(year) : '';
+    const cw = cursorText ? tw(cursorText, 12, 700) : 0;
+    for (const t of tk) {
+      if (t.x < g.left || t.x > g.right - 20) continue;
+      const label = yearText(t.y), lw = tw(label, 12);
+      if (cursorText && Math.abs(t.x + 4 + lw / 2 - cursorX) < (lw + cw) / 2 + 8) continue;
+      el('text', { x: t.x + 4, y: 17, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, heads).textContent = label;
+    }
+    if (cursorText) {
+      const x = clamp(cursorX - cw / 2, g.left, g.right - cw);
+      el('text', { x, y: 17, 'font-size': 12, 'font-weight': 700, 'font-family': FONT, fill: CURSOR }, heads).textContent = cursorText;
+    }
+    if (cands) el('text', { x: g.left - GUTTER + 6, y: 17, 'font-size': 12, 'font-style': 'italic', 'font-family': FONT, fill: '#7b8aa6' }, heads).textContent = 'candidates';
+  }
+
+  // ── Panel: key: value lines for the row in hand, or the chosen year ────────────────────────────────
+
+  function paintPanel() {
+    const r = sel.pinned || sel.hover;
+    if (r) {
+      const out = [`<h2>${esc(r.name)}</h2>`];
+      for (const s of r.segs) out.push(kv(s.whole ? 'lifespan only' : 'curated years', esc(rangeText(s.start, s.end))));
+      if (r.segs.some(s => s.whole)) out.push(kv('tenure here', 'not known'));
+      else out.push(kv('lifespan', esc(rangeText(r.polity.start, r.polity.end))));
+      const others = (r.polity.territories || []).filter(t => t !== territoryId).sort();
+      out.push(kv('other zones', others.length ? others.map(t => `<a href="/territory/?id=${encodeURIComponent(t)}">${esc(placeName(t))}</a>`).join(', ') : 'none'));
+      if (cands) {
+        const with_ = cands.filter(c => c.a === r || c.b === r).map(c => (c.a === r ? c.b : c.a)).sort((a, b) => a.i - b.i);
+        out.push(kv('computed candidates here', with_.length ? with_.map(o => esc(o.name)).join(', ') : 'none', 'pn'));
+      }
+      out.push(`<a class="go" href="/polity/?id=${encodeURIComponent(r.id)}">Open entry →</a>`);
+      panel.innerHTML = out.join('');
+      panel.hidden = false;
+      return;
+    }
+    if (year !== null) {
+      const at = rows.map(row => ({ row, segs: row.segs.filter(s => holdsIn(s, year)) })).filter(x => x.segs.length);
+      const curated = at.filter(x => x.segs.some(s => !s.whole)).map(x => x.row);
+      const lifespan = at.filter(x => !x.segs.some(s => !s.whole)).map(x => x.row);
+      const names = list => (list.length ? list.map(o => polityLink(o.id, o.name)).join(', ') : 'none');
+      panel.innerHTML = `<h2>${esc(formatYear(year))}</h2>`
+        + (at.length ? kv('curated years', names(curated)) + kv('lifespan only', names(lifespan)) : kv('recorded', 'nothing curated'));
+      panel.hidden = false;
+      return;
+    }
+    panel.hidden = true;
+  }
+
+  const go = () => run().catch(err => { console.error(err); renderLoadError(status, 'This territory'); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();

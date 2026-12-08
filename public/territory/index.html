@@ -6,15 +6,45 @@
   <title>Territories — Anagnosis</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/shared/reading-room.css" />
-  <link rel="stylesheet" href="/shared/graph.css" />
-  <link rel="stylesheet" href="/shared/timeline.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="galaxy">
 <div id="site-header"></div>
-<main id="main" tabindex="-1"><div class="wide" id="page"><p class="state">Loading…</p></div></main>
+<main id="main" tabindex="-1">
+  <div class="bar">
+    <h1 id="title">Territories</h1>
+    <span class="count" id="count"></span>
+    <input type="search" id="find" list="names" placeholder="Find a territory" autocomplete="off" aria-label="Find a territory" hidden />
+    <datalist id="names"></datalist>
+    <select id="picker" aria-label="Go to another territory" hidden></select>
+    <form class="year" id="year-form" hidden>
+      <input id="year" type="text" autocomplete="off" placeholder="Year, e.g. 300 BCE" aria-label="Year: 1500, 300 BCE or -300" />
+      <button type="button" id="year-clear" aria-label="Clear the year" hidden>×</button>
+    </form>
+    <button type="button" class="cand" id="cand" aria-pressed="false" hidden>candidates</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Territories">
+    <canvas id="map" aria-hidden="true"></canvas>
+    <div id="graph"></div>
+    <svg id="overlay" aria-hidden="true"></svg>
+    <svg id="plot" role="group" aria-label="Holders over time" hidden></svg>
+    <p class="status" id="status" role="status">Loading…</p>
+    <aside class="panel" id="panel" hidden></aside>
+    <div class="legend" id="legend"></div>
+    <div class="zoom" id="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit">Fit</button>
+    </div>
+    <nav class="reading" id="reading" aria-label="All territories" hidden></nav>
+  </section>
+</main>
 <div id="site-footer"></div>
 <script src="/shared/cache.js"></script>
 <script src="/shared/site.js"></script>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
 <script src="app.js"></script>
+<script src="entry.js"></script>
 </body>
 </html>
