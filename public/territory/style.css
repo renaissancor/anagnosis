@@ -1,0 +1,92 @@
+/* /territory/ only: the index is a star map of territories linked by shared holders; ?id= is a dark time chart of one
+   territory's holders. Page-only on purpose: /shared/graph.css and /shared/timeline.css are no longer linked here.
+   Palette copied from /polity/style.css and /shared/history.css. */
+body.galaxy {
+  color-scheme: dark;
+  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
+  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a; --binding: #8fd3ff; --binding-dim: #5c86a3; --seal: #ff8d84;
+  height: 100vh; overflow: hidden;
+  background: var(--paper);
+}
+.galaxy .theme-toggle { display: none; }
+/* The footer stays: it holds the coverage caveat. Compact on night. */
+.galaxy .site-footer { padding: .2rem var(--gutter); font-size: .8rem; line-height: 1.4; }
+.galaxy .site-footer p { max-width: none; }
+.galaxy main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+
+.bar { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem 1rem; padding: .45rem var(--gutter); font-family: var(--sans); }
+.bar h1 { font: 700 1.35rem/1.35 var(--serif); margin: 0; color: var(--ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar .count { font: 400 1rem/1.4 var(--sans); color: var(--ink-soft); }
+.bar input, .bar select { padding: .25rem .6rem; font: .9rem/1.4 var(--sans); color: var(--ink);
+  background: var(--paper-raised); border: 1px solid var(--field-edge); border-radius: 4px; }
+.bar input::placeholder { color: var(--ink-soft); opacity: 1; }
+#find { margin-left: auto; width: 15rem; }
+#picker { margin-left: auto; max-width: 14rem; }
+.year { display: inline-flex; align-items: center; gap: .2rem; margin: 0; }
+.year input { width: 10.5rem; }
+.year button, .cand { padding: .2rem .6rem; font: .9rem/1.4 var(--sans); color: var(--ink-soft); background: none;
+  border: 1px solid var(--field-edge); border-radius: 4px; cursor: pointer; }
+.cand { font-style: italic; color: var(--pencil); }
+.cand[aria-pressed="true"] { color: var(--paper); background: var(--pencil); border-color: var(--pencil); }
+.bar input:focus-visible, .bar select:focus-visible, .bar button:focus-visible { outline: 2px solid var(--binding); outline-offset: 1px; }
+
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%, #111a2a 0%, #070a10 72%); }
+#map, #graph, #overlay, #plot { position: absolute; inset: 0; width: 100%; height: 100%; }
+#overlay, #map { pointer-events: none; }
+#plot { touch-action: none; cursor: grab; user-select: none; }
+#plot.dragging { cursor: grabbing; }
+#plot .item { cursor: pointer; outline: none; }
+#plot .item:focus-visible .hit { stroke: #ffffff; stroke-width: 1.5; }
+
+.status { position: absolute; left: .8rem; top: 2.2rem; z-index: 3; max-width: calc(100% - 1.6rem); margin: 0; padding: .2rem .5rem; font: .9rem/1.4 var(--sans); color: var(--ink-soft);
+  background: rgba(13,19,32,.94); border: 1px solid var(--rule); border-radius: 4px; }
+.status:empty, .status[hidden] { display: none; }
+.status a, .status button { color: var(--binding); }
+
+.zoom { position: absolute; right: .8rem; bottom: .8rem; display: flex; gap: .3rem; }
+.zoom button { min-width: 2rem; padding: .2rem .6rem; font: .85rem/1.4 var(--sans); color: var(--ink-soft);
+  background: rgba(13,19,32,.85); border: 1px solid var(--field-edge); border-radius: 4px; cursor: pointer; }
+.zoom button:hover { color: var(--ink); }
+.zoom button:focus-visible { outline: 2px solid var(--binding); }
+
+.panel { position: absolute; top: 2.2rem; right: .8rem; width: 19rem; max-height: calc(100% - 5.5rem); overflow-y: auto;
+  padding: .6rem .8rem; font: .85rem/1.45 var(--sans); color: var(--ink);
+  background: rgba(13,19,32,.94); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 0 24px rgba(0,0,0,.5); }
+.panel h2 { font: 700 1rem/1.35 var(--serif); margin: 0 0 .3rem; }
+.panel p { margin: 0; }
+.panel .kv b { font-weight: 400; color: var(--ink-soft); }
+.panel .kv.pn, .panel .kv.pn b, .panel .kv.pn a { color: var(--pencil); font-style: italic; }
+.panel a { color: var(--binding); }
+.panel .go { display: inline-block; margin-top: .35rem; }
+
+.legend { position: absolute; left: .8rem; bottom: .8rem; padding: .4rem .6rem; font: .8rem/1.5 var(--sans); color: var(--ink-soft);
+  background: rgba(13,19,32,.85); border: 1px solid var(--rule); border-radius: 6px; }
+.legend:empty { display: none; }
+.legend div { display: flex; align-items: center; gap: .5rem; }
+.legend i { display: inline-block; width: 24px; height: 8px; border-radius: 2px; position: relative; }
+.legend i.solid { background: rgba(143,211,255,.35); border: 1px solid #8fd3ff; }
+.legend i.hollow { border: 1.2px dashed #7f8fae; }
+.legend i.cursor { width: 2px; height: 14px; margin: 0 11px; background: #ffe3a1; border-radius: 0; }
+.legend i.arc { height: 9px; border: 1px dashed #7b8aa6; border-left: 0; border-radius: 0 8px 8px 0; width: 14px; margin-right: 10px; }
+.legend i.dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 8px; background: #8fd3ff; }
+.legend i.dot.big { width: 14px; height: 14px; margin: 0 5px; }
+.legend i.line { height: 2px; background: #5c86a3; border-radius: 0; }
+
+/* Every territory as a link, for keyboard use: hidden until one of them has focus. */
+.reading:not(:focus-within) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.reading:focus-within { position: absolute; left: .8rem; top: 2.2rem; max-height: calc(100% - 3rem); overflow-y: auto; padding: .4rem .5rem;
+  background: rgba(13,19,32,.95); border: 1px solid var(--rule); border-radius: 6px; z-index: 4; }
+.reading ul { list-style: none; margin: 0; padding: 0; }
+.reading a { display: block; padding: .1rem .4rem; font: .85rem/1.4 var(--sans); color: var(--ink); text-decoration: none; border-radius: 3px; }
+.reading a:focus-visible { outline: 2px solid var(--binding); }
+
+@media (max-width: 40rem) {
+  .panel { top: auto; bottom: .5rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
+  .legend { left: .5rem; right: auto; bottom: .8rem; display: flex; flex-wrap: wrap; gap: 0 .6rem; padding: .2rem .45rem; font-size: .72rem; max-width: calc(100% - 9.5rem); }
+  .legend div { gap: .3rem; white-space: nowrap; }
+  .legend i { width: 14px; }
+  .bar h1 { flex-basis: 100%; font-size: 1.15rem; }
+  #find, #picker { margin-left: 0; flex: 1; width: auto; max-width: none; }
+  .year input { width: 8.5rem; }
+}
