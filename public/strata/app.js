@@ -142,9 +142,9 @@ function buildModel(territories, polities, claims) {
 }
 
 /**
- * Where a link between two polities is drawn: at a claim's transfer year, or
- * at the heir's start year when no year is given (computed candidates, or a
- * claim without one; `standIn` says which). Pick the source and heir blocks
+ * Where a link between two polities is drawn: at the given year (a claim's
+ * transfer year; for a computed candidate, the later of the two start years),
+ * or at the heir's start year when a claim has none (`standIn` says so). Pick the source and heir blocks
  * nearest that year, then prefer the same territory, then the nearest one.
  * Each end is clamped into its own block, so a claim with a gap rises from the
  * end of the source to the heir's block at the transfer year.
@@ -549,11 +549,16 @@ function start(renderer, land) {
     requestRender();
   }
 
+  // The reading-list button that opened the panel; closing the panel gives it focus back.
+  // A pointer click on the map clears it, so a mouse reader's focus is never moved.
+  let opener = null;
+  const returnFocus = () => { if (opener?.isConnected) opener.focus(); };
   function select(polityId) {
     state.selected = polityId && model.polityById.has(polityId) ? polityId : null;
     state.lineage = state.selected ? lineage(state.selected) : null;
     if (state.openClaim && state.selected) state.openClaim = null;
     applyRange();
+    if (!state.selected) returnFocus();
   }
   function setYear(y) {
     state.year = y;
@@ -612,7 +617,7 @@ function start(renderer, land) {
     state.openClaim = group;
     applyState();
   }
-  function closeClaim() { state.openClaim = null; applyState(); }
+  function closeClaim() { state.openClaim = null; applyState(); returnFocus(); }
 
   // ── Pointer: hover and click ──────────────────────────────────────────────
   const raycaster = new THREE.Raycaster();
@@ -639,7 +644,11 @@ function start(renderer, land) {
       const c = d.link.claim;
       return `<b>${esc(c.source_name)} → ${esc(c.heir_name)}</b><br>${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))}, ${esc(formatYear(d.link.year))}${d.link.standIn ? ' (stand-in)' : ''}`;
     }
-    if (d.kind === 'candidate') return `<span class="pn">computed candidate: ${esc(nameOf(d.edge.from))} · ${esc(nameOf(d.edge.to))}</span>`;
+    if (d.kind === 'candidate') {
+      // Same id sort as the drawing, so the text does not depend on which end is from.
+      const [a, b] = d.edge.from < d.edge.to ? [d.edge.from, d.edge.to] : [d.edge.to, d.edge.from];
+      return `<span class="pn">computed candidate: ${esc(nameOf(a))} · ${esc(nameOf(b))}</span>`;
+    }
     return '';
   }
 
@@ -678,6 +687,7 @@ function start(renderer, land) {
     if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 5) return;
     down = null;
     tip.hidden = true;
+    opener = null;
     const o = pick(ev);
     const kind = o?.userData.kind;
     if (kind === 'segment') select(state.selected === o.userData.seg.id ? null : o.userData.seg.id);
@@ -693,9 +703,16 @@ function start(renderer, land) {
   function buildReading() {
     const nav = $('reading');
     const parties = [...new Set(model.claims.flatMap(l => [l.claim.source_id, l.claim.heir_polity_id]))].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
-    nav.innerHTML = `<h2>Decided claims</h2><ul>${model.claims.map((l, i) => `<li><button type="button" data-claim="${i}"><span class="mode" style="--c:${MODE[l.claim.transfer_mode] || '#fff'}"></span>${esc(l.claim.source_name)} → ${esc(l.claim.heir_name)}, ${esc(formatYear(l.year))}</button></li>`).join('')}</ul>`
+    // Listed by transfer year, then id; data-claim keeps the index into model.claims.
+    const ty = c => (Number.isInteger(c.transfer_year) ? c.transfer_year : Infinity);
+    const byYearId = list => list.map((c, i) => i).sort((a, b) => {
+      const ca = list[a], cb = list[b];
+      return ty(ca) - ty(cb) || (ca.id < cb.id ? -1 : ca.id > cb.id ? 1 : 0);
+    });
+    const order = byYearId(model.claims.map(l => l.claim));
+    nav.innerHTML = `<h2>Decided claims</h2><ul>${order.map(i => [model.claims[i], i]).map(([l, i]) => `<li><button type="button" data-claim="${i}"><span class="mode" style="--c:${MODE[l.claim.transfer_mode] || '#fff'}"></span>${esc(l.claim.source_name)} → ${esc(l.claim.heir_name)}, ${esc(formatYear(l.year))}</button></li>`).join('')}</ul>`
       + `<h2>Their polities</h2><ul>${parties.map(id => `<li><button type="button" data-polity="${esc(id)}">${esc(nameOf(id))}</button></li>`).join('')}</ul>`
-      + (model.unplaced.length ? `<h2>Not drawn</h2><ul>${model.unplaced.map((c, i) => `<li><button type="button" data-unplaced="${i}">${esc(c.source_name)} → ${esc(c.heir_name)}${Number.isInteger(c.transfer_year) ? `, ${esc(formatYear(c.transfer_year))}` : ''}</button></li>`).join('')}</ul>` : '')
+      + (model.unplaced.length ? `<h2>Not drawn</h2><ul>${byYearId(model.unplaced).map(i => [model.unplaced[i], i]).map(([c, i]) => `<li><button type="button" data-unplaced="${i}">${esc(c.source_name)} → ${esc(c.heir_name)}${Number.isInteger(c.transfer_year) ? `, ${esc(formatYear(c.transfer_year))}` : ''}</button></li>`).join('')}</ul>` : '')
       + (model.unmapped.length ? `<h2>No map position</h2><ul>${model.unmapped.map(id => `<li><button type="button" disabled>${esc(placeName(id))}</button></li>`).join('')}</ul>` : '');
     nav.addEventListener('click', ev => {
       const b = ev.target.closest('button');
@@ -707,6 +724,7 @@ function start(renderer, land) {
         openClaim({ userData: { link: { claim: c, year: c.transfer_year, standIn: false, unplaced: true } } });
       } else if (b.dataset.polity) select(b.dataset.polity);
       else return;
+      opener = b;
       panel.querySelector('.close')?.focus();
     });
   }
@@ -772,11 +790,19 @@ function start(renderer, land) {
         stateEl.textContent = 'The computed candidates could not be loaded from the server.';
         return;
       }
-      const decided = new Set(model.claims.map(l => `${l.claim.source_id}>${l.claim.heir_polity_id}`));
+      // A candidate's from/to is ordering, not flow (graph.md), so a pair is keyed and drawn
+      // without direction: ids sorted, anchored at the later of the two start years.
+      const pairKey = (x, y) => (x < y ? `${x}|${y}` : `${y}|${x}`);
+      const drawn = new Set(model.claims.map(l => pairKey(l.claim.source_id, l.claim.heir_polity_id)));
       for (const edge of edges) {
-        // A pair already decided is drawn once, as its claim.
-        if (decided.has(`${edge.from}>${edge.to}`)) continue;
-        const link = placeLink(edge.from, edge.to);
+        // A pair already decided is drawn once, as its claim; a pair listed both ways is drawn once.
+        const key = pairKey(edge.from, edge.to);
+        if (drawn.has(key)) continue;
+        drawn.add(key);
+        const [a, b] = edge.from < edge.to ? [edge.from, edge.to] : [edge.to, edge.from];
+        const pa = model.polityById.get(a), pb = model.polityById.get(b);
+        if (!pa || !pb) continue;
+        const link = placeLink(a, b, Math.max(pa.start, pb.start));
         if (!link) continue;
         const pts = linkCurve(link, centre, -1).getPoints(24); // built in timeGroup's units, like the blocks
         const dashes = [];
@@ -844,7 +870,7 @@ function start(renderer, land) {
   function writeCount() {
     const all = model.claims.length + model.unplaced.length;
     const claims = model.unplaced.length ? `${model.claims.length} of ${all} claims drawn` : `${all} decided claims`;
-    const cand = state.candidates && candidateObjects.length ? ` · <span class="pn">${candidateObjects.length.toLocaleString('en')} candidates</span>` : '';
+    const cand = state.candidates && candidateObjects.length ? ` · <span class="pn">${candidateObjects.length.toLocaleString('en')} candidate pairs drawn</span>` : '';
     $('count').innerHTML = `${model.columns.length} territories · ${claims}${cand}`;
   }
 
