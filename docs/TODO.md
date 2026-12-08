@@ -72,6 +72,9 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 85 | Medium | `csvs/inheritance_claim.csv` | Lab round 2: the colleague exception is untested — the doc's example `western_roman_from_roman` has no claim row, so no data exercises it | owner, succession-curator | Yes |
 | 86 | Low | `csvs/inheritance_claim.csv`, `csvs/inheritance_axis.csv` | Lab round 2: `russia_from_byzantine` transfers 1547, 94 years after its source ended 1453; its `roman_emperor` key sits on `political_legitimacy`, and its contest stops at 1721 because `tsardom_of_russia` ends there — confirm the Russian Empire is meant to carry no claim | owner, succession-curator | Yes |
 | 87 | Low | `csvs/inheritance_claim.csv` | Lab round 2: `turkey_from_ottoman` transfer 1922 precedes the heir's start 1923 (within the one-year tolerance) — confirm | succession-curator | No |
+| 88 | Low | `docs/model/api.md:77`, `:127`; `public/index.html:32` | Frontend loop round 1: api.md still says the polity entry orders edges by relation and the index filters; the home page still calls /polity/ "every entry, earliest first". The page is now a time-axis star chart | build-owner (api.md), ui-designer (index.html) | No |
+| 89 | Low | `csvs/inheritance_claim.csv` (`turkey_from_ottoman`) | Frontend loop round 1: transfer_year 1922 is before the heir `republic_of_turkey` starts (1923); the page clamps the arrow to 1923 | succession-curator | Yes |
+| 90 | Low | polity figures (`al_mansur` 714 vs `abbasid_caliphate` 750) | Frontend loop round 1: figure years hold the person's lifespan, which no model doc states; some figures predate their polity | curator | No |
 
 ## Open curation
 

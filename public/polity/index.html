@@ -6,13 +6,33 @@
   <title>Polities — Anagnosis</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/shared/reading-room.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
+<body class="galaxy">
 <div id="site-header"></div>
-<main id="main" tabindex="-1"><div class="column" id="page"><p class="state">Loading polities…</p></div></main>
+<main id="main" tabindex="-1">
+  <div class="bar">
+    <h1 id="title">Polities</h1>
+    <span class="dates" id="dates"></span>
+    <input id="find" type="search" list="names" placeholder="Find a polity" autocomplete="off" aria-label="Find a polity" />
+    <datalist id="names"></datalist>
+  </div>
+  <section class="stage" id="stage" aria-label="Polity lifespans on a time axis">
+    <svg id="grid" aria-hidden="true"></svg>
+    <div id="graph"></div>
+    <svg id="overlay" aria-hidden="true"></svg>
+    <svg id="axis" aria-hidden="true"></svg>
+    <p class="status" id="status" role="status">Loading…</p>
+    <aside class="panel" id="panel" hidden></aside>
+    <div class="legend" id="legend"></div>
+  </section>
+  <nav class="sr-only" id="all" aria-label="All polities"></nav>
+</main>
 <div id="site-footer"></div>
 <script src="/shared/cache.js"></script>
 <script src="/shared/site.js"></script>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
