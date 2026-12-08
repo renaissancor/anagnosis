@@ -46,6 +46,7 @@ The index of repository documents. **Read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 | [model/ideology.md](model/ideology.md) | Ideology vs policy | curator |
 | [model/naming.md](model/naming.md) | Id naming and collisions | curator |
 | [migration/merge_map.md](migration/merge_map.md) | Panel label to entity id | curator |
+| [frontend/loop.md](frontend/loop.md) | Back-to-back viewer improvement rounds on `frontend-loop` (sigma.js + Impeccable detector) |
 | [frontend/lab.md](frontend/lab.md) | Prototype rounds in `public/lab/` and their status | ui-designer |
 | [brainstorm/succession/README.md](brainstorm/succession/README.md) | Archived succession design reasoning | succession-curator |
 
