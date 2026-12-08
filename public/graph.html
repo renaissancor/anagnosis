@@ -3,51 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Polities over time — Anagnosis</title>
+  <title>Succession graph — Anagnosis</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/shared/reading-room.css" />
-  <link rel="stylesheet" href="/shared/graph.css" />
+  <link rel="stylesheet" href="/graph-view.css" />
 </head>
-<body>
+<body class="galaxy">
 <div id="site-header"></div>
 <main id="main" tabindex="-1">
-  <div class="column graph-intro">
-    <h1>Polities over time</h1>
-    <p class="lede">Polities placed by the year they began, joined by the claims a person has decided. You can add computed overlaps below; nobody has judged those.</p>
-    <div class="graph-controls">
-      <label class="filter">Choose a polity
-        <input type="search" id="polity-choice" list="polity-names" autocomplete="off" />
-        <datalist id="polity-names"></datalist>
-      </label>
-      <fieldset class="evidence-choice">
-        <legend>Computed evidence</legend>
-        <label><input type="radio" name="evidence" value="none" checked /> Hidden</label>
-        <label><input type="radio" name="evidence" value="chosen" /> For the chosen polity</label>
-        <label><input type="radio" name="evidence" value="all" /> All computed overlaps</label>
-      </fieldset>
-    </div>
-    <ul class="graph-legend" aria-label="Key">
-      <li><svg width="30" height="10" aria-hidden="true"><line class="edge-decided" x1="0" y1="5" x2="30" y2="5" /></svg>Decided claim, pointing to the heir</li>
-      <li><svg width="30" height="10" aria-hidden="true"><line class="edge-computed" x1="0" y1="5" x2="30" y2="5" /></svg>Computed overlap, unjudged</li>
-      <li><span class="node decided"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" /></svg></span>Polity in a decided claim</li>
-      <li><span class="node"><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" /></svg></span>Other polity</li>
-    </ul>
-    <p class="state" id="graph-status" role="status"></p>
+  <div class="bar">
+    <h1>Succession</h1>
+    <span class="count" id="count"></span>
+    <fieldset class="evidence">
+      <legend>candidates</legend>
+      <label><input type="radio" name="evidence" value="none" checked /><span>off</span></label>
+      <label><input type="radio" name="evidence" value="chosen" /><span>chosen</span></label>
+      <label><input type="radio" name="evidence" value="all" /><span>all</span></label>
+    </fieldset>
+    <input type="search" id="polity-choice" list="polity-names" placeholder="Find a polity" autocomplete="off" aria-label="Choose a polity" />
+    <datalist id="polity-names"></datalist>
   </div>
-  <div class="graph-frame">
-    <div class="graph-zoom" role="group" aria-label="Zoom">
-      <button type="button" id="zoom-in">Zoom in</button>
-      <button type="button" id="zoom-out">Zoom out</button>
+  <section class="stage" aria-label="Polities at their start year, joined by decided claims">
+    <svg id="grid" aria-hidden="true"></svg>
+    <div id="graph"></div>
+    <svg id="overlay" aria-hidden="true"></svg>
+    <svg id="axis" aria-hidden="true"></svg>
+    <p class="status" id="graph-status" role="status">Loading…</p>
+    <aside class="panel" id="panel" hidden></aside>
+    <div class="legend" id="legend"></div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
       <button type="button" id="zoom-fit">Fit</button>
     </div>
-    <svg id="graph" role="group" aria-label="Polities by start year, joined by decided claims and any computed overlaps you added"></svg>
-  </div>
-  <div class="column" id="graph-reading"></div>
+    <nav class="reading" id="graph-reading" aria-label="Decided claims"></nav>
+  </section>
 </main>
 <div id="site-footer"></div>
-<script src="/shared/vendor/d3.v7.min.js"></script>
 <script src="/shared/cache.js"></script>
 <script src="/shared/site.js"></script>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
 <script src="/graph.js"></script>
 </body>
 </html>

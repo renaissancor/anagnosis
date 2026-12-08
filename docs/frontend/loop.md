@@ -7,7 +7,7 @@ Started 2026-12-08 at the owner's request, on branch `frontend-loop`. It runs ba
 1. **Pick.** Choose the page at the top of the rotation with the oldest entry in the log.
 2. **Baseline.** Make sure `npm start` is serving on :3000. Take a headless screenshot (see the lab.md screenshot notes) and run `npx impeccable detect http://localhost:3000/<page>/`.
 3. **Build.** A ui-designer agent works on that page.
-   - **Write set:** `public/<page>/` and `public/shared/`.
+   - **Write set:** the page's own files (`public/<page>/`, or `public/graph.*` for the graph page) and `public/shared/`. If a shared file has other users, the page gets its own copy instead.
    - **sigma.js:** use the vendored sigma 4 and graphology wherever the data is a network: succession, trees, families, links.
    - **Fix:** the detector findings.
    - **Look:** the owner likes the dark, glowing, free-zoom galaxy look.
@@ -34,3 +34,4 @@ polity · graph · history · territory · strata · religion · language · eth
 | Date | Page | Result | Commit note |
 |---|---|---|---|
 | 2026-12-08 | polity | pass (after 1 fix) | sigma time-axis star chart; claims band vs computed-candidates band; dark palette; detector clean; TODO #88–90 |
+| 2026-12-08 | graph | pass (after 1 fix + font touch-up) | sigma star chart at start year; claims as glowing arrows with transfer-year ticks; candidates off/chosen/all as undirected pencil; keyboard claim list and zoom buttons; detector clean; TODO #91–92 |

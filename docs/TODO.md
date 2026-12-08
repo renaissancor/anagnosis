@@ -75,6 +75,8 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 88 | Low | `docs/model/api.md:77`, `:127`; `public/index.html:32` | Frontend loop round 1: api.md still says the polity entry orders edges by relation and the index filters; the home page still calls /polity/ "every entry, earliest first". The page is now a time-axis star chart | build-owner (api.md), ui-designer (index.html) | No |
 | 89 | Low | `csvs/inheritance_claim.csv` (`turkey_from_ottoman`) | Frontend loop round 1: transfer_year 1922 is before the heir `republic_of_turkey` starts (1923); the page clamps the arrow to 1923 | succession-curator | Yes |
 | 90 | Low | polity figures (`al_mansur` 714 vs `abbasid_caliphate` 750) | Frontend loop round 1: figure years hold the person's lifespan, which no model doc states; some figures predate their polity | curator | No |
+| 91 | Low | `docs/model/api.md:127`, `:247`; `docs/model/graph.md:52`; `public/shared/vendor/ORIGIN.txt` | Frontend loop round 2: api.md still says graph.js draws claims through claimRowHtml and reads only from/to of /api/succession; graph.md says 28 two-way pairs (31 measured) and 11 claims (13); ORIGIN.txt says sigma is used by /lab/ only | build-owner, ui-designer (ORIGIN.txt) | No |
+| 92 | Low | `public/polity/style.css` | Frontend loop round 1: /polity/ hides the site footer (coverage caveat, How-to-read link); /graph.html restored it in round 2 — do the same here | ui-designer | No |
 
 ## Open curation
 
