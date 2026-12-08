@@ -1,8 +1,10 @@
 /**
- * The taxonomy pages (/ethnicity/, /language/, /religion/) share this indented
- * tree and its entry drawer. Each page's app.js passes only what differs.
- * Reads from /api/taxonomy/:type only id, name, parent, description and
- * founded (api.md 2.6); the leaf placeholder fields carry no data.
+ * The taxonomy pages (/ethnicity/, /language/, /religion/) share this radial tree, drawn with sigma 4 + graphology.
+ * Families sit on the inner ring and each branch sits one ring further out, along the `parent` links the taxonomy
+ * records; nothing else is drawn, and no two polities are ever linked. A dot's size counts the polities recorded
+ * against that name alone; the glow behind it counts those under it as well. Counts are counts, never a rank.
+ * Reads from /api/taxonomy/:type only id, name, parent, description and founded (api.md 2.6), plus /api/polity.
+ * ?id=<node id> opens that node's panel.
  */
 /** Names arrive in display case; this title-cases only a name with no lowercase letter, and none has one today. */
 function readableName(name) {
@@ -11,23 +13,44 @@ function readableName(name) {
 }
 
 async function renderTaxonomyPage(config) {
+  'use strict';
   const page = document.getElementById('page');
+  page.innerHTML = `
+    <div class="bar">
+      <h1>${esc(config.heading)}</h1>
+      <span class="count" id="count"></span>
+      <input type="search" id="find" list="names" placeholder="Find a name" autocomplete="off" aria-label="Find a name" />
+      <datalist id="names"></datalist>
+    </div>
+    <section class="stage" id="stage" aria-label="${esc(config.heading)} tree">
+      <canvas id="glow" aria-hidden="true"></canvas>
+      <div id="graph"></div>
+      <svg id="overlay" aria-hidden="true"></svg>
+      <p class="status" id="status" role="status">Loading…</p>
+      <nav class="reading" id="reading" aria-label="Every name in the tree"></nav>
+      <div class="legend" id="legend"></div>
+      <div class="zoom" id="zoom" role="group" aria-label="Zoom">
+        <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" id="zoom-fit">Fit</button>
+      </div>
+      <aside class="panel" id="panel" aria-label="Selected name" hidden></aside>
+    </section>`;
+
+  const $ = id => document.getElementById(id);
+  const status = $('status'), panel = $('panel');
+  const say = text => { status.textContent = text; status.hidden = !text; };
+
   let taxonomy, polities;
   try {
-    [taxonomy, polities] = await Promise.all([
-      cachedFetch(`/api/taxonomy/${config.type}`),
-      cachedFetch('/api/polity'),
-    ]);
+    [taxonomy, polities] = await Promise.all([cachedFetch(`/api/taxonomy/${config.type}`), cachedFetch('/api/polity')]);
   } catch {
-    page.innerHTML = `<h1>${esc(config.heading)}</h1><div></div>`;
-    renderLoadError(page.lastElementChild, config.what);
+    renderLoadError(status, config.what);
     return;
   }
 
-  const nodes = new Map(taxonomy.map(n => {
-    const name = readableName(n.name);
-    return [n.id, { ...n, name, children: [], direct: [], lower: name.toLowerCase() }];
-  }));
+  // ── The tree, as the taxonomy records it ──
+  const nodes = new Map(taxonomy.map(n => [n.id, { ...n, name: readableName(n.name), children: [], direct: [], below: [], depth: 0 }]));
   const roots = [];
   for (const node of nodes.values()) {
     if (node.parent && nodes.has(node.parent)) nodes.get(node.parent).children.push(node);
@@ -36,175 +59,251 @@ async function renderTaxonomyPage(config) {
   const byName = (a, b) => a.name.localeCompare(b.name);
   roots.sort(byName);
   nodes.forEach(n => n.children.sort(byName));
-
-  for (const polity of polities) {
-    nodes.get(config.polityValue(polity))?.direct.push(polity);
-  }
+  for (const p of polities) nodes.get(config.polityValue(p))?.direct.push(p);
   const byStart = (a, b) => (a.start ?? 0) - (b.start ?? 0);
-  const countBelow = node => {
-    node.below = node.children.flatMap(c => { countBelow(c); return [...c.direct, ...c.below]; }).sort(byStart);
+  const order = [];
+  const walk = (node, depth) => {
+    node.depth = depth;
+    order.push(node);
+    node.children.forEach(c => walk(c, depth + 1));
+    node.below = node.children.flatMap(c => [...c.direct, ...c.below]).sort(byStart);
     node.direct.sort(byStart);
-    node.descendants = node.children.reduce((sum, c) => sum + 1 + c.descendants, 0);
   };
-  roots.forEach(countBelow);
+  roots.forEach(r => walk(r, 0));
+  const total = n => n.direct.length + n.below.length;
+  const parentOf = n => (n.parent ? nodes.get(n.parent) : null);
 
-  page.innerHTML = `
-    <h1>${esc(config.heading)}</h1>
-    <p class="lede">${esc(config.lede)} A count beside a name covers that name alone, and any polities under its ${esc(config.subName)} are counted separately.</p>
-    <div class="tree-layout">
-      <div>
-        <label class="filter">Find a name
-          <input type="search" id="tree-search" autocomplete="off" />
-        </label>
-        <p class="tree-actions">
-          <button type="button" class="quiet-button" id="open-all">Open all</button>
-          <button type="button" class="quiet-button" id="close-all">Close all</button>
-        </p>
-        <p class="state" id="tree-status" role="status" hidden></p>
-        <ul class="tree" id="tree">${roots.map(nodeHtml).join('')}</ul>
-      </div>
-      <aside class="drawer empty" id="drawer" tabindex="-1" aria-label="Selected entry">
-        <p class="state">Choose a name to read its entry.</p>
-      </aside>
-    </div>`;
-
-  const tree = document.getElementById('tree');
-  const drawer = document.getElementById('drawer');
-  const search = document.getElementById('tree-search');
-  const status = document.getElementById('tree-status');
-  const open = new Set();
-  nodes.forEach(n => { n.el = tree.querySelector(`li[data-id="${CSS.escape(n.id)}"]`); });
-  let selected = null;
-
-  function countLabel(node) {
-    const plural = n => `${n} ${n === 1 ? 'polity' : 'polities'}`;
-    const direct = node.direct.length, below = node.below.length;
-    if (direct && below) return `${plural(direct)}, ${below} more under ${config.subName}`;
-    if (direct) return plural(direct);
-    return below ? `${plural(below)} under ${config.subName}` : '';
+  // ── Radial layout: every leaf gets one slot round the circle, a gap separates families, a branch sits over its leaves ──
+  let slot = 0;
+  const place = node => {
+    if (!node.children.length) { node.slot = slot++; return; }
+    node.children.forEach(place);
+    node.slot = (node.children[0].slot + node.children[node.children.length - 1].slot) / 2;
+  };
+  roots.forEach(r => { place(r); slot += 1.5; });
+  const RING = [1.6, 3, 4.4, 5.8, 7.2, 8.6];
+  for (const n of nodes.values()) {
+    n.angle = (2 * Math.PI * n.slot) / slot - Math.PI / 2;
+    const r = RING[Math.min(n.depth, RING.length - 1)];
+    n.x = r * Math.cos(n.angle);
+    n.y = -r * Math.sin(n.angle);
   }
 
-  function nodeHtml(node) {
-    const toggle = node.children.length
-      ? `<button type="button" class="tree-toggle" data-toggle aria-expanded="false" aria-label="Show ${esc(config.subName)} of ${esc(node.name)}"></button>`
-      : '<span class="tree-leaf"></span>';
-    const count = countLabel(node);
-    return `<li data-id="${esc(node.id)}">
-      <div class="tree-row">
-        ${toggle}
-        <button type="button" class="tree-name" data-select>${esc(node.name)}</button>
-        ${count ? `<span class="tree-count">${esc(count)}</span>` : ''}
-      </div>
-      ${node.children.length ? `<ul hidden>${node.children.map(nodeHtml).join('')}</ul>` : ''}
-    </li>`;
+  const HELD = '#8fd3ff', EMPTY = '#56647e', LINE = '#33445f', LINE_ON = '#cdeeff';
+  const coreSize = n => (n.direct.length ? 2.5 + 1.1 * Math.sqrt(n.direct.length) : 1.8);
+  const glowSize = n => (total(n) ? (2.5 + 1.1 * Math.sqrt(total(n))) * 2.8 : 0);
+
+  const G = new graphology.UndirectedGraph();
+  for (const n of nodes.values()) G.addNode(n.id, { x: n.x, y: n.y });
+  for (const n of nodes.values()) if (parentOf(n)) G.addEdge(n.parent, n.id);
+
+  const state = { hover: null, pinned: null };
+  const active = () => state.hover || state.pinned;
+  let lineage = null;
+  /** The active name, the names it is part of, and the names under it. */
+  function lineageOf(id) {
+    if (!id) return null;
+    const set = new Set();
+    for (let up = nodes.get(id); up; up = parentOf(up)) set.add(up.id);
+    const down = n => n.children.forEach(c => { set.add(c.id); down(c); });
+    down(nodes.get(id));
+    return set;
   }
 
-  /** Shows what the open branches and the search allow; returns whether a match lies at or below. */
-  function refresh() {
-    const query = search.value.trim().toLowerCase();
-    let matches = 0;
-    const visit = (node, ancestorMatched) => {
-      const matched = Boolean(query) && node.lower.includes(query);
-      if (matched) matches++;
-      let matchBelow = false;
-      for (const child of node.children) {
-        if (visit(child, ancestorMatched || matched)) matchBelow = true;
-      }
-      node.el.hidden = Boolean(query) && !(matched || matchBelow || ancestorMatched);
-      if (node.children.length) {
-        const isOpen = open.has(node.id) || matchBelow;
-        node.el.querySelector(':scope > ul').hidden = !isOpen;
-        const toggle = node.el.querySelector(':scope > .tree-row [data-toggle]');
-        toggle.setAttribute('aria-expanded', String(isOpen));
-        toggle.setAttribute('aria-label', `${isOpen ? 'Hide' : 'Show'} ${config.subName} of ${node.name}`);
-      }
-      return matched || matchBelow;
-    };
-    roots.forEach(root => visit(root, false));
-    status.hidden = !query;
-    status.textContent = !query ? ''
-      : matches ? `${matches} ${matches === 1 ? 'name matches' : 'names match'}.`
-      : `No name contains “${search.value}”.`;
+  function nodeStyle(id) {
+    const n = nodes.get(id), on = id === active(), dim = lineage && !lineage.has(id);
+    return { x: n.x, y: n.y, size: coreSize(n) + (on ? 1.5 : 0), color: on ? '#ffffff' : n.direct.length ? HELD : EMPTY,
+      opacity: dim ? 0.22 : 1, zIndex: on ? 3 : n.direct.length ? 2 : 1 };
+  }
+  function edgeStyle(e) {
+    const [a, b] = G.extremities(e);
+    if (!lineage) return { color: LINE, size: 0.8, opacity: 0.75, zIndex: 0 };
+    const on = lineage.has(a) && lineage.has(b);
+    return { color: on ? LINE_ON : LINE, size: on ? 1.4 : 0.8, opacity: on ? 0.85 : 0.18, zIndex: on ? 1 : 0 };
   }
 
-  function closeDrawer() {
-    if (selected) selected.el.querySelector(':scope > .tree-row [data-select]').removeAttribute('aria-current');
-    const returnTo = selected;
-    selected = null;
-    drawer.classList.add('empty');
-    drawer.innerHTML = '<p class="state">Choose a name to read its entry.</p>';
-    returnTo?.el.querySelector(':scope > .tree-row [data-select]').focus();
-  }
+  const renderer = new Sigma(G, $('graph'), {
+    styles: {
+      nodes: { x: { attribute: 'x' }, y: { attribute: 'y' }, size: { attribute: 'size', defaultValue: 2 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, labelVisibility: 'hidden' },
+      edges: { size: { attribute: 'size', defaultValue: 1 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 } },
+    },
+    settings: { hideEdgesOnMove: false, renderLabels: false, stagePadding: 30, itemSizesReference: 'screen', minCameraRatio: 0.02, maxCameraRatio: 2,
+      // Dots grow a little on zoom-in, so dense leaves part without the large ones swamping the view.
+      zoomToSizeRatioFunction: r => Math.pow(r, 0.25) },
+    nodeReducer: id => nodeStyle(id),
+    edgeReducer: e => edgeStyle(e),
+  });
+  const cam = renderer.getCamera();
 
-  function polityList(title, list) {
-    if (!list.length) return '';
-    return `<h3>${esc(title)} (${list.length})</h3>
-      <ul class="entry-list">${list.map(p => `<li>
-        <a href="/polity/?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>
-        <span class="when">${esc(formatDateRange(p.start, p.end))}</span>
-      </li>`).join('')}</ul>`;
-  }
+  // ── Glow and labels: drawn after every render, in the next frame ──
+  const FONT = "'Alegreya Sans', system-ui, sans-serif";
+  const glow = $('glow'), over = $('overlay');
+  const mctx = document.createElement('canvas').getContext('2d');
+  const widths = new Map();
+  const tw = (t, size, weight) => {
+    const k = `${weight}|${size}|${t}`;
+    if (!widths.has(k)) { mctx.font = `${weight} ${size}px ${FONT}`; widths.set(k, mctx.measureText(t).width); }
+    return widths.get(k);
+  };
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const vp = n => renderer.graphToViewport({ x: n.x, y: n.y });
+  const shown = n => renderer.scaleSize(nodeStyle(n.id).size);
 
-  function entryHtml(node) {
-    const parent = node.parent ? nodes.get(node.parent) : null;
-    const facts = [];
-    if (parent) facts.push(['Part of', `<button type="button" class="link-button" data-go="${esc(parent.id)}">${esc(parent.name)}</button>`]);
-    // founded is free text in the data today; only a whole number is a year.
-    const founded = node.founded === null || node.founded === undefined ? '' : String(node.founded).trim();
-    const foundedYear = /^-?\d+$/.test(founded);
-    if (foundedYear) facts.push(['Founded', esc(formatYear(Number(founded)))]);
-    if (node.descendants) facts.push(['Contains', `${node.descendants} ${node.descendants === 1 ? config.subOne : config.subName}`]);
-
-    const hasAny = node.direct.length || node.below.length;
-    return `<p class="drawer-close"><button type="button" class="quiet-button" data-close>Close</button></p>
-      <h2 id="drawer-title">${esc(node.name)}</h2>
-      ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
-      ${node.description ? `<p>${esc(node.description)}</p>` : ''}
-      ${founded && !foundedYear ? `<p>${esc(founded)}</p>` : ''}
-      ${polityList(config.directHeading, node.direct)}
-      ${polityList(`Under its ${config.subName}`, node.below)}
-      ${hasAny ? '' : '<p class="state">No polities are recorded under this name yet.</p>'}`;
-  }
-
-  function select(node) {
-    if (selected) selected.el.querySelector(':scope > .tree-row [data-select]').removeAttribute('aria-current');
-    selected = node;
-    for (let up = node.parent && nodes.get(node.parent); up; up = up.parent && nodes.get(up.parent)) open.add(up.id);
-    refresh();
-    node.el.querySelector(':scope > .tree-row [data-select]').setAttribute('aria-current', 'true');
-    drawer.classList.remove('empty');
-    drawer.innerHTML = entryHtml(node);
-    drawer.scrollTop = 0;
-    drawer.focus({ preventScroll: true });
-  }
-
-  tree.addEventListener('click', e => {
-    const item = e.target.closest('li[data-id]');
-    if (!item) return;
-    const node = nodes.get(item.dataset.id);
-    if (e.target.closest('[data-toggle]')) {
-      if (e.target.closest('[data-toggle]').getAttribute('aria-expanded') === 'true') open.delete(node.id);
-      else open.add(node.id);
-      refresh();
-    } else if (e.target.closest('[data-select]')) {
-      select(node);
+  function drawGlow() {
+    const W = glow.clientWidth, H = glow.clientHeight, dpr = devicePixelRatio || 1;
+    if (glow.width !== Math.round(W * dpr) || glow.height !== Math.round(H * dpr)) { glow.width = Math.round(W * dpr); glow.height = Math.round(H * dpr); }
+    const ctx = glow.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    for (const n of nodes.values()) {
+      if (!total(n)) continue;
+      const p = vp(n), r = renderer.scaleSize(glowSize(n));
+      if (p.x < -r || p.y < -r || p.x > W + r || p.y > H + r) continue;
+      const dim = lineage && !lineage.has(n.id), on = n.id === active();
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      const a = dim ? 0.04 : on ? 0.4 : 0.2;
+      g.addColorStop(0, `rgba(143,211,255,${a})`);
+      g.addColorStop(1, 'rgba(143,211,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
+      ctx.fill();
     }
-  });
-  drawer.addEventListener('click', e => {
+  }
+
+  /** Screen boxes labels must stay clear of: legend, panel, zoom buttons, status and the keyboard list. */
+  function occluders() {
+    const base = over.getBoundingClientRect();
+    return ['legend', 'panel', 'zoom', 'status', 'reading'].map($).filter(e => !e.hidden && e.offsetParent && e.textContent.trim())
+      .map(e => { const r = e.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; })
+      .filter(r => r.w > 2 && r.h > 2);
+  }
+
+  function drawLabels() {
+    const W = over.clientWidth, H = over.clientHeight;
+    over.innerHTML = '';
+    const act = active();
+    const onScreen = [...nodes.values()].map(n => ({ n, p: vp(n) })).filter(({ p }) => p.x > -60 && p.x < W + 60 && p.y > -20 && p.y < H + 20);
+    const placed = occluders();
+    for (const { n, p } of onScreen) { const r = shown(n) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }); }
+    const rank = n => (n.id === act ? 4e9 : 0) + (lineage?.has(n.id) ? 2e9 : 0) + (n.depth === 0 ? 1e9 : 0) + total(n) * 1e3 - n.depth;
+    onScreen.sort((a, b) => rank(b.n) - rank(a.n));
+    for (const { n, p } of onScreen) {
+      if (lineage && !lineage.has(n.id)) continue;
+      const on = n.id === act, root = n.depth === 0;
+      const size = on ? 14 : root ? 13 : 12, weight = on || root ? 700 : 400, w = tw(n.name, size, weight), r = shown(n);
+      const right = Math.cos(n.angle) >= 0;
+      const side = right ? { x: p.x + r + 4, y: p.y - size / 2 - 1 } : { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 };
+      const other = right ? { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 } : { x: p.x + r + 4, y: p.y - size / 2 - 1 };
+      const tries = [side, other, { x: p.x - w / 2, y: p.y - r - size - 3 }, { x: p.x - w / 2, y: p.y + r + 2 }];
+      const box = tries.map(b => ({ ...b, w, h: size + 2 })).find(b => b.x >= 2 && b.x + b.w <= W - 2 && b.y >= 0 && b.y + b.h <= H && !placed.some(o => hit(o, b)));
+      if (!box) continue;
+      placed.push(box);
+      const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      const attrs = { x: box.x, y: box.y + size - 1, 'font-size': size, 'font-weight': weight, 'font-family': FONT,
+        fill: on ? '#ffffff' : lineage ? '#dfe6f3' : root ? '#d6e2f5' : n.direct.length ? '#b4c0d6' : '#7d8aa3',
+        stroke: 'rgba(7,10,16,.9)', 'stroke-width': 3, 'paint-order': 'stroke' };
+      for (const k in attrs) t.setAttribute(k, attrs[k]);
+      t.textContent = n.name;
+      over.appendChild(t);
+    }
+  }
+
+  let queued = false;
+  const overlay = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; drawGlow(); drawLabels(); });
+  };
+  renderer.on('afterRender', overlay);
+  addEventListener('resize', overlay);
+  document.fonts?.ready.then(overlay);
+
+  // ── Panel: key: value lines for the name in hand ──
+  const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
+  const plural = n => `${n} ${n === 1 ? 'polity' : 'polities'}`;
+  const links = list => list.map(p => `<a href="/polity/?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join(', ');
+  function paintPanel() {
+    const id = state.pinned;
+    if (!id) { panel.hidden = true; panel.innerHTML = ''; return; }
+    const n = nodes.get(id), up = parentOf(n);
+    // founded is free text in the data today; only a whole number is a year.
+    const founded = n.founded == null ? '' : String(n.founded).trim();
+    panel.innerHTML = `<p class="close"><button type="button" data-close aria-label="Close">×</button></p>`
+      + `<h2>${esc(n.name)}</h2>`
+      + (up ? kv('part of', `<button type="button" class="go" data-go="${esc(up.id)}">${esc(up.name)}</button>`) : '')
+      + (n.children.length ? kv(config.subName, String(n.children.length)) : '')
+      + kv(typeof config.directKey === 'function' ? config.directKey(n) : config.directKey, n.direct.length ? `${plural(n.direct.length)}: ${links(n.direct)}` : 'none recorded')
+      + (n.children.length ? kv(`in its ${config.subName}`, n.below.length ? plural(n.below.length) : 'none recorded') : '')
+      + (founded ? kv('founded', esc(/^-?\d+$/.test(founded) ? formatYear(Number(founded)) : founded)) : '')
+      + (n.description ? kv('note', esc(n.description)) : '');
+    panel.hidden = false;
+    panel.scrollTop = 0;
+  }
+
+  function refresh() {
+    lineage = lineageOf(active());
+    renderer.refresh();
+    paintPanel();
+  }
+
+  function pin(id, { focus = false, fly = false } = {}) {
+    state.pinned = id;
+    state.hover = null;
+    history.replaceState(null, '', id ? `?id=${encodeURIComponent(id)}` : location.pathname);
+    refresh();
+    if (id && fly) {
+      const d = renderer.getNodeDisplayData(id);
+      if (d) cam.animate({ x: d.x, y: d.y, ratio: Math.min(cam.getState().ratio, 0.35) }, { duration: 500 });
+    }
+    if (id && focus) panel.querySelector('[data-close]')?.focus();
+  }
+  function unpin() {
+    const was = state.pinned, fromPanel = panel.contains(document.activeElement);
+    pin(null);
+    if (fromPanel && was) reading.querySelector(`[data-id="${CSS.escape(was)}"]`)?.focus();
+  }
+
+  const graphEl = $('graph');
+  renderer.on('enterNode', ({ node }) => { graphEl.style.cursor = 'pointer'; state.hover = node; refresh(); });
+  renderer.on('leaveNode', () => { graphEl.style.cursor = ''; state.hover = null; refresh(); });
+  renderer.on('clickNode', ({ node }) => pin(state.pinned === node ? null : node));
+  renderer.on('clickStage', () => pin(null));
+  panel.addEventListener('click', e => {
     const go = e.target.closest('[data-go]');
-    if (go) select(nodes.get(go.dataset.go));
-    if (e.target.closest('[data-close]')) closeDrawer();
+    if (go) pin(go.dataset.go, { focus: true, fly: true });
+    else if (e.target.closest('[data-close]')) unpin();
   });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && selected) closeDrawer();
+  addEventListener('keydown', e => { if (e.key === 'Escape' && state.pinned) unpin(); });
+
+  $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
+  $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
+  $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
+
+  const sorted = [...nodes.values()].sort(byName);
+  $('names').innerHTML = sorted.map(n => `<option value="${esc(n.name)}"></option>`).join('');
+  $('find').addEventListener('change', e => {
+    const q = e.target.value.trim().toLowerCase();
+    if (!q) return;
+    const n = sorted.find(x => x.name.toLowerCase() === q) || sorted.find(x => x.name.toLowerCase().includes(q));
+    if (n) { say(''); pin(n.id, { fly: true }); } else say(`No name contains “${e.target.value.trim()}”.`);
   });
-  search.addEventListener('input', refresh);
-  document.getElementById('open-all').addEventListener('click', () => {
-    nodes.forEach(n => { if (n.children.length) open.add(n.id); });
-    refresh();
-  });
-  document.getElementById('close-all').addEventListener('click', () => {
-    open.clear();
-    refresh();
-  });
+
+  // Keyboard reach: every name in tree order; focus lights it, Enter opens its panel.
+  const reading = $('reading');
+  reading.innerHTML = `<ul>${order.map(n => `<li><button type="button" data-id="${esc(n.id)}" style="padding-left:${0.4 + n.depth * 0.9}rem">${esc(n.name)}, ${plural(n.direct.length)}</button></li>`).join('')}</ul>`;
+  reading.addEventListener('focusin', e => { const id = e.target.dataset?.id; if (id) { state.hover = id; refresh(); } });
+  reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement) && state.hover) { state.hover = null; refresh(); } }));
+  reading.addEventListener('click', e => { const id = e.target.closest('[data-id]')?.dataset.id; if (id) pin(id, { focus: true }); });
+
+  $('count').textContent = `${nodes.size} names`;
+  $('legend').innerHTML = [['dot dim', 'no polity'], ['dot', 'polities here'], ['dot big', 'more polities'],
+    ['glow', `here + ${config.subName}`], ['line', 'part of']]
+    .map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
+  say('');
+
+  const asked = new URLSearchParams(location.search).get('id');
+  if (asked && nodes.has(asked)) pin(asked, { fly: true });
+  else if (asked) say(`No name has the id “${asked}”.`);
+  overlay();
 }
