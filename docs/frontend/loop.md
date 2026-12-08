@@ -33,3 +33,4 @@ polity · graph · history · territory · strata · religion · language · eth
 
 | Date | Page | Result | Commit note |
 |---|---|---|---|
+| 2026-12-08 | polity | pass (after 1 fix) | sigma time-axis star chart; claims band vs computed-candidates band; dark palette; detector clean; TODO #88–90 |
