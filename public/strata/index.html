@@ -6,51 +6,43 @@
   <title>Strata — Anagnosis</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/shared/reading-room.css" />
-  <link rel="stylesheet" href="/shared/strata.css" />
+  <link rel="stylesheet" href="style.css" />
   <script type="importmap">
     { "imports": { "three": "/shared/vendor/three.module.min.js" } }
   </script>
 </head>
-<body>
+<body class="galaxy">
 <div id="site-header"></div>
 <main id="main" tabindex="-1">
-  <div class="wide strata-intro">
+  <div class="bar">
     <h1>Strata</h1>
-    <p class="lede">Each disc is a territory on the map, and time rises from it: a block for every polity recorded holding it. Green arcs are decided claims of succession.</p>
-    <div class="strata-controls">
-      <fieldset>
-        <legend>View</legend>
-        <button type="button" class="quiet-button" data-view="overview" aria-pressed="false">Overview</button>
-        <button type="button" class="quiet-button" data-view="map" aria-pressed="false">Map</button>
-        <button type="button" class="quiet-button" data-view="timeline" aria-pressed="false">Timeline</button>
-      </fieldset>
-      <label class="strata-year">Year
-        <input type="range" id="year" step="1" aria-describedby="year-help" />
-        <output id="year-out" for="year">All years</output>
-        <button type="button" class="quiet-button" id="year-clear" hidden>All years</button>
-      </label>
-      <button type="button" class="quiet-button" id="full-range" aria-pressed="false">Full range</button>
-      <label class="strata-check"><input type="checkbox" id="candidates" /> Show computed overlaps (not decided)</label>
+    <span class="count" id="count"></span>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" data-view="overview" aria-pressed="false">Overview</button>
+      <button type="button" data-view="map" aria-pressed="false">Map</button>
+      <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
     </div>
-    <p class="sr-only" id="year-help">Moving the year lights the polities recorded at that year and dims the rest.</p>
-    <ul class="strata-legend" aria-label="Key">
-      <li><span class="swatch swatch-held"></span>Period held</li>
-      <li><span class="swatch swatch-decided"></span>Period of a polity in a decided claim</li>
-      <li><span class="swatch swatch-gap"></span>No data yet</li>
-      <li><span class="swatch swatch-claim"></span>Decided claim, source to heir, placed at its transfer year</li>
-      <li class="pencil-key" id="candidate-key" hidden><span class="swatch swatch-candidate"></span>Computed overlap: a lead, nobody has judged it</li>
-    </ul>
+    <span class="year">
+      <input type="range" id="year" step="1" aria-label="Year" />
+      <output id="year-out" for="year">All years</output>
+      <button type="button" id="year-clear" aria-label="Show all years" hidden>×</button>
+    </span>
+    <button type="button" class="ghost" id="full-range" aria-pressed="false">Full range</button>
+    <button type="button" class="cand" id="cand" aria-pressed="false"><i aria-hidden="true"></i>computed candidates</button>
   </div>
-  <div class="strata-frame">
-    <div class="strata-stage" id="stage">
-      <p class="state" id="state">Loading…</p>
-      <div class="strata-labels" id="labels" aria-hidden="true"></div>
-      <div class="strata-tip" id="tip" hidden></div>
-      <div class="strata-slip" id="strata-selection" role="status" hidden></div>
-      <div class="strata-slip claim-row" id="claim-slip" role="dialog" aria-label="Claim" hidden></div>
+  <section class="stage" id="stage" aria-label="Territories on a map with time rising above each">
+    <p class="status" id="state" role="status">Loading…</p>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+    <div class="tip" id="tip" hidden></div>
+    <aside class="panel" id="panel" hidden></aside>
+    <div class="legend" id="legend"></div>
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit">Fit</button>
     </div>
-    <p class="strata-status" id="status"></p>
-  </div>
+    <nav class="reading" id="reading" aria-label="Claims and their polities"></nav>
+  </section>
 </main>
 <div id="site-footer"></div>
 <script src="/shared/cache.js"></script>
