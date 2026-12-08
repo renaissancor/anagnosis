@@ -2,10 +2,8 @@
 renderTaxonomyPage({
   type: 'religion',
   heading: 'Religion',
-  lede: 'Religions nested by tradition and branch. Polities are counted under the religion recorded as their state religion.',
   what: 'The list of religions',
   polityValue: p => p.ideology?.religion,
   subName: 'branches',
-  subOne: 'branch',
-  directHeading: 'Polities with this state religion',
+  directKey: n => n.id === 'none' ? 'recorded for' : 'state religion of',
 });
