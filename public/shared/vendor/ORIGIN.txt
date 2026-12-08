@@ -11,8 +11,8 @@ https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne
 (last commit touching the file: 693f11422f4e08d2da4566b854dda53eb7c39fb3, 2018-06-01).
 sha256 9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9
 
-It is a base map for /strata/ only: a backdrop, not Anagnosis data, and not a
-source for any fact. Territory positions come from /api/territory lat and lon.
+It is a base map for /strata/ and the /territory/ index: a backdrop, not
+Anagnosis data, and not a source for any fact. Territory positions come from /api/territory lat and lon.
 
 three.module.min.js, three.core.min.js and three-OrbitControls.js are three.js
 0.180.0 (npm three@0.180.0: build/three.module.min.js, build/three.core.min.js,
@@ -25,4 +25,7 @@ graphology.umd.min.js is graphology 0.26.0 (dist/graphology.umd.min.js, global `
 graphology-library.min.js is graphology-library 0.8.0 (dist/graphology-library.min.js,
 global `graphologyLibrary`, includes layout-forceatlas2). All copied unmodified on
 2026-12-07; MIT, see LICENSE-sigma.txt and LICENSE-graphology.txt (graphology-library
-shares the graphology MIT licence and author). Used by the /lab/ Sigma prototypes only.
+shares the graphology MIT licence and author). sigma and graphology drive /polity/,
+/graph.html, /territory/ and the taxonomy pages (/religion/, /language/, /ethnicity/),
+through public/shared/tree.js for the last three, and the /lab/ prototypes;
+graphology-library is loaded by /lab/ pages only.

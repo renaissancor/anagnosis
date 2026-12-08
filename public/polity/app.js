@@ -22,9 +22,12 @@
     cand:  { color: '#58698a', size: 3, opacity: 0.9 },
   };
   const PENCIL_LINE = '#4b5b78';
+  const FONT = "'Alegreya Sans', system-ui, sans-serif"; // shipped in 400 and 500 only, so a strong label is 500
+  const PHONE = matchMedia('(max-width: 40rem)');
 
   const status = $('status');
   const say = text => { status.textContent = text; status.hidden = !text; };
+  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
   const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
   const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
   const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
@@ -85,7 +88,7 @@
     const grid = $('grid'), over = $('overlay'), axis = $('axis');
     const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
     const mctx = document.createElement('canvas').getContext('2d');
-    const tw = (t, size, bold) => { mctx.font = `${bold ? '700 ' : ''}${size}px 'Alegreya Sans', system-ui, sans-serif`; return mctx.measureText(t).width; };
+    const tw = (t, size, bold) => { mctx.font = `${bold ? 500 : 400} ${size}px ${FONT}`; return mctx.measureText(t).width; };
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const vp = (x, y) => renderer.graphToViewport({ x, y });
 
@@ -103,21 +106,31 @@
       return out;
     }
 
+    /** Screen boxes no label may cover: legend, panel, zoom buttons, status and the open keyboard list. */
+    function occluders(box) {
+      return ['legend', 'panel', 'zoom', 'status', 'reading'].map($).filter(n => n && !n.hidden && n.offsetParent && n.textContent.trim())
+        .map(n => { const r = n.getBoundingClientRect(); return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }; })
+        .filter(r => r.w > 2 && r.h > 2);
+    }
+
     function draw() {
       const box = over.getBoundingClientRect(), W = box.width, H = box.height;
       if (!W || !H) return;
       grid.innerHTML = ''; over.innerHTML = ''; axis.innerHTML = '';
       for (const c of years(W)) {
         el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
-        el('text', { x: c.px + 4, y: 15, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
+        el('text', { x: c.px + 4, y: 15, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
       }
-      const placed = [];
+      const placed = occluders(box);
       for (const b of bands || []) {
+        if (!b.text) continue;
         const py = vp(0, b.y).y;
         if (py < 4 || py > H - 4) continue;
-        const r = { x: 6, y: py - 11, w: tw(b.text, 11) + 6, h: 14 };
+        // Width as measured, plus the .06em letter-spacing the text is set with.
+        const r = { x: 8, y: py - 11, w: tw(b.text, 11) + b.text.length * 0.66, h: 14 };
+        if (placed.some(p => hit(p, r))) continue;
         placed.push(r);
-        el('text', { x: 8, y: py, 'font-size': 11, 'letter-spacing': '.06em', fill: b.color, 'font-style': b.italic ? 'italic' : 'normal' }, over).textContent = b.text;
+        el('text', { x: 8, y: py, 'font-size': 11, 'font-family': FONT, 'letter-spacing': '.06em', fill: b.color, 'font-style': b.italic ? 'italic' : 'normal' }, over).textContent = b.text;
       }
       const rowPx = Math.abs(vp(0, 0).y - vp(0, state.rowH).y);
       const active = state.pinned || state.hover;
@@ -129,22 +142,40 @@
         const a = vp(l.x0, l.y), b = vp(l.x1, l.y);
         if (b.x < 0 || a.x > W || a.y < 10 || a.y > H + 4) continue;
         const size = l.tier === 'focus' ? 14 : 12, bold = l.tier === 'focus' || l.pid === active;
-        const x = Math.max(a.x, 4) + 1, y = a.y - (l.tier === 'focus' ? 8 : 5);
-        const r = { x, y: y - size + 2, w: tw(l.name, size, bold), h: size };
+        // Start at the lifespan's left end; slide left only as far as needed to stay on screen.
+        const w = tw(l.name, size, bold), x = Math.min(Math.max(a.x, 4) + 1, W - 2 - w), y = a.y - (l.tier === 'focus' ? 8 : 5);
+        if (x < 2) continue;
+        const r = { x, y: y - size + 2, w, h: size };
         if (placed.some(p => hit(p, r))) continue;
         placed.push(r);
         const fill = l.pid === active ? '#ffffff' : l.tier === 'focus' ? TIER.focus.color : l.tier === 'ink' ? '#dfe6f3' : l.tier === 'cand' ? '#8a99b6' : '#a9b6cf';
-        el('text', { x, y, 'font-size': size, 'font-weight': bold ? 700 : 400, 'font-style': l.tier === 'cand' ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = l.name;
+        el('text', { x, y, 'font-size': size, 'font-family': FONT, 'font-weight': bold ? 500 : 400, 'font-style': l.tier === 'cand' ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = l.name;
       }
       for (const m of marks || []) {
         const p = vp(m.x, m.y);
         if (p.x < 0 || p.x > W || p.y < 10 || p.y > H) continue;
-        el('text', { x: p.x + 6, y: p.y - 5, 'font-size': 12, fill: '#dfe6f3', stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = m.name;
+        const r = { x: p.x + 6, y: p.y - 15, w: tw(m.name, 12), h: 12 };
+        if (placed.some(o => hit(o, r))) continue;
+        placed.push(r);
+        el('text', { x: p.x + 6, y: p.y - 5, 'font-size': 12, 'font-family': FONT, fill: '#dfe6f3', stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = m.name;
       }
     }
-    renderer.on('afterRender', draw);
-    window.addEventListener('resize', draw);
-    requestAnimationFrame(draw);
+    // Overlay and phone dock: measured in the frame after a render, once layout has settled.
+    let queued = false;
+    const overlay = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => { queued = false; dock(); draw(); });
+    };
+    renderer.on('afterRender', overlay);
+    addEventListener('resize', overlay);
+    document.fonts?.ready.then(overlay);
+    overlay();
+
+    const cam = renderer.getCamera();
+    $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
+    $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
+    $('zoom-fit').addEventListener('click', () => (renderer.home ? cam.animate(renderer.home, { duration: 400 }) : cam.reset({ duration: 400 })));
 
     const graphEl = $('graph');
     const pidOf = a => a.pid || null;
@@ -156,6 +187,44 @@
     renderer.on('clickEdge', ({ edge }) => onClick(G.getEdgeAttributes(edge)));
     renderer.on('clickStage', onStage);
     return renderer;
+  }
+
+  /** On phone the panel docks just above whichever of the legend and zoom buttons stands taller. */
+  function dock() {
+    const panel = $('panel');
+    if (!PHONE.matches) { panel.style.bottom = ''; return; }
+    const stageBox = $('stage').getBoundingClientRect();
+    const tops = ['legend', 'zoom'].map($).filter(n => !n.hidden && n.offsetParent).map(n => n.getBoundingClientRect().top);
+    if (tops.length) panel.style.bottom = `${Math.round(stageBox.bottom - Math.min(...tops) + 6)}px`;
+  }
+
+  /**
+   * Keyboard reach and the panel's close button, shared by index and entry.
+   * The list (#reading) shows on focus; focus lights an item, Enter opens its panel and moves focus to Close;
+   * Close or Escape runs `close` and returns focus to the button that opened the panel.
+   * items: {key, label, pencil?}; light(key|null) highlights; open(key) fills the panel; close() clears it.
+   */
+  function keyboard(items, { light, open, close }) {
+    const reading = $('reading'), panel = $('panel');
+    let opener = null;
+    reading.innerHTML = `<ul>${items.map(i => `<li><button type="button" data-key="${esc(i.key)}"${i.pencil ? ' class="pn"' : ''}>${esc(i.label)}</button></li>`).join('')}</ul>`;
+    reading.addEventListener('focusin', e => { const k = e.target.dataset?.key; if (k) light(k); });
+    reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement)) light(null); }));
+    reading.addEventListener('click', e => {
+      const b = e.target.closest('[data-key]');
+      if (!b) return;
+      opener = b;
+      open(b.dataset.key);
+      panel.querySelector('[data-close]')?.focus();
+    });
+    const shut = () => {
+      const back = opener && (panel.contains(document.activeElement) || document.activeElement === document.body) ? opener : null;
+      opener = null;
+      close();
+      back?.focus();
+    };
+    panel.addEventListener('click', e => { if (e.target.closest('[data-close]')) shut(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) shut(); });
   }
 
   function nodeStyle(a, state) {
@@ -176,7 +245,7 @@
     }
     if (a.kind === 'lifeglow') { const t = TIER[a.tier]; return { color: t.color, size: t.glow, opacity: t.glowOp, head: 'none', zIndex: 1 }; }
     if (a.kind === 'claim') {
-      const pick = state.claim === a.claim.id;
+      const pick = state.claim === a.claim.id || state.claimLit === a.claim.id;
       return { color: MODE[a.claim.transfer_mode] || '#ffffff', size: pick ? 6 : 4.5, opacity: a.dim && !pick ? 0.55 : 1, head, zIndex: 9 };
     }
     if (a.kind === 'claimglow') return { color: MODE[a.claim.transfer_mode] || '#ffffff', size: 20, opacity: a.dim ? 0.12 : 0.32, head: 'none', zIndex: 7 };
@@ -233,7 +302,7 @@
     else lines.push(kv('recognition', 'none recorded'));
     if (c.provenance) lines.push(kv('cited', provenanceHtml(c.provenance)));
     if (c.note) lines.push(kv('note', esc(c.note), 'one'));
-    return `<h2>Decided claim</h2>${lines.join('')}`;
+    return `${closeBtn}<h2>Decided claim</h2>${lines.join('')}`;
   }
 
   function stageSize() { const s = $('graph'); return { W: s.clientWidth || 1200, H: s.clientHeight || 700 }; }
@@ -306,7 +375,7 @@
       }
     }
 
-    const state = { hover: null, pinned: null, claim: null, rowH };
+    const state = { hover: null, pinned: null, claim: null, claimLit: null, rowH };
     const bands = [
       { y: rowH * 0.9, text: 'DECIDED CLAIMS', color: '#c9d4e8' },
       { y: yOf(0, 'plain') + rowH * 0.9, text: 'NO CLAIM DECIDED YET', color: '#7b8aa6', italic: true },
@@ -316,7 +385,7 @@
     const panel = $('panel');
     const showPolity = id => {
       const p = P.get(id), r = roles.get(id);
-      panel.innerHTML = `<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}`
+      panel.innerHTML = `${closeBtn}<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}`
         + (claims ? kv('decided claims', r ? [r.heir && `heir in ${r.heir}`, r.source && `source in ${r.source}`].filter(Boolean).join(', ') : 'none yet') : '')
         + openLink(id);
       panel.hidden = false;
@@ -326,13 +395,11 @@
       G, X: Xc, invX: invXc, yearLo: -3000, yearHi: NOW, lives, marks, bands, state,
       onHover: pid => { state.hover = pid; refresh(); },
       onClick: a => {
-        if (a.claim) { state.claim = a.claim.id; state.pinned = null; panel.innerHTML = claimPanel(a.claim, claimsById, P); panel.hidden = false; }
-        else if (a.pid) { state.pinned = a.pid; state.claim = null; showPolity(a.pid); }
-        refresh();
+        if (a.claim) openClaim(a.claim);
+        else if (a.pid) { state.pinned = a.pid; state.claim = null; showPolity(a.pid); refresh(); }
       },
       onStage: () => { state.pinned = null; state.claim = null; panel.hidden = true; refresh(); },
     });
-    window.__polity = renderer;
 
     fillSearch(polities, p => {
       state.pinned = p.id; state.claim = null; showPolity(p.id); refresh();
@@ -346,7 +413,16 @@
       [MODE.seizure, 'glow arrow', MODE_WORD.seizure],
       [MODE.assertion, 'glow arrow', MODE_WORD.assertion],
     ]);
-    $('all').innerHTML = `<ul>${[...polities].sort((a, b) => a.start - b.start).map(p => `<li><a href="/polity/?id=${encodeURIComponent(p.id)}">${esc(p.name)}, ${esc(formatDateRange(p.start, p.end))}</a></li>`).join('')}</ul>`;
+    const openClaim = c => { state.claim = c.id; state.pinned = null; panel.innerHTML = claimPanel(c, claimsById, P); panel.hidden = false; refresh(); };
+    keyboard([
+      // Claims by transfer year, then id; a claim with no year goes last.
+      ...[...usable].sort((a, b) => (a.transfer_year ?? Infinity) - (b.transfer_year ?? Infinity) || a.id.localeCompare(b.id)).map(c => ({ key: 'c:' + c.id, label: `Decided claim: ${c.source_name} to ${c.heir_name}, ${transferYearText(c)}` })),
+      ...[...polities].sort((a, b) => a.start - b.start || a.name.localeCompare(b.name)).map(p => ({ key: 'p:' + p.id, label: `${p.name}, ${formatDateRange(p.start, p.end)}` })),
+    ], {
+      light: k => { state.hover = k?.startsWith('p:') ? k.slice(2) : null; state.claimLit = k?.startsWith('c:') ? k.slice(2) : null; refresh(); },
+      open: k => { if (k.startsWith('c:')) openClaim(claimsById.get(k.slice(2))); else { state.pinned = k.slice(2); state.claim = null; showPolity(state.pinned); refresh(); } },
+      close: () => { state.pinned = null; state.claim = null; panel.hidden = true; refresh(); },
+    });
     $('dates').textContent = `${polities.length} lifespans`;
     say('');
     if (!claims) say('Decided claims could not be loaded; the top band is empty for that reason.');
@@ -455,7 +531,8 @@
 
     const bands = [
       { y: yInk(inkRows ? inkRows - 1 : 0) + rowH * 0.9, text: !mine ? 'CLAIMS FAILED TO LOAD' : inkItems.length ? 'DECIDED CLAIMS' : 'NO CLAIM DECIDED YET', color: '#c9d4e8' },
-      { y: -rowH * 0.7, text: candCount ? 'COMPUTED CANDIDATES' : 'NO COMPUTED CANDIDATE', color: '#7b8aa6', italic: true },
+      // Named for the pencil rows drawn here; a candidate already in a claim is drawn only in the claims band.
+      { y: -rowH * 0.7, text: candItems.length ? 'COMPUTED CANDIDATES' : candCount ? '' : 'NO COMPUTED CANDIDATE', color: '#7b8aa6', italic: true },
     ];
 
     const panel = $('panel');
@@ -474,22 +551,22 @@
       lines.push(kv('decided claims', mine ? String(own.length) : 'failed to load'));
       lines.push(kv('candidates (computed)', String(candCount), 'pn'));
       if (polity.note) lines.push(kv('note', esc(polity.note), 'one'));
-      return `<h2>${esc(polity.name)}</h2>${lines.join('')}`
+      return `${closeBtn}<h2>${esc(polity.name)}</h2>${lines.join('')}`
         + `<a class="go" href="/graph.html?id=${encodeURIComponent(polity.id)}&amp;evidence=chosen">On the graph →</a>`;
     };
     const candPanel = pid => {
       const p = P.get(pid), e = candEdgeOf.get(pid);
       const same = [e.same_ethnicity && 'ruling people', e.same_language && 'language', e.same_religion && 'religion'].filter(Boolean);
-      return `<h2 class="pencil-h">Computed candidate</h2><h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}`
+      return `${closeBtn}<h2 class="pencil-h">Computed candidate</h2><h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}`
         + kv('class', esc(String(e.relation || 'unclassified').replace(/_/g, ' ')), 'pn')
         + kv('shared land', e.shared_territories?.length ? e.shared_territories.map(t => esc(placeName(t))).join(', ') : 'none listed', 'pn')
         + kv('same', same.length ? same.join(', ') : 'none', 'pn')
         + openLink(pid);
     };
-    const inkPanel = pid => { const p = P.get(pid); return `<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}${openLink(pid)}`; };
+    const inkPanel = pid => { const p = P.get(pid); return `${closeBtn}<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}${openLink(pid)}`; };
     const showFacts = () => { panel.innerHTML = facts(); panel.hidden = false; };
 
-    const state = { hover: null, pinned: null, claim: null, rowH };
+    const state = { hover: null, pinned: null, claim: null, claimLit: null, rowH };
     let renderer;
     const refresh = () => renderer.refresh();
     renderer = stage({
@@ -498,16 +575,17 @@
       onClick: a => {
         if (a.claim) { state.claim = a.claim.id; state.pinned = null; panel.innerHTML = claimPanel(a.claim, claimsById, P); }
         else if (a.pid === polity.id) { state.pinned = null; state.claim = null; showFacts(); }
-        else if (a.pid) { state.pinned = a.pid; state.claim = null; panel.innerHTML = candMap.has(a.pid) ? candPanel(a.pid) : inkPanel(a.pid); }
+        else if (a.pid) { pick(a.pid); return; }
         panel.hidden = false; refresh();
       },
       onStage: () => { state.pinned = null; state.claim = null; showFacts(); refresh(); },
     });
-    window.__polity = renderer;
     showFacts();
-    // Keep the drawing clear of the facts panel on wide screens.
-    const pw = panel.getBoundingClientRect().width + 24, gw = $('graph').clientWidth;
-    if (gw > 800) { const r = gw / (gw - pw); renderer.getCamera().setState({ x: 0.5 + (r - 1) / 2, ratio: r }); }
+    // Keep the drawing clear of the facts panel on wide screens; measured once the panel has laid out. Fit returns here.
+    requestAnimationFrame(() => {
+      const pw = panel.getBoundingClientRect().width + 24, gw = $('graph').clientWidth;
+      if (gw > 800) { const r = gw / (gw - pw); renderer.home = { x: 0.5 + (r - 1) / 2, y: 0.5, ratio: r, angle: 0 }; renderer.getCamera().setState(renderer.home); }
+    });
 
     fillSearch(list, p => { location.href = `/polity/?id=${encodeURIComponent(p.id)}`; });
     const leg = [[TIER.focus.color, 'glow', 'this polity'], [TIER.ink.color, 'glow', 'in a claim']];
@@ -515,8 +593,22 @@
     for (const m of Object.keys(MODE)) if (modes.has(m)) leg.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
     if (candItems.length) leg.push([TIER.cand.color, 'thin', 'computed candidate']);
     legend(leg);
-    $('all').innerHTML = `<ul>${shown.map(c => `<li>Decided claim: ${esc(c.source_name)} to ${esc(c.heir_name)}, ${esc(transferYearText(c))}</li>`).join('')}`
-      + `${candItems.map(i => `<li><a href="/polity/?id=${encodeURIComponent(i.p.id)}">Computed candidate: ${esc(i.p.name)}</a></li>`).join('')}</ul>`;
+    const pick = pid => { state.pinned = pid; state.claim = null; panel.innerHTML = candMap.has(pid) ? candPanel(pid) : inkPanel(pid); panel.hidden = false; refresh(); };
+    keyboard([
+      { key: 'f:', label: `${polity.name}, ${formatDateRange(polity.start, polity.end)}` },
+      ...shown.map(c => ({ key: 'c:' + c.id, label: `Decided claim: ${c.source_name} to ${c.heir_name}, ${transferYearText(c)}` })),
+      ...inkItems.filter(i => i.p).map(i => ({ key: 'p:' + i.p.id, label: `In a claim: ${i.p.name}` })),
+      ...candItems.map(i => ({ key: 'p:' + i.p.id, label: `Computed candidate: ${i.p.name}`, pencil: true })),
+    ], {
+      light: k => { state.hover = k === 'f:' ? polity.id : k?.startsWith('p:') ? k.slice(2) : null; state.claimLit = k?.startsWith('c:') ? k.slice(2) : null; refresh(); },
+      open: k => {
+        if (k === 'f:') { state.pinned = null; state.claim = null; showFacts(); refresh(); }
+        else if (k.startsWith('c:')) { const c = shown.find(x => x.id === k.slice(2)); state.claim = c.id; state.pinned = null; panel.innerHTML = claimPanel(c, claimsById, P); panel.hidden = false; refresh(); }
+        else pick(k.slice(2));
+      },
+      // Closing a claim or neighbour returns to this polity's facts; closing the facts hides the panel.
+      close: () => { if (state.pinned || state.claim) { state.pinned = null; state.claim = null; showFacts(); } else panel.hidden = true; refresh(); },
+    });
     say('');
   }
 

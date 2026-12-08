@@ -1,5 +1,5 @@
 /* /territory/ only: the index is a star map of territories linked by shared holders; ?id= is a dark time chart of one
-   territory's holders. Page-only on purpose: /shared/graph.css and /shared/timeline.css are no longer linked here.
+   territory's holders. Page-only on purpose.
    Palette copied from /polity/style.css and /shared/history.css. */
 body.galaxy {
   color-scheme: dark;

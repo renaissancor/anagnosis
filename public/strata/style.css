@@ -1,5 +1,5 @@
-/* /strata/ only: territories on a dark world map, time rising from each. Page-only on purpose; /shared/strata.css is
-   no longer linked here. Palette copied from /territory/style.css and /polity/style.css; app.js holds the WebGL colours. */
+/* /strata/ only: territories on a dark world map, time rising from each. Page-only on purpose.
+   Palette copied from /territory/style.css and /polity/style.css; app.js holds the WebGL colours. */
 body.galaxy {
   color-scheme: dark;
   --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
