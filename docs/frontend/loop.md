@@ -35,3 +35,4 @@ polity · graph · history · territory · strata · religion · language · eth
 |---|---|---|---|
 | 2026-12-08 | polity | pass (after 1 fix) | sigma time-axis star chart; claims band vs computed-candidates band; dark palette; detector clean; TODO #88–90 |
 | 2026-12-08 | graph | pass (after 1 fix + font touch-up) | sigma star chart at start year; claims as glowing arrows with transfer-year ticks; candidates off/chosen/all as undirected pencil; keyboard claim list and zoom buttons; detector clean; TODO #91–92 |
+| 2026-12-08 | history | pass (after 1 fix + phone touch-up) | dark SVG lane chart (not a network, so no sigma); panel lanes × eras, polity entries glow, people sand, labels faint; same-id highlight; Notes on demand; full keyboard reach; detector clean; TODO #93–95 |

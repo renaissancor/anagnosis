@@ -8,9 +8,26 @@
   <link rel="stylesheet" href="/shared/reading-room.css" />
   <link rel="stylesheet" href="/shared/history.css" />
 </head>
-<body>
+<body class="galaxy">
 <div id="site-header"></div>
-<main id="main" tabindex="-1"><div class="wide" id="page"><p class="state">Loading…</p></div></main>
+<main id="main" tabindex="-1">
+  <div class="bar">
+    <h1 id="title">History</h1>
+    <select id="panel-picker" aria-label="Choose a region"></select>
+    <button type="button" id="notes-toggle" class="notes-toggle" aria-expanded="false" hidden>Notes</button>
+  </div>
+  <section class="stage" id="stage" aria-label="Regional lanes, eras running downward">
+    <svg id="plot" role="group" aria-label="Panel entries"></svg>
+    <div class="status" id="status" role="status">Loading…</div>
+    <aside class="panel" id="panel" hidden></aside>
+    <div class="legend" id="legend"></div>
+    <div class="zoom" id="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-fit">Fit</button>
+    </div>
+  </section>
+</main>
 <div id="site-footer"></div>
 <script src="/shared/cache.js"></script>
 <script src="/shared/site.js"></script>
