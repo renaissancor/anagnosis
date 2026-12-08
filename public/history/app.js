@@ -25,6 +25,7 @@
 
   const svg = $('plot'), status = $('status'), panelBox = $('panel'), picker = $('panel-picker'), notesBtn = $('notes-toggle');
   const say = text => { status.textContent = text; status.hidden = !text; };
+  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
   const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
   const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
@@ -38,7 +39,10 @@
   let view = null;           // the panel on screen: {panel, items, lanes, eras, slots, rowTop, total}
   let shown = null;          // id requested last; a slower earlier fetch must not overwrite it
   const cam = { s: 1, px: 0, py: 0 };
-  const sel = { hover: null, pinned: null, notes: false };
+  // The panel is keyed on the pinned entry (or Notes); a pointer hover previews it when nothing is pinned.
+  // Keyboard focus only lights an entry, so Escape and Close leave the panel shut when focus returns.
+  const sel = { hover: null, focus: null, pinned: null, notes: false };
+  let opener = null;         // the element that opened the pinned panel; Close and Escape return focus to it
 
   init();
 
@@ -55,7 +59,10 @@
     picker.innerHTML = pickerHtml(panels);
     picker.addEventListener('change', () => { history.pushState(null, '', `/history/?panel=${picker.value}`); show(); });
     addEventListener('popstate', show);
-    notesBtn.addEventListener('click', () => { sel.notes = !sel.notes; sel.pinned = null; paintPanel(); draw(); });
+    notesBtn.addEventListener('click', () => { sel.notes = !sel.notes; sel.pinned = null; opener = sel.notes ? notesBtn : null; paintPanel(); draw();
+      if (sel.notes) panelBox.querySelector('[data-close]')?.focus({ preventScroll: true });
+    });
+    panelBox.addEventListener('click', ev => { if (ev.target.closest('[data-close]')) shut(); });
     wireCamera();
     show();
   }
@@ -86,7 +93,7 @@
     const id = current();
     shown = id;
     picker.value = id;
-    sel.hover = sel.pinned = null; sel.notes = false;
+    sel.hover = sel.focus = sel.pinned = opener = null; sel.notes = false;
     view = null; svg.innerHTML = ''; panelBox.hidden = true; $('legend').innerHTML = ''; notesBtn.hidden = true;
     if (!panels.some(p => p.id === id)) {
       $('title').textContent = 'Panel not found';
@@ -186,9 +193,9 @@
 
   function legend() {
     const kinds = new Set(view.items.map(i => i.kind));
-    const rows = [['entry', 'Polity entry'], ['people', 'People'], ['label', 'Label / no entry']].filter(([k]) => kinds.has(k))
+    const rows = [['entry', 'polity entry'], ['people', 'people'], ['label', 'label / no entry']].filter(([k]) => kinds.has(k))
       .map(([k, word]) => `<div><i class="${KIND[k].glow ? 'glow' : ''}" style="--c:${KIND[k].stroke};--f:${KIND[k].fill}"></i>${word}</div>`);
-    if (view.eras.length) rows.push(`<div><i class="band" style="--c:#6f7f9c"></i>Era boundary</div>`);
+    if (view.eras.length) rows.push(`<div><i class="band" style="--c:#6f7f9c"></i>era boundary</div>`);
     $('legend').innerHTML = rows.join('');
   }
 
@@ -281,14 +288,14 @@
     svg.addEventListener('pointercancel', end);
     svg.addEventListener('click', ev => {
       if (svg.dataset.dragged) { delete svg.dataset.dragged; return; }
-      if (!ev.target.closest('.item') && (sel.pinned || sel.notes)) { sel.pinned = null; sel.notes = false; paintPanel(); draw(); }
+      if (!ev.target.closest('.item') && (sel.pinned || sel.notes)) { opener = null; sel.pinned = null; sel.notes = false; paintPanel(); draw(); }
     });
     const mid = () => [svg.clientWidth / 2, svg.clientHeight / 2];
     $('zoom-in').addEventListener('click', () => zoomAt(1.5, ...mid()));
     $('zoom-out').addEventListener('click', () => zoomAt(1 / 1.5, ...mid()));
     $('zoom-fit').addEventListener('click', () => fit(false));
     addEventListener('keydown', ev => {
-      if (ev.key === 'Escape' && (sel.pinned || sel.notes)) { sel.pinned = null; sel.notes = false; paintPanel(); draw(); }
+      if (ev.key === 'Escape' && !panelBox.hidden) shut();
     });
     addEventListener('resize', () => { if (view) { clampCam(geom()); draw(); } });
     document.fonts?.ready.then(() => view && draw());
@@ -307,9 +314,9 @@
     for (const it of view.items) {
       const k = KIND[it.kind];
       const linked = it.kind === 'entry';
-      const g = el(linked ? 'a' : 'g', { class: 'item', tabindex: 0, role: linked ? 'link' : 'button',
+      // Every entry is a button that opens its panel; a polity entry's link lives inside the panel.
+      const g = el('g', { class: 'item', tabindex: 0, role: 'button',
         'aria-label': [it.name, it.e.note].filter(Boolean).join(', ') }, layers.items);
-      if (linked) g.setAttribute('href', `/polity/?id=${encodeURIComponent(it.e.polity)}`);
       it.glow = k.glow ? el('rect', { rx: 7, fill: 'none', stroke: k.stroke, 'stroke-width': 4, opacity: 0.7, filter: 'url(#glow)' }, g) : null;
       it.box = el('rect', { class: 'box', rx: 7, fill: k.fill, stroke: k.stroke, 'stroke-width': 1 }, g);
       it.t1 = el('text', { 'font-size': 12.5, fill: k.text, 'font-family': FONT, 'font-weight': linked ? 500 : 400 }, g);
@@ -317,18 +324,26 @@
       it.g = g;
       g.addEventListener('pointerenter', () => { sel.hover = it; paintPanel(); draw(); });
       g.addEventListener('pointerleave', () => { if (sel.hover === it) { sel.hover = null; paintPanel(); draw(); } });
-      g.addEventListener('focus', () => { sel.hover = it; reveal(it); paintPanel(); });
-      g.addEventListener('blur', () => { if (sel.hover === it) { sel.hover = null; paintPanel(); draw(); } });
+      g.addEventListener('focus', () => { sel.focus = it; reveal(it); });
+      g.addEventListener('blur', () => { if (sel.focus === it) { sel.focus = null; draw(); } });
+      // Middle, ctrl or meta click on a polity entry opens its page in a new tab, as a link would.
+      const openTab = () => window.open(`/polity/?id=${encodeURIComponent(it.e.polity)}`, '_blank', 'noopener');
+      if (linked) g.addEventListener('auxclick', ev => { if (ev.button === 1 && !svg.dataset.dragged) { ev.preventDefault(); openTab(); } });
       g.addEventListener('click', ev => {
-        // A mouse click pins the entry; Enter on a polity entry follows its link.
-        if (ev.detail === 0 && linked) return;
-        ev.preventDefault();
+        // A mouse click pins the entry, or unpins it; focus stays where the pointer left it.
         if (svg.dataset.dragged) return;
-        sel.pinned = sel.pinned === it ? null : it; sel.notes = false;
+        if (linked && (ev.ctrlKey || ev.metaKey)) { openTab(); return; }
+        const again = sel.pinned === it;
+        sel.pinned = again ? null : it; sel.notes = false; opener = again ? null : g;
         paintPanel(); draw();
       });
       g.addEventListener('keydown', ev => {
-        if (!linked && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); sel.pinned = sel.pinned === it ? null : it; sel.notes = false; paintPanel(); draw(); }
+        // Enter or Space pins the entry, opens its panel and moves focus to Close.
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault();
+        sel.pinned = it; sel.notes = false; opener = g;
+        paintPanel(); draw();
+        panelBox.querySelector('[data-close]')?.focus({ preventScroll: true });
       });
     }
   }
@@ -378,7 +393,7 @@
     }
 
     // Entries.
-    const active = sel.pinned || sel.hover;
+    const active = sel.pinned || sel.hover || sel.focus;
     const twin = active?.e.polity && active.kind === 'entry' ? active.e.polity : null;
     const occ = occluders();
     const pad = 3;
@@ -450,23 +465,32 @@
   function paintPanel() {
     notesBtn.setAttribute('aria-expanded', String(sel.notes));
     if (sel.notes && view?.panel.footnotes?.length) {
-      panelBox.innerHTML = `<h2>Notes</h2><ul>${view.panel.footnotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+      panelBox.innerHTML = `${closeBtn}<h2>Notes</h2><ul>${view.panel.footnotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
       panelBox.hidden = false; return;
     }
     const it = sel.pinned || sel.hover;
     if (!it) { panelBox.hidden = true; return; }
-    const out = [`<h2>${esc(it.name)}</h2>`];
-    out.push(kv(it.lanes.length > 1 ? 'Lanes' : 'Lane', esc(it.lanes.join(' · '))));
-    if (it.era) out.push(kv('Era', esc(it.era)));
-    if (it.e.note) out.push(kv('Note', esc(it.e.note)));
+    const out = [`${it === sel.pinned ? closeBtn : ''}<h2>${esc(it.name)}</h2>`];
+    out.push(kv(it.lanes.length > 1 ? 'lanes' : 'lane', esc(it.lanes.join(' · '))));
+    if (it.era) out.push(kv('era', esc(it.era)));
+    if (it.e.note) out.push(kv('note', esc(it.e.note)));
     if (it.kind === 'entry') {
-      if (it.entry.name !== it.name) out.push(kv('Entry', esc(it.entry.name)));
-      out.push(kv('Entry years', esc(spanText(it.entry))));
+      if (it.entry.name !== it.name) out.push(kv('entry', esc(it.entry.name)));
+      out.push(kv('entry years', esc(spanText(it.entry))));
       out.push(`<a class="go" href="/polity/?id=${encodeURIComponent(it.e.polity)}">Open entry →</a>`);
     } else if (it.kind === 'people') {
-      out.push(kv('People', esc(peopleNames?.get(it.e.ethnicity) || humanize(it.e.ethnicity))));
+      out.push(kv('people', esc(peopleNames?.get(it.e.ethnicity) || humanize(it.e.ethnicity))));
     }
     panelBox.innerHTML = out.join('');
     panelBox.hidden = false;
+  }
+
+  /** Closes the pinned panel or Notes; focus returns to the opener if it was in the panel or nowhere. */
+  function shut() {
+    const a = document.activeElement;
+    const back = opener && (panelBox.contains(a) || a === document.body || a === opener) ? opener : null;
+    opener = null; sel.pinned = sel.hover = null; sel.notes = false;
+    paintPanel(); draw();
+    back?.focus({ preventScroll: true });
   }
 })();

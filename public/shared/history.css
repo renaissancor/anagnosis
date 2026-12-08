@@ -46,6 +46,10 @@ body.galaxy {
 .panel p { margin: 0; }
 .panel .kv b { font-weight: 400; color: var(--ink-soft); }
 .panel a { color: var(--binding); }
+.panel .close { float: right; margin: -.2rem -.4rem 0 .4rem; }
+.panel .close button { font: 1.1rem/1 var(--sans); color: var(--ink-soft); background: none; border: 0; padding: .2rem .45rem; cursor: pointer; border-radius: 3px; }
+.panel .close button:hover { color: var(--ink); }
+.panel button:focus-visible, .panel a:focus-visible { outline: 2px solid var(--binding); outline-offset: 1px; }
 .panel .go { display: inline-block; margin-top: .35rem; }
 .panel ul { margin: 0; padding-left: 1rem; }
 .panel li { margin-bottom: .3rem; color: var(--ink-soft); }
@@ -59,7 +63,7 @@ body.galaxy {
 .legend i.band { height: 0; border-width: 1px 0 0; border-style: dashed; border-radius: 0; background: none; }
 
 @media (max-width: 40rem) {
-  .panel { top: auto; bottom: .5rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
+  .panel { top: auto; bottom: 3.2rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
   .legend { left: .5rem; right: auto; bottom: .8rem; display: flex; flex-wrap: wrap; gap: 0 .6rem; padding: .2rem .45rem; font-size: .72rem; max-width: calc(100% - 9.5rem); }
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i { width: 14px; height: 8px; }
