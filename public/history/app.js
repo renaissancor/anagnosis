@@ -1,264 +1,472 @@
 /**
- * History panels: parallel regional columns read side by side, era by era.
+ * /history/: one history panel drawn as a dark lane chart.
+ * Lanes are the panel's columns; rows run downward in the panel's own order, grouped into its eras.
+ * Rows carry no years, so the vertical axis is ordinal: a taller box means more panel rows, not a longer span.
+ * Each box is one panel entry, placed exactly where the panel puts it (span, rowspan, stack, split).
  * The panel list comes from /api/panel, and ?panel=<region>/<name> names the one shown.
- * A cell links to a polity only when that polity has an entry; about half of the
- * panel references do not (api.md 2.9), and they read as plain text.
+ * A box is a polity entry only when its polity id has an entry in /api/polity (api.md 2.9).
+ * Reads only /api/* routes.
  */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const DEFAULT_PANEL = 'east_asia/china';
+  // Readable group names where the panel folder name would not read well.
+  const GROUP_OF_REGION = { central_asia: 'Central Asia & Persia', persia_central_asia: 'Central Asia & Persia' };
+  const GROUP_OF_PANEL = { 'middle_east/morocco': 'North Africa' };
 
-const page = document.getElementById('page');
-const DEFAULT_PANEL = 'east_asia/china';
+  const KIND = {
+    entry:  { stroke: '#8fd3ff', fill: 'rgba(143,211,255,.18)', text: '#eef8ff', glow: true },
+    people: { stroke: '#d8b98a', fill: 'rgba(216,185,138,.13)', text: '#f0dfc4', glow: false },
+    label:  { stroke: 'none', fill: 'rgba(131,150,186,.10)', text: '#a3afc6', glow: false },
+  };
+  const FONT = "'Alegreya Sans', system-ui, sans-serif";
+  const NS = 'http://www.w3.org/2000/svg';
 
-// Readable group names where the panel folder name would not read well.
-const GROUP_OF_REGION = { central_asia: 'Central Asia & Persia', persia_central_asia: 'Central Asia & Persia' };
-const GROUP_OF_PANEL = { 'middle_east/morocco': 'North Africa' };
+  const svg = $('plot'), status = $('status'), panelBox = $('panel'), picker = $('panel-picker'), notesBtn = $('notes-toggle');
+  const say = text => { status.textContent = text; status.hidden = !text; };
+  const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
+  const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
+  const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
+  const whole = v => (Number.isInteger(v) && v > 0 ? v : 1);
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const mctx = document.createElement('canvas').getContext('2d');
+  const tw = (t, size, weight = 400) => { mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width; };
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
-let polityNames = new Map();
-let shownPanel = null;
-let columnWatch = null;
-addEventListener('resize', () => columnWatch?.());
+  let polities = new Map(), panels = [], peopleNames = null;
+  let view = null;           // the panel on screen: {panel, items, lanes, eras, slots, rowTop, total}
+  let shown = null;          // id requested last; a slower earlier fetch must not overwrite it
+  const cam = { s: 1, px: 0, py: 0 };
+  const sel = { hover: null, pinned: null, notes: false };
 
-init();
+  init();
 
-async function init() {
-  let panels, polities;
-  try {
-    [panels, polities] = await Promise.all([cachedFetch('/api/panel'), cachedFetch('/api/polity')]);
-  } catch {
-    page.innerHTML = `<h1>History</h1><div></div>`;
-    renderLoadError(page.lastElementChild, 'The history panels');
-    return;
+  async function init() {
+    let list, pols;
+    try {
+      [list, pols] = await Promise.all([cachedFetch('/api/panel'), cachedFetch('/api/polity')]);
+    } catch {
+      renderLoadError(status, 'The history panels');
+      return;
+    }
+    panels = list;
+    polities = new Map(pols.map(p => [p.id, p]));
+    picker.innerHTML = pickerHtml(panels);
+    picker.addEventListener('change', () => { history.pushState(null, '', `/history/?panel=${picker.value}`); show(); });
+    addEventListener('popstate', show);
+    notesBtn.addEventListener('click', () => { sel.notes = !sel.notes; sel.pinned = null; paintPanel(); draw(); });
+    wireCamera();
+    show();
   }
-  polityNames = new Map(polities.map(p => [p.id, p.name]));
 
-  page.innerHTML = `
-    <h1 id="panel-title">History</h1>
-    <label class="filter">Choose a region
-      <select id="panel-picker">${pickerHtml(panels)}</select>
-    </label>
-    <p class="panel-legend measure">Underlined names link to a polity entry. Plain names are labels: peoples, cultures, periods, events and names with no polity entry yet. A wide table scrolls sideways; the column heads say how many columns are off screen.</p>
-    <div id="panel-body"><p class="state">Loading…</p></div>`;
-
-  const picker = document.getElementById('panel-picker');
   const current = () => new URLSearchParams(location.search).get('panel') ||
     (panels.some(p => p.id === DEFAULT_PANEL) ? DEFAULT_PANEL : panels[0]?.id);
-  const show = () => {
+
+  function groupName(panel) {
+    return GROUP_OF_PANEL[panel.id] || GROUP_OF_REGION[panel.region] || placeName(panel.region);
+  }
+  /** "History of the Baltic States (Estonia · Latvia)" → "Baltic States". */
+  const shortTitle = title => title.replace(/^History of (the )?/, '').replace(/\s*\(.*\)\s*$/, '') || title;
+
+  function pickerHtml(list) {
+    const groups = new Map();
+    for (const panel of list) {
+      const name = groupName(panel);
+      if (!groups.has(name)) groups.set(name, []);
+      groups.get(name).push({ id: panel.id, label: shortTitle(panel.title) });
+    }
+    return [...groups.keys()].sort().map(name => `<optgroup label="${esc(name)}">${
+      groups.get(name).sort((a, b) => a.label.localeCompare(b.label))
+        .map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')
+    }</optgroup>`).join('');
+  }
+
+  async function show() {
     const id = current();
+    shown = id;
     picker.value = id;
-    showPanel(id, panels);
-  };
-  picker.addEventListener('change', () => {
-    history.pushState(null, '', `/history/?panel=${picker.value}`);
-    show();
-  });
-  addEventListener('popstate', show);
-  show();
-}
-
-function groupName(panel) {
-  return GROUP_OF_PANEL[panel.id] || GROUP_OF_REGION[panel.region] || placeName(panel.region);
-}
-
-/** "History of the Baltic States (Estonia · Latvia)" → "Baltic States". */
-function shortTitle(title) {
-  return title.replace(/^History of (the )?/, '').replace(/\s*\(.*\)\s*$/, '') || title;
-}
-
-function pickerHtml(panels) {
-  const groups = new Map();
-  for (const panel of panels) {
-    const name = groupName(panel);
-    if (!groups.has(name)) groups.set(name, []);
-    groups.get(name).push({ id: panel.id, label: shortTitle(panel.title) });
-  }
-  return [...groups.keys()].sort().map(name => `<optgroup label="${esc(name)}">${
-    groups.get(name).sort((a, b) => a.label.localeCompare(b.label))
-      .map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('')
-  }</optgroup>`).join('');
-}
-
-async function showPanel(id, panels) {
-  const body = document.getElementById('panel-body');
-  const title = document.getElementById('panel-title');
-  shownPanel = id;
-  body.innerHTML = '<p class="state">Loading…</p>';
-
-  if (!panels.some(p => p.id === id)) {
-    title.textContent = 'Panel not found';
-    document.title = 'Panel not found — Anagnosis';
-    body.innerHTML = `<p>No history panel has the id “${esc(id)}”. Choose one above, or <a href="/history/">open the first panel</a>.</p>`;
-    return;
+    sel.hover = sel.pinned = null; sel.notes = false;
+    view = null; svg.innerHTML = ''; panelBox.hidden = true; $('legend').innerHTML = ''; notesBtn.hidden = true;
+    if (!panels.some(p => p.id === id)) {
+      $('title').textContent = 'Panel not found';
+      document.title = 'Panel not found — Anagnosis';
+      status.hidden = false;
+      status.innerHTML = `No panel “${esc(id)}”. <a href="/history/">Open the first panel</a>`;
+      return;
+    }
+    say('Loading…');
+    let panel;
+    try {
+      const [region, name] = id.split('/');
+      panel = await cachedFetch(`/api/panel/${encodeURIComponent(region)}/${encodeURIComponent(name)}`);
+      if (!peopleNames && hasPeople(panel)) {
+        const nodes = await cachedFetch('/api/taxonomy/ethnicity').catch(() => []);
+        peopleNames = new Map(nodes.map(n => [n.id, n.name]));
+      }
+    } catch {
+      if (shown === id) { $('title').textContent = 'History'; renderLoadError(status, 'This panel'); }
+      return;
+    }
+    if (shown !== id) return;
+    say('');
+    $('title').textContent = panel.title;
+    document.title = `${panel.title} — Anagnosis`;
+    view = layout(panel);
+    notesBtn.hidden = !panel.footnotes?.length;
+    notesBtn.textContent = `Notes ${panel.footnotes?.length || ''}`.trim();
+    notesBtn.setAttribute('aria-expanded', 'false');
+    legend();
+    build();
+    fit(true);
   }
 
-  let panel;
-  try {
-    const [region, name] = id.split('/');
-    panel = await cachedFetch(`/api/panel/${encodeURIComponent(region)}/${encodeURIComponent(name)}`);
-  } catch {
-    title.textContent = 'History';
-    document.title = 'History — Anagnosis';
-    renderLoadError(body, 'This panel');
-    return;
-  }
-  if (shownPanel !== id) return; // a later choice has taken over
-  title.textContent = panel.title;
-  document.title = `${panel.title} — Anagnosis`;
-  body.innerHTML = panelHtml(panel);
-  watchColumns(body.querySelector('.panel-frame'), panel.title);
-}
+  const entriesOf = cell => cell.stack || cell.split || [cell];
+  const hasPeople = panel => panel.rows.some(r => (r.cells || []).some(c => entriesOf(c).some(e => e.ethnicity)));
+  const kindOf = e => (e.polity && polities.has(e.polity) ? 'entry' : e.ethnicity ? 'people' : 'label');
 
-/**
- * The table flows at full page height and scrolls only sideways. The head strip
- * follows the sideways scroll, and a note in it counts the columns still off
- * screen, so a narrow screen never reads as the whole table.
- */
-function watchColumns(frame, title) {
-  const scroller = frame.querySelector('.panel-scroll');
-  const headScroll = frame.querySelector('.panel-head-scroll');
-  const more = frame.querySelector('.panel-more');
-  const heads = [...headScroll.querySelectorAll('.panel-head:not(.era-head)')];
-  const update = () => {
-    headScroll.scrollLeft = scroller.scrollLeft;
-    const box = scroller.getBoundingClientRect();
-    const eraWidth = headScroll.querySelector('.era-head')?.offsetWidth || 0;
-    frame.style.setProperty('--era-edge', `${eraWidth}px`);
-    const before = heads.filter(h => h.getBoundingClientRect().left < box.left + eraWidth - 2).length;
-    const after = heads.filter(h => h.getBoundingClientRect().right > box.right + 2).length;
-    frame.classList.toggle('more-right', after > 0);
-    frame.classList.toggle('more-left', before > 0);
-    more.hidden = !after && !before;
-    const parts = [];
-    if (before) parts.push(`← ${before} ${before === 1 ? 'column' : 'columns'}`);
-    if (after) parts.push(`${after} more ${after === 1 ? 'column' : 'columns'} →`);
-    more.textContent = parts.join(' · ');
-    scroller.setAttribute('aria-label', after || before
-      ? `${title}, ${heads.length} columns, scrolls sideways` : `${title}, ${heads.length} columns`);
-  };
-  scroller.addEventListener('scroll', update, { passive: true });
-  columnWatch = update;
-  update();
-  document.fonts?.ready.then(update);
-  watchEra(frame);
-}
+  // ── Layout: the panel grid, in world units (x: slots, y: weighted rows) ────────────────────────────
 
-/** The era head names the era at the top of the window, since era cells can be taller than it. */
-let eraWatch = null;
-function watchEra(frame) {
-  const label = frame.querySelector('.era-head .cell-text');
-  if (eraWatch) removeEventListener('scroll', eraWatch);
-  if (!label) return;
-  const heading = label.textContent;
-  const strip = frame.querySelector('.panel-head-strip');
-  const eras = [...frame.querySelectorAll('.panel-scroll .era-cell')];
-  let queued = false;
-  eraWatch = () => {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      const line = strip.getBoundingClientRect().bottom;
-      const era = eras.find(cell => {
-        const box = cell.getBoundingClientRect();
-        return box.top < line && box.bottom > line;
-      });
-      const hidden = era && era.getBoundingClientRect().top < line - 4;
-      label.textContent = hidden ? era.textContent : heading;
-      label.parentElement.classList.toggle('era-current', Boolean(hidden));
+  function layout(panel) {
+    const eraCol = panel.columns.find(c => c.type === 'era');
+    const cols = panel.columns.filter(c => c.type !== 'era');
+    const lanes = [];
+    let s = 0;
+    for (const c of cols) { lanes.push({ name: c.name, x0: s, x1: s + whole(c.slots) }); s += whole(c.slots); }
+    const slots = s, nRows = panel.rows.length;
+
+    // Place cells as the table did: a cell takes the next slot not held by a rowspan from above.
+    const taken = {}, cells = [];
+    panel.rows.forEach((row, r) => {
+      let slot = 0;
+      for (const cell of row.cells || []) {
+        while (taken[r]?.[slot]) slot++;
+        const cs = whole(cell.span), rs = Math.min(whole(cell.rowspan), nRows - r);
+        for (let rr = r; rr < r + rs; rr++) { taken[rr] ??= {}; for (let c = slot; c < slot + cs; c++) taken[rr][c] = true; }
+        cells.push({ cell, r, rs, x0: slot, x1: Math.min(slot + cs, Math.max(slots, slot + 1)) });
+        slot += cs;
+      }
     });
-  };
-  addEventListener('scroll', eraWatch, { passive: true });
-  eraWatch();
-}
 
-function itemHtml(item) {
-  const entry = item.polity ? polityNames.get(item.polity) : undefined;
-  const label = item.label || entry || humanize(item.polity);
-  const text = entry
-    ? `<a href="/polity/?id=${encodeURIComponent(item.polity)}">${esc(label)}</a>`
-    : esc(label || '—');
-  return `<div class="cell-text">${text}${item.note ? `<span class="cell-note">${esc(item.note)}</span>` : ''}</div>`;
-}
-
-/** Panels are hand-written; only a positive whole number reaches a style attribute. */
-const whole = value => (Number.isInteger(value) && value > 0 ? value : 1);
-
-const linkedClass = item => (item.polity && polityNames.has(item.polity) ? 'linked' : '');
-
-function panelHtml(panel) {
-  const eraColumn = panel.columns.find(c => c.type === 'era');
-  const columns = panel.columns.filter(c => c.type !== 'era');
-  const slots = columns.reduce((sum, c) => sum + whole(c.slots), 0);
-  const eraOffset = eraColumn ? 1 : 0;
-
-  // A row starts a new era when its era label differs from the one before.
-  const eraStarts = new Set();
-  let previousEra = null;
-  panel.rows.forEach((row, i) => {
-    if (row.era?.label && row.era.label !== previousEra) {
-      if (previousEra !== null) eraStarts.add(i);
-      previousEra = row.era.label;
+    // A row is as tall as its most crowded stack needs; heights are room for names, not durations.
+    const need = new Array(nRows).fill(1);
+    for (const c of cells) {
+      if (!c.cell.stack) continue;
+      const per = c.cell.stack.length / c.rs;
+      for (let rr = c.r; rr < c.r + c.rs; rr++) need[rr] = Math.max(need[rr], per);
     }
-  });
+    const rowTop = [0];
+    for (let r = 0; r < nRows; r++) rowTop.push(rowTop[r] + need[r]);
 
-  // taken[row][slot] marks a slot already owned by a cell spanning down from above.
-  const taken = {};
-  const take = (row, slot, rowSpan, colSpan) => {
-    for (let r = row; r < row + rowSpan; r++) {
-      taken[r] ??= {};
-      for (let c = slot; c < slot + colSpan; c++) taken[r][c] = true;
+    const eras = [];
+    if (eraCol) panel.rows.forEach((row, r) => {
+      if (row.era?.label) eras.push({ label: row.era.label, r0: r, r1: Math.min(r + whole(row.era.rowspan), nRows) });
+    });
+    const eraAt = r => eras.find(e => r >= e.r0 && r < e.r1)?.label;
+
+    const items = [];
+    for (const c of cells) {
+      const list = entriesOf(c.cell), y0 = rowTop[c.r], y1 = rowTop[c.r + c.rs], n = list.length;
+      const laneNames = lanes.filter(l => l.x0 < c.x1 && l.x1 > c.x0).map(l => l.name);
+      list.forEach((e, j) => {
+        const box = c.cell.split
+          ? { x0: c.x0 + (c.x1 - c.x0) * j / n, x1: c.x0 + (c.x1 - c.x0) * (j + 1) / n, y0, y1 }
+          : { x0: c.x0, x1: c.x1, y0: y0 + (y1 - y0) * j / n, y1: y0 + (y1 - y0) * (j + 1) / n };
+        const entry = e.polity ? polities.get(e.polity) : undefined;
+        items.push(Object.assign(box, {
+          e, kind: kindOf(e), entry, lanes: laneNames, era: eraAt(c.r),
+          name: e.label || entry?.name || humanize(e.polity) || '—',
+        }));
+      });
     }
-  };
-
-  // The column heads are their own grid, so they can stay in view while the page scrolls.
-  let head = '';
-  if (eraColumn) head += `<div class="panel-head era-head" style="grid-column:1;grid-row:1"><span class="cell-text">${esc(eraColumn.name)}</span></div>`;
-  let at = 1 + eraOffset;
-  for (const column of columns) {
-    head += `<div class="panel-head" style="grid-column:${at}/span ${whole(column.slots)};grid-row:1"><span class="cell-text">${esc(column.name)}</span></div>`;
-    at += whole(column.slots);
+    items.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+    items.forEach((it, i) => { it.i = i; });
+    return { panel, items, lanes, eras, slots, rowTop, total: rowTop[nRows], hasEra: Boolean(eraCol) };
   }
 
-  let html = '';
+  function legend() {
+    const kinds = new Set(view.items.map(i => i.kind));
+    const rows = [['entry', 'Polity entry'], ['people', 'People'], ['label', 'Label / no entry']].filter(([k]) => kinds.has(k))
+      .map(([k, word]) => `<div><i class="${KIND[k].glow ? 'glow' : ''}" style="--c:${KIND[k].stroke};--f:${KIND[k].fill}"></i>${word}</div>`);
+    if (view.eras.length) rows.push(`<div><i class="band" style="--c:#6f7f9c"></i>Era boundary</div>`);
+    $('legend').innerHTML = rows.join('');
+  }
 
-  panel.rows.forEach((row, rowIndex) => {
-    const gridRow = rowIndex + 1;
-    const start = eraStarts.has(rowIndex) ? 'era-start' : '';
+  // ── Camera: world → screen. Base scale keeps lanes and rows readable; zoom multiplies it. ──────────
 
-    if (eraColumn && row.era?.label) {
-      html += `<div class="era-cell ${start}" style="grid-column:1;grid-row:${gridRow}/span ${whole(row.era.rowspan)}"><span class="cell-text">${esc(row.era.label)}</span></div>`;
+  const geom = () => {
+    const W = svg.clientWidth, H = svg.clientHeight, narrow = W < 640;
+    const left = view.hasEra ? (narrow ? 72 : 112) : 8, top = 26;
+    const ux = Math.max((W - left - 8) / view.slots, narrow ? 104 : 120);
+    const uy = Math.max((H - top - 8) / view.total, 21);
+    return { W, H, left, top, ux: ux * cam.s, uy: uy * cam.s, bx: ux, by: uy };
+  };
+  const sx = (g, x) => g.left + x * g.ux - cam.px;
+  const sy = (g, y) => g.top + y * g.uy - cam.py;
+
+  function clampCam(g) {
+    // At full scroll the last rows stop above the legend, which sits over the bottom of the stage.
+    const lg = $('legend'), under = lg.offsetParent && lg.childElementCount ? g.H - lg.offsetTop + 4 : 0;
+    const spanX = view.slots * g.ux, spanY = view.total * g.uy + under, viewX = g.W - g.left - 8, viewY = g.H - g.top - 8;
+    cam.px = spanX <= viewX ? -(viewX - spanX) / 2 : Math.max(0, Math.min(cam.px, spanX - viewX));
+    cam.py = spanY <= viewY ? 0 : Math.max(0, Math.min(cam.py, spanY - viewY));
+  }
+  function minScale() {
+    const g = geom();
+    return Math.min(1, (g.W - g.left - 8) / (view.slots * g.bx), (g.H - g.top - 8) / (view.total * g.by));
+  }
+  function zoomAt(factor, mx, my) {
+    if (!view) return;
+    const before = geom();
+    const wx = (mx - before.left + cam.px) / before.ux, wy = (my - before.top + cam.py) / before.uy;
+    cam.s = Math.max(minScale(), Math.min(10, cam.s * factor));
+    const g = geom();
+    cam.px = before.left + wx * g.ux - mx; cam.py = before.top + wy * g.uy - my;
+    clampCam(g); draw();
+  }
+  function fit(initial) {
+    if (!view) return;
+    cam.s = initial ? 1 : minScale(); cam.px = 0; cam.py = 0;
+    clampCam(geom()); draw();
+  }
+  /** Moves the camera the least distance that brings an item fully into view. */
+  function reveal(it) {
+    const g = geom();
+    const x0 = sx(g, it.x0), x1 = sx(g, it.x1), y0 = sy(g, it.y0), y1 = sy(g, it.y1);
+    if (x0 < g.left) cam.px -= g.left - x0 + 8; else if (x1 > g.W - 8) cam.px += Math.min(x1 - g.W + 8, x0 - g.left - 8);
+    if (y0 < g.top) cam.py -= g.top - y0 + 8; else if (y1 > g.H - 8) cam.py += Math.min(y1 - g.H + 40, y0 - g.top - 8);
+    clampCam(g); draw();
+  }
+
+  function wireCamera() {
+    let drag = null;
+    const pts = new Map();
+    svg.addEventListener('wheel', ev => {
+      if (!view) return;
+      ev.preventDefault();
+      // Wheel scrolls the eras; ctrl + wheel (and a trackpad pinch) zooms.
+      if (!ev.ctrlKey && !ev.metaKey) {
+        const step = ev.deltaMode === 1 ? 16 : 1;
+        cam.px += (ev.shiftKey ? ev.deltaY : ev.deltaX) * step; cam.py += (ev.shiftKey ? 0 : ev.deltaY) * step;
+        clampCam(geom()); draw(); return;
+      }
+      const r = svg.getBoundingClientRect();
+      zoomAt(Math.exp(-ev.deltaY * 0.01), ev.clientX - r.left, ev.clientY - r.top);
+    }, { passive: false });
+    svg.addEventListener('pointerdown', ev => {
+      pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      drag = { x: ev.clientX, y: ev.clientY, px: cam.px, py: cam.py, moved: false, dist: null };
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; drag.dist = Math.hypot(a.x - b.x, a.y - b.y); }
+    });
+    svg.addEventListener('pointermove', ev => {
+      if (!drag || !view) return;
+      pts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pts.size === 2 && drag.dist) {
+        const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), r = svg.getBoundingClientRect();
+        zoomAt(d / drag.dist, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+        drag.dist = d; drag.moved = true; return;
+      }
+      const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      if (!drag.moved) { drag.moved = true; svg.setPointerCapture(ev.pointerId); svg.classList.add('dragging'); }
+      cam.px = drag.px - dx; cam.py = drag.py - dy;
+      clampCam(geom()); draw();
+    });
+    const end = ev => {
+      pts.delete(ev.pointerId);
+      if (drag?.moved) svg.dataset.dragged = '1';
+      if (!pts.size) { drag = null; svg.classList.remove('dragging'); }
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    svg.addEventListener('click', ev => {
+      if (svg.dataset.dragged) { delete svg.dataset.dragged; return; }
+      if (!ev.target.closest('.item') && (sel.pinned || sel.notes)) { sel.pinned = null; sel.notes = false; paintPanel(); draw(); }
+    });
+    const mid = () => [svg.clientWidth / 2, svg.clientHeight / 2];
+    $('zoom-in').addEventListener('click', () => zoomAt(1.5, ...mid()));
+    $('zoom-out').addEventListener('click', () => zoomAt(1 / 1.5, ...mid()));
+    $('zoom-fit').addEventListener('click', () => fit(false));
+    addEventListener('keydown', ev => {
+      if (ev.key === 'Escape' && (sel.pinned || sel.notes)) { sel.pinned = null; sel.notes = false; paintPanel(); draw(); }
+    });
+    addEventListener('resize', () => { if (view) { clampCam(geom()); draw(); } });
+    document.fonts?.ready.then(() => view && draw());
+  }
+
+  // ── Drawing ──────────────────────────────────────────────────────────────────────────────────────
+
+  let layers = null;
+  /** Builds one focusable element per entry; draw() only moves them. */
+  function build() {
+    svg.innerHTML = '';
+    const defs = el('defs', {}, svg);
+    const f = el('filter', { id: 'glow', x: '-20%', y: '-40%', width: '140%', height: '180%' }, defs);
+    el('feGaussianBlur', { stdDeviation: 3 }, f);
+    layers = { bg: el('g', {}, svg), items: el('g', {}, svg), heads: el('g', {}, svg) };
+    for (const it of view.items) {
+      const k = KIND[it.kind];
+      const linked = it.kind === 'entry';
+      const g = el(linked ? 'a' : 'g', { class: 'item', tabindex: 0, role: linked ? 'link' : 'button',
+        'aria-label': [it.name, it.e.note].filter(Boolean).join(', ') }, layers.items);
+      if (linked) g.setAttribute('href', `/polity/?id=${encodeURIComponent(it.e.polity)}`);
+      it.glow = k.glow ? el('rect', { rx: 7, fill: 'none', stroke: k.stroke, 'stroke-width': 4, opacity: 0.7, filter: 'url(#glow)' }, g) : null;
+      it.box = el('rect', { class: 'box', rx: 7, fill: k.fill, stroke: k.stroke, 'stroke-width': 1 }, g);
+      it.t1 = el('text', { 'font-size': 12.5, fill: k.text, 'font-family': FONT, 'font-weight': linked ? 500 : 400 }, g);
+      it.t2 = el('text', { 'font-size': 11, fill: '#8f9bb0', 'font-family': FONT }, g);
+      it.g = g;
+      g.addEventListener('pointerenter', () => { sel.hover = it; paintPanel(); draw(); });
+      g.addEventListener('pointerleave', () => { if (sel.hover === it) { sel.hover = null; paintPanel(); draw(); } });
+      g.addEventListener('focus', () => { sel.hover = it; reveal(it); paintPanel(); });
+      g.addEventListener('blur', () => { if (sel.hover === it) { sel.hover = null; paintPanel(); draw(); } });
+      g.addEventListener('click', ev => {
+        // A mouse click pins the entry; Enter on a polity entry follows its link.
+        if (ev.detail === 0 && linked) return;
+        ev.preventDefault();
+        if (svg.dataset.dragged) return;
+        sel.pinned = sel.pinned === it ? null : it; sel.notes = false;
+        paintPanel(); draw();
+      });
+      g.addEventListener('keydown', ev => {
+        if (!linked && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); sel.pinned = sel.pinned === it ? null : it; sel.notes = false; paintPanel(); draw(); }
+      });
+    }
+  }
+
+  /** Cuts a name to the width it has, by whole characters. */
+  function fitText(text, size, weight, w) {
+    if (tw(text, size, weight) <= w) return text;
+    let lo = 0, hi = text.length;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (tw(text.slice(0, m) + '…', size, weight) <= w) lo = m; else hi = m - 1; }
+    return lo >= 3 ? text.slice(0, lo).trimEnd() + '…' : '';
+  }
+
+  /** Screen boxes that labels must stay clear of: legend, panel, zoom buttons. */
+  function occluders() {
+    const base = svg.getBoundingClientRect();
+    return ['legend', 'panel', 'zoom'].map($).filter(n => !n.hidden && n.offsetParent && n.childElementCount)
+      .map(n => { const r = n.getBoundingClientRect(); return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height }; })
+      .filter(r => r.w && r.h);
+  }
+
+  let queued = false;
+  function draw() {
+    if (!view || queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; paint(); });
+  }
+
+  function paint() {
+    const g = geom();
+    if (!g.W || !g.H) return;
+    const { bg, heads } = layers;
+    bg.innerHTML = ''; heads.innerHTML = '';
+    const plotR = g.W - 8, plotB = Math.min(g.H, sy(g, view.total));
+    const x0 = Math.max(g.left, sx(g, 0)), x1 = Math.min(plotR, sx(g, view.slots));
+
+    // Era bands: alternate shading, a boundary line at each era start.
+    view.eras.forEach((era, i) => {
+      const a = sy(g, view.rowTop[era.r0]), b = sy(g, view.rowTop[era.r1]);
+      if (b < g.top || a > g.H) return;
+      if (i % 2) el('rect', { x: x0, y: Math.max(a, g.top), width: Math.max(0, x1 - x0), height: Math.max(0, Math.min(b, g.H) - Math.max(a, g.top)), fill: 'rgba(143,170,220,.035)' }, bg);
+      if (i && a >= g.top) el('line', { x1: 0, x2: x1, y1: a, y2: a, stroke: '#6f7f9c', 'stroke-opacity': 0.55, 'stroke-dasharray': '4 4' }, bg);
+    });
+    // Lane tracks: a faint rule between lanes.
+    for (const lane of view.lanes.slice(1)) {
+      const x = sx(g, lane.x0);
+      if (x > g.left && x < plotR) el('line', { x1: x, x2: x, y1: g.top, y2: plotB, stroke: 'rgba(143,170,220,.12)' }, bg);
     }
 
-    let slot = 0;
-    for (const cell of row.cells || []) {
-      while (taken[rowIndex]?.[slot]) slot++;
-      const colSpan = whole(cell.span);
-      const rowSpan = whole(cell.rowspan);
-      const position = `grid-column:${slot + 1 + eraOffset}/span ${colSpan};grid-row:${gridRow}/span ${rowSpan}`;
-      take(rowIndex, slot, rowSpan, colSpan);
-      slot += colSpan;
+    // Entries.
+    const active = sel.pinned || sel.hover;
+    const twin = active?.e.polity && active.kind === 'entry' ? active.e.polity : null;
+    const occ = occluders();
+    const pad = 3;
+    for (const it of view.items) {
+      const ax = sx(g, it.x0) + pad, bx = sx(g, it.x1) - pad, ay = sy(g, it.y0) + pad, by = sy(g, it.y1) - pad;
+      const w = Math.max(1, bx - ax), h = Math.max(1, by - ay);
+      // Off-screen entries stay in place (the SVG clips them) so Tab still reaches every one.
+      const off = bx < g.left || ax > g.W || by < g.top || ay > g.H;
+      const on = it === active, same = twin && it.e.polity === twin;
+      for (const r of [it.box, it.glow].filter(Boolean)) { r.setAttribute('x', ax); r.setAttribute('y', ay); r.setAttribute('width', w); r.setAttribute('height', h); }
+      it.box.setAttribute('stroke', on || same ? '#ffffff' : KIND[it.kind].stroke);
+      it.box.setAttribute('stroke-width', on ? 2 : same ? 1.5 : 1);
+      it.g.style.opacity = active && !on && !same ? 0.55 : 1;
 
-      if (cell.stack) {
-        html += `<div class="cell cell-stack ${start}" style="${position}">${cell.stack.map(item => `<div class="${linkedClass(item)}">${itemHtml(item)}</div>`).join('')}</div>`;
-      } else if (cell.split) {
-        html += `<div class="cell cell-split ${start}" style="${position}">${cell.split.map(item => `<div class="${linkedClass(item)}">${itemHtml(item)}</div>`).join('')}</div>`;
-      } else {
-        html += `<div class="cell ${linkedClass(cell)} ${start}" style="${position}">${itemHtml(cell)}</div>`;
+      // Name inside the box when it fits; the note underneath when there is room for it.
+      const tx = Math.max(ax + 6, g.left + 6), room = bx - 6 - tx;
+      const lines = h >= 33 && it.e.note ? 2 : 1;
+      const top = ay + (h - (lines === 2 ? 28 : 13)) / 2 + 11;
+      const weight = it.kind === 'entry' ? 500 : 400;
+      let name = off || h < 14 || top < g.top + 8 ? '' : fitText(it.name, 12.5, weight, room);
+      let note = name && lines === 2 ? fitText(it.e.note, 11, 400, room) : '';
+      // Only the text's own measured box must clear the legend, panel and zoom buttons.
+      const textW = Math.max(name ? tw(name, 12.5, weight) : 0, note ? tw(note, 11) : 0);
+      if (name && occ.some(o => hit(o, { x: tx, y: top - 11, w: Math.min(room, textW), h: note ? 28 : 14 }))) name = note = '';
+      it.t1.textContent = name; it.t1.setAttribute('x', tx); it.t1.setAttribute('y', top);
+      it.t2.textContent = note; it.t2.setAttribute('x', tx); it.t2.setAttribute('y', top + 15);
+    }
+
+    // Lane heads, sticky along the top.
+    el('rect', { x: 0, y: 0, width: g.W, height: g.top, fill: 'rgba(7,10,16,.88)' }, heads);
+    el('line', { x1: 0, x2: g.W, y1: g.top - 0.5, y2: g.top - 0.5, stroke: '#1f2838' }, heads);
+    for (const lane of view.lanes) {
+      const a = Math.max(sx(g, lane.x0), g.left) + 6, b = Math.min(sx(g, lane.x1), plotR) - 6;
+      if (b - a < 20) continue;
+      el('text', { x: a, y: 17, 'font-size': 12, 'font-weight': 500, fill: '#c3cbd9', 'font-family': FONT, 'letter-spacing': '.02em' }, heads)
+        .textContent = fitText(lane.name, 12, 500, b - a);
+    }
+    // Era names, sticky along the left: each stays in view while its band is.
+    if (view.hasEra) {
+      el('rect', { x: 0, y: g.top, width: g.left - 4, height: g.H - g.top, fill: 'rgba(7,10,16,.88)' }, heads);
+      el('line', { x1: g.left - 4.5, x2: g.left - 4.5, y1: g.top, y2: g.H, stroke: '#1f2838' }, heads);
+      for (const era of view.eras) {
+        const a = sy(g, view.rowTop[era.r0]), b = Math.min(sy(g, view.rowTop[era.r1]), g.H);
+        if (b < g.top + 16 || a > g.H) continue;
+        const lines = wrap(era.label, 11.5, g.left - 14, Math.max(1, Math.floor((b - Math.max(a, g.top) - 6) / 15)));
+        const y = Math.max(a, g.top) + 15;
+        if (occ.some(o => hit(o, { x: 0, y: y - 12, w: g.left, h: lines.length * 15 }))) continue;
+        const t = el('text', { x: 6, y, 'font-size': 11.5, fill: '#a7b0c0', 'font-family': FONT }, heads);
+        lines.forEach((line, i) => { el('tspan', { x: 6, dy: i ? 15 : 0 }, t).textContent = line; });
       }
     }
-  });
+  }
 
-  const eraTrack = eraColumn ? 'var(--era) ' : '';
-  const minWidth = `calc(${eraColumn ? 'var(--era) + ' : ''}${slots} * var(--slot))`;
-  const notes = panel.footnotes?.length
-    ? `<h2>Notes</h2><ul class="panel-notes measure">${panel.footnotes.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '';
+  /** Word-wraps a label into at most `max` lines of width `w`; the last line is cut if needed. */
+  function wrap(text, size, w, max) {
+    const words = text.split(/\s+/), lines = [];
+    let line = '';
+    for (const word of words) {
+      const next = line ? `${line} ${word}` : word;
+      if (tw(next, size) <= w || !line) line = next; else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    if (lines.length > max) { const kept = lines.slice(0, max); kept[max - 1] = fitText(lines.slice(max - 1).join(' ') + ' …', size, 400, w) || '…'; return kept; }
+    return lines.map(l => fitText(l, size, 400, w) || l.slice(0, 2));
+  }
 
-  const grid = `grid-template-columns:${eraTrack}repeat(${slots},minmax(var(--slot),1fr));min-width:${minWidth}`;
-  return `<div class="panel-frame">
-      <div class="panel-head-strip">
-        <div class="panel-head-scroll"><div class="panel-grid" style="${grid}">${head}</div></div>
-        <p class="panel-more" hidden></p>
-      </div>
-      <div class="panel-scroll" tabindex="0" role="region" aria-label="${esc(panel.title)}">
-        <div class="panel-grid" style="${grid}">${html}</div>
-      </div>
-    </div>${notes}`;
-}
+  // ── Side panel: key: value lines for the entry in hand, or the panel's notes ──────────────────────
+
+  function paintPanel() {
+    notesBtn.setAttribute('aria-expanded', String(sel.notes));
+    if (sel.notes && view?.panel.footnotes?.length) {
+      panelBox.innerHTML = `<h2>Notes</h2><ul>${view.panel.footnotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
+      panelBox.hidden = false; return;
+    }
+    const it = sel.pinned || sel.hover;
+    if (!it) { panelBox.hidden = true; return; }
+    const out = [`<h2>${esc(it.name)}</h2>`];
+    out.push(kv(it.lanes.length > 1 ? 'Lanes' : 'Lane', esc(it.lanes.join(' · '))));
+    if (it.era) out.push(kv('Era', esc(it.era)));
+    if (it.e.note) out.push(kv('Note', esc(it.e.note)));
+    if (it.kind === 'entry') {
+      if (it.entry.name !== it.name) out.push(kv('Entry', esc(it.entry.name)));
+      out.push(kv('Entry years', esc(spanText(it.entry))));
+      out.push(`<a class="go" href="/polity/?id=${encodeURIComponent(it.e.polity)}">Open entry →</a>`);
+    } else if (it.kind === 'people') {
+      out.push(kv('People', esc(peopleNames?.get(it.e.ethnicity) || humanize(it.e.ethnicity))));
+    }
+    panelBox.innerHTML = out.join('');
+    panelBox.hidden = false;
+  }
+})();
