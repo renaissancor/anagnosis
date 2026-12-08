@@ -1,13 +1,13 @@
 /**
- * Strata: time as height, on a map.
- * Each territory is a disc at its lat/lon on a flat equirectangular map. Above
- * it, time rises: one block per polity for each period it held that territory
- * (polity_territory through /api/territory), so the land stays put and rulers
- * layer. Years with no holder in the data are drawn as a dashed "no data yet"
- * line, not hidden. Decided claims (/api/claim, ink) are thick green arcs with
- * an arrowhead; computed candidates (/api/succession, pencil) stay hidden until
- * asked for and are always thin, dashed and grey.
- * Data comes only from /api/*; the base map is a vendored public-domain file.
+ * Strata: time as height, on a dark map.
+ * Each territory is a disc at its lat/lon on a flat equirectangular map, an approximate anchor and not a border.
+ * Above it, time rises: one block per polity for each period it held that territory (polity_territory through
+ * /api/territory), so the land stays put and rulers layer. A period that only repeats the polity's whole lifespan
+ * (polity_territory.md, TODO #13) is drawn hollow: the polity was there at some point, the years are not known.
+ * Years with no holder in the data are a dashed "no data yet" line, not hidden.
+ * Decided claims (/api/claim) are glowing arcs at their transfer year, coloured by transfer_mode as on /graph.html
+ * and /polity/. Computed candidates (/api/succession) stay hidden until asked for and are always thin dashed pencil,
+ * bowed to the other side. Data comes only from /api/*; the base map is a vendored public-domain backdrop.
  */
 import * as THREE from 'three';
 import { OrbitControls } from '/shared/vendor/three-OrbitControls.js';
@@ -25,23 +25,19 @@ const RANGE_MARGIN = 0.05;  // the default year range is the claims' (or the cho
 const MIN_BLOCK_PX = 3;     // a block is never drawn thinner than this on screen
 const MARGIN = 5;           // degrees around the columns when fitting a view
 
-const stage = document.getElementById('stage');
-const stateEl = document.getElementById('state');
-const labelsEl = document.getElementById('labels');
-const tip = document.getElementById('tip');
-const selectionSlip = document.getElementById('strata-selection');
-const claimSlip = document.getElementById('claim-slip');
-const statusEl = document.getElementById('status');
-const yearInput = document.getElementById('year');
-const yearOut = document.getElementById('year-out');
-const yearClear = document.getElementById('year-clear');
-const candidateBox = document.getElementById('candidates');
-const candidateKey = document.getElementById('candidate-key');
+/** Transfer mode colours and words, the same as /graph.html and /polity/. A kind, not a rank. */
+const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
+const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
+const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: '#7b8aa6', cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: '#5c86a3', axis: '#a7b0c0', night: '#070a10' };
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), stateEl = $('state'), labelsEl = $('labels'), tip = $('tip'), panel = $('panel');
+const yearInput = $('year'), yearOut = $('year-out'), yearClear = $('year-clear'), candButton = $('cand');
 const params = new URLSearchParams(location.search);
 
-const state = { year: null, selected: null, view: 'overview', openClaim: null, fullRange: false, hoverSeg: null };
+const state = { year: null, selected: null, lineage: null, view: 'overview', openClaim: null, fullRange: false, hoverSeg: null, candidates: false };
 const yOf = year => (year - model.y0) * YEAR_UNITS;
-const model = { y0: 0, columns: [], segments: [], segmentsByPolity: new Map(), claims: [], unplaced: [], polityById: new Map(), claimsByPolity: new Map() };
+const model = { y0: 0, columns: [], segments: [], segmentsByPolity: new Map(), claims: [], unplaced: [], polityById: new Map(), claimsByPolity: new Map(), unmapped: [] };
 
 init();
 
@@ -50,19 +46,18 @@ async function init() {
   try {
     [territories, polities, claims] = await Promise.all([cachedFetch('/api/territory'), cachedFetch('/api/polity'), cachedFetch('/api/claim')]);
   } catch {
-    renderLoadError(stateEl, 'The territories, polities and claims');
+    stateEl.textContent = 'The territories, polities and claims could not be loaded from the server.';
     return;
   }
   const land = await cachedFetch('/shared/vendor/ne_110m_land.geojson').catch(() => null);
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   } catch {
-    stateEl.className = 'state state-error';
     stateEl.textContent = 'This page draws in 3D with WebGL, which this browser has turned off or does not support.';
     return;
   }
-  stateEl.remove();
+  stateEl.textContent = '';
   buildModel(territories, polities, claims);
   start(renderer, land);
 }
@@ -82,7 +77,12 @@ function holdings(territory, polityById) {
       last.end = period.end === null ? null : Math.max(last.end, period.end);
     } else merged.push({ ...period });
   }
-  return merged.map(h => ({ ...h, to: h.end ?? NOW })).sort((a, b) => a.start - b.start || a.to - b.to);
+  return merged.map(h => {
+    const p = polityById.get(h.id);
+    // Lifespan only: the period repeats the polity's whole life, so the years held here are not known.
+    const whole = h.start === p.start && h.end === (p.end ?? null);
+    return { ...h, to: h.end ?? NOW, whole };
+  }).sort((a, b) => a.start - b.start || a.to - b.to);
 }
 
 function buildModel(territories, polities, claims) {
@@ -101,7 +101,7 @@ function buildModel(territories, polities, claims) {
   model.y0 = Math.floor((Number.isFinite(minYear) ? minYear : 0) / 500) * 500;
 
   for (const col of model.columns) {
-    // Greedy lanes: a holder takes the first lane free by its start year.
+    // Greedy lanes: a holder takes the first lane free by its start year. Lanes carry no meaning beyond that.
     const laneEnds = [];
     for (const s of col.spans) {
       let lane = laneEnds.findIndex(end => end <= s.start);
@@ -144,7 +144,7 @@ function buildModel(territories, polities, claims) {
 /**
  * Where a link between two polities is drawn: at a claim's transfer year, or
  * at the heir's start year when no year is given (computed candidates, or a
- * claim without one; `stand_in` says which). Pick the source and heir blocks
+ * claim without one; `standIn` says which). Pick the source and heir blocks
  * nearest that year, then prefer the same territory, then the nearest one.
  * Each end is clamped into its own block, so a claim with a gap rises from the
  * end of the source to the heir's block at the transfer year.
@@ -183,15 +183,20 @@ function lineage(polityId) {
   return out;
 }
 
+const nameOf = id => model.polityById.get(id)?.name || id;
+const kv = (k, v, cls = '') => `<p class="kv${cls ? ` ${cls}` : ''}"><b>${esc(k)}:</b> ${v}</p>`;
+const polityLink = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
+
 // ── Scene ───────────────────────────────────────────────────────────────────
 
 function start(renderer, land) {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 4000);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0); // the stage's night gradient shows through
   stage.prepend(renderer.domElement);
   renderer.domElement.setAttribute('role', 'img');
-  renderer.domElement.setAttribute('aria-label', 'Territories on a map with time rising above each; blocks are periods held and green arcs are decided claims of succession.');
+  renderer.domElement.setAttribute('aria-label', 'Territories on a map with time rising above each; blocks are periods held and glowing arcs are decided claims of succession.');
 
   const mats = makeMaterials();
   const xs = model.columns.map(c => c.x), zs = model.columns.map(c => c.z);
@@ -199,6 +204,7 @@ function start(renderer, land) {
   const centre = new THREE.Vector3((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
   // Whatever year range is shown stands this tall: half the map's width. Within a view the scale stays linear.
   const height = (bounds.maxX - bounds.minX) / 2;
+  const ARC_R = height * 0.0042; // claim tube radius: a share of the scene, so arcs read at any map width
 
   // The shown year range. Time objects are built once at YEAR_UNITS inside timeGroup, which is
   // stretched and shifted so range.lo sits on the ground and range.hi at `height`; two clipping
@@ -208,9 +214,7 @@ function start(renderer, land) {
   const clipLo = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const clipHi = new THREE.Plane(new THREE.Vector3(0, -1, 0), height);
   renderer.localClippingEnabled = true;
-  for (const key of ['held', 'heldDim', 'decided', 'decidedDim', 'edge', 'edgeDim', 'gap', 'gapDim', 'claim', 'claimDim', 'candidate', 'candidateDim', 'axis', 'plane', 'planeEdge']) {
-    mats[key].clippingPlanes = [clipLo, clipHi];
-  }
+  mats.clip([clipLo, clipHi]);
   let started = false; // refits wait until the first view is set
   const timeGroup = new THREE.Group();
   scene.add(timeGroup);
@@ -245,15 +249,14 @@ function start(renderer, land) {
   const blockEdges = new THREE.EdgesGeometry(blockGeo);
   for (const seg of model.segments) {
     const y0 = yOf(seg.start), y1 = yOf(seg.to);
-    const inset = y1 - y0 > 0.3 ? 0.03 : 0; // a hairline of paper between successive holders
+    const inset = y1 - y0 > 0.3 ? 0.03 : 0; // a hairline of night between successive holders
     const h = Math.max(y1 - y0 - 2 * inset, MIN_H);
     const decided = model.claimsByPolity.has(seg.id);
-    const mesh = new THREE.Mesh(blockGeo, decided ? mats.decided : mats.held);
+    const mesh = new THREE.Mesh(blockGeo, seg.whole ? mats.hollow : mats.held);
     mesh.scale.set(seg.col.laneWidth, h, seg.col.laneWidth);
     mesh.position.set(seg.x, y0 + inset + h / 2, seg.z);
     mesh.userData = { kind: 'segment', seg, decided };
-    const edges = new THREE.LineSegments(blockEdges, mats.edge);
-    mesh.add(edges);
+    mesh.add(new THREE.LineSegments(blockEdges, seg.whole ? mats.hollowEdge : mats.edge));
     timeGroup.add(mesh);
     segmentMeshes.push(mesh);
     pickables.push(mesh);
@@ -267,24 +270,28 @@ function start(renderer, land) {
     claimLayer.clear();
     claimObjects.length = 0;
     for (let i = pickables.length - 1; i >= 0; i--) if (pickables[i].userData.kind === 'claim') pickables.splice(i, 1);
-  for (const link of model.claims) {
-    const curve = linkCurve(link, centre, 1, wy);
-    const group = new THREE.Group();
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.13, 8), mats.claim);
-    const tangent = curve.getTangentAt(1);
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1, 12), mats.claim);
-    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
-    cone.position.copy(curve.getPointAt(1)).addScaledVector(tangent, -0.5);
-    // A wider, unseen tube takes the pointer, so a thin arc is easy to hover and click.
-    const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.5, 6), mats.hit);
-    group.add(tube, cone, hit);
-    group.userData = { kind: 'claim', link, mid: curve.getPointAt(0.5), parts: [tube, cone] };
-    tube.userData = cone.userData = hit.userData = group.userData;
-    claimLayer.add(group);
-    claimObjects.push(group);
-    pickables.push(hit, cone);
-  }
-    if (state.openClaim) state.openClaim = claimObjects.find(g => g.userData.link === state.openClaim.userData.link) || null;
+    for (const link of model.claims) {
+      const m = mats.mode(link.claim.transfer_mode);
+      const curve = linkCurve(link, centre, 1, wy, height * 0.07);
+      const group = new THREE.Group();
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, ARC_R, 8), m.core);
+      // Two wide, faint, additive tubes make the glow; they take no pointer.
+      const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, ARC_R * 2.6, 8), m.glow);
+      const haze = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, ARC_R * 5.5, 8), m.haze);
+      const tangent = curve.getTangentAt(1);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(ARC_R * 2.8, ARC_R * 7, 12), m.core);
+      cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      cone.position.copy(curve.getPointAt(1)).addScaledVector(tangent, -ARC_R * 3.5);
+      // A wider, unseen tube takes the pointer, so a thin arc is easy to hover and click.
+      const hit = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, ARC_R * 3.5, 6), mats.hit);
+      group.add(haze, glow, tube, cone, hit);
+      group.userData = { kind: 'claim', link, mid: curve.getPointAt(0.5), parts: { core: [tube, cone], glow, haze }, m, dim: false };
+      tube.userData = cone.userData = hit.userData = glow.userData = haze.userData = group.userData;
+      claimLayer.add(group);
+      claimObjects.push(group);
+      pickables.push(hit, cone);
+    }
+    if (state.openClaim?.userData.mid) state.openClaim = claimObjects.find(g => g.userData.link === state.openClaim.userData.link) || null;
   }
 
   // Year axis at the south-west corner, rebuilt for each range, and the year plane.
@@ -318,6 +325,7 @@ function start(renderer, land) {
 
   // ── Camera and views ──────────────────────────────────────────────────────
   const controls = new OrbitControls(camera, renderer.domElement);
+  controls.zoomToCursor = true;
   controls.addEventListener('change', requestRender);
   let viewHeight = 60;
   const timelineAzimuth = bestSideAzimuth(model.columns);
@@ -383,6 +391,16 @@ function start(renderer, land) {
   }
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 
+  function zoomBy(k) {
+    camera.zoom = Math.min(Math.max(camera.zoom * k, controls.minZoom || 0.2), 40);
+    camera.updateProjectionMatrix();
+    controls.update();
+    requestRender();
+  }
+  $('zoom-in').addEventListener('click', () => zoomBy(1.3));
+  $('zoom-out').addEventListener('click', () => zoomBy(1 / 1.3));
+  $('zoom-fit').addEventListener('click', () => setView(state.view));
+
   // ── Labels laid over the canvas ───────────────────────────────────────────
   const labels = [];
   function addLabel(cls, text, pos, priority) {
@@ -390,21 +408,24 @@ function start(renderer, land) {
     el.className = cls;
     el.textContent = text;
     labelsEl.append(el);
-    const label = { el, pos, priority, rank: 0, w: 0, h: 0 };
+    const label = { el, cls, pos, priority, rank: 0, w: 0, h: 0 };
     labels.push(label);
     return label;
   }
-  model.columns.forEach(c => addLabel('strata-label', placeName(c.id), new THREE.Vector3(c.x, 0, c.z + DISC_R), 0));
+  // Widths are measured after layout, never before the fonts and boxes exist.
+  const measure = list => requestAnimationFrame(() => { list.forEach(l => { l.el.hidden = false; l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }); requestRender(); });
+  model.columns.forEach(c => addLabel('l-place', placeName(c.id), new THREE.Vector3(c.x, 0, c.z + DISC_R), 0));
   let tickLabels = [];
   function rebuildTickLabels() {
     tickLabels.forEach(l => { l.el.remove(); labels.splice(labels.indexOf(l), 1); });
     // There is no year 0, so that tick is labelled and placed at 1 CE.
-    tickLabels = tickYears().map(y => addLabel('strata-tick', formatYear(y || 1), new THREE.Vector3(axisX - 0.8, wy(y || 1), axisZ), 1));
-    tickLabels.forEach(l => { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; });
+    tickLabels = tickYears().map(y => addLabel('l-tick', formatYear(y || 1), new THREE.Vector3(axisX - 0.8, wy(y || 1), axisZ), 1));
+    measure(tickLabels);
   }
-  const yearLabel = addLabel('strata-yearlabel', '', new THREE.Vector3(bounds.maxX, 0, bounds.maxZ), 0);
+  const yearLabel = addLabel('l-year', '', new THREE.Vector3(bounds.maxX, 0, bounds.maxZ), 0);
+  const claimLabel = addLabel('l-claim', '', new THREE.Vector3(), -2);
   let nameLabels = [];
-  labels.forEach(l => { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; });
+  measure([...labels]);
 
   function refreshNameLabels() {
     nameLabels.forEach(l => { l.el.remove(); labels.splice(labels.indexOf(l), 1); });
@@ -412,10 +433,13 @@ function start(renderer, land) {
     const seen = new Set();
     for (const mesh of segmentMeshes) {
       const { seg } = mesh.userData;
-      if (!mesh.userData.lit) continue;
+      const hovered = seg.id === state.hoverSeg;
+      if (!mesh.userData.lit && !hovered) continue;
       let pos;
-      if (state.year !== null) pos = new THREE.Vector3(seg.x, wy(state.year), seg.z);
-      else if (state.selected ? state.lineage.has(seg.id) || seg.id === state.hoverSeg : mesh.userData.decided || seg.id === state.hoverSeg) {
+      if (state.year !== null && !hovered) {
+        if (seg.whole) continue; // years not known here, so never named as present at the chosen year
+        pos = new THREE.Vector3(seg.x, wy(state.year), seg.z);
+      } else if (hovered || (state.selected ? state.lineage.has(seg.id) : mesh.userData.decided)) {
         // Mid-height of the part of the block inside the shown range.
         const lo = Math.max(seg.start, range.lo), hi = Math.min(seg.to, range.hi);
         if (lo > hi) continue;
@@ -425,13 +449,12 @@ function start(renderer, land) {
       if (seen.has(key)) continue;
       seen.add(key);
       pos.x += seg.col.laneWidth / 2;
-      const name = model.polityById.get(seg.id)?.name || seg.id;
       // Labels that collide give way by importance: the longer the held period, the more important.
-      const l = addLabel('strata-name', name, pos, seg.id === state.hoverSeg ? -1 : seg.id === state.selected ? 2 : 3);
+      const l = addLabel(hovered ? 'l-name hover' : 'l-name', nameOf(seg.id), pos, hovered ? -1 : seg.id === state.selected ? 2 : 3);
       l.rank = seg.to - seg.start;
-      l.w = l.el.offsetWidth; l.h = l.el.offsetHeight;
       nameLabels.push(l);
     }
+    measure(nameLabels);
   }
 
   const v3 = new THREE.Vector3();
@@ -442,17 +465,19 @@ function start(renderer, land) {
   // The year axis reads true only when the view looks along the ground; seen from above
   // or obliquely, depth would shift heights against it, so it is hidden there.
   const sideOn = () => Math.abs(camera.getWorldDirection(v3).y) < 0.2;
+  // Names never go under the panel, the legend or the zoom buttons: only the measured label box is tested.
+  const occluders = () => [panel, $('legend'), document.querySelector('.zoom')].filter(el => el && !el.hidden && el.offsetWidth)
+    .map(el => { const r = el.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x0: r.left - s.left, y0: r.top - s.top, x1: r.right - s.left, y1: r.bottom - s.top }; });
   function placeLabels() {
-    const taken = [];
+    const taken = occluders();
     const W = stage.clientWidth, H = stage.clientHeight;
     const showAxis = sideOn();
     for (const l of [...labels].sort((a, b) => a.priority - b.priority || b.rank - a.rank)) {
       const outside = l.pos.y < -0.01 || l.pos.y > height + 0.01;
-      if (outside || (l === yearLabel && state.year === null) || (l.el.className === 'strata-tick' && !showAxis)) { l.el.hidden = true; continue; }
+      if (outside || (l === yearLabel && state.year === null) || (l === claimLabel && !state.openClaim?.userData.mid) || (l.cls === 'l-tick' && !showAxis) || !l.w) { l.el.hidden = true; continue; }
       const p = toScreen(l.pos);
-      // Boxes roughly match each class's CSS transform, enough to stop overlaps.
-      const cls = l.el.className;
-      const box = cls === 'strata-tick' ? [p.x - l.w, p.y - l.h / 2] : cls === 'strata-name' ? [p.x + 6, p.y - l.h / 2] : cls === 'strata-yearlabel' ? [p.x + 6, p.y - l.h] : [p.x - l.w / 2, p.y + 6];
+      // Boxes match each class's CSS transform.
+      const box = l.cls === 'l-tick' ? [p.x - l.w, p.y - l.h / 2] : l.cls.startsWith('l-name') ? [p.x + 6, p.y - l.h / 2] : l.cls === 'l-year' ? [p.x + 6, p.y - l.h] : l.cls === 'l-claim' ? [p.x - l.w / 2, p.y - l.h - 8] : [p.x - l.w / 2, p.y + 6];
       const r = { x0: box[0], y0: box[1], x1: box[0] + l.w, y1: box[1] + l.h };
       const hit = !p.ok || r.x1 < 0 || r.x0 > W || r.y1 < 0 || r.y0 > H || taken.some(t => r.x0 < t.x1 && r.x1 > t.x0 && r.y0 < t.y1 && r.y1 > t.y0);
       l.el.hidden = hit;
@@ -461,7 +486,6 @@ function start(renderer, land) {
       l.el.style.left = `${p.x}px`;
       l.el.style.top = `${p.y}px`;
     }
-    if (state.openClaim) positionSlip(claimSlip, toScreen(state.openClaim.userData.mid));
   }
 
   // ── State → appearance ────────────────────────────────────────────────────
@@ -470,35 +494,57 @@ function start(renderer, land) {
   function applyState() {
     const sel = state.selected, lin = state.lineage, y = state.year;
     for (const mesh of segmentMeshes) {
-      const { seg, decided } = mesh.userData;
-      const lit = (!sel || lin.has(seg.id)) && (y === null || (seg.start <= y && y <= seg.to));
+      const { seg } = mesh.userData;
+      const inSel = !sel || lin.has(seg.id);
+      // A lifespan-only block never lights for a chosen year: its years on this territory are not known.
+      const lit = seg.whole ? inSel && y === null : inSel && (y === null || (seg.start <= y && y <= seg.to));
       mesh.userData.lit = lit;
-      mesh.material = decided ? (lit ? mats.decided : mats.decidedDim) : (lit ? mats.held : mats.heldDim);
-      mesh.children[0].material = lit ? mats.edge : mats.edgeDim;
+      mesh.userData.dim = !lit;
+      mesh.material = seg.whole ? (lit ? mats.hollow : mats.hollowDim) : (lit ? mats.held : mats.heldDim);
+      mesh.children[0].material = seg.whole ? (lit ? mats.hollowEdge : mats.hollowEdgeDim) : (lit ? mats.edge : mats.edgeDim);
     }
     for (const line of gapLines) {
       const g = line.userData.gap;
-      line.material = !sel && (y === null || (g.start <= y && y <= g.to)) ? mats.gap : mats.gapDim;
+      const lit = !sel && (y === null || (g.start <= y && y <= g.to));
+      line.userData.dim = !lit;
+      line.material = lit ? mats.gap : mats.gapDim;
     }
     for (const group of claimObjects) {
-      const { link } = group.userData;
-      const lit = !sel || (lin.has(link.claim.source_id) && lin.has(link.claim.heir_polity_id));
-      group.userData.parts.forEach(m => { m.material = lit ? mats.claim : mats.claimDim; });
+      const d = group.userData;
+      const lit = !sel || (lin.has(d.link.claim.source_id) && lin.has(d.link.claim.heir_polity_id));
+      const open = state.openClaim === group;
+      const quiet = !!state.openClaim?.userData.mid && !open; // while one claim is open, the others keep their line but lose their glow
+      d.dim = !lit;
+      d.parts.core.forEach(m => { m.material = lit ? d.m.core : d.m.dim; });
+      d.parts.glow.visible = lit && !quiet;
+      d.parts.haze.visible = lit && !quiet;
+      d.parts.glow.material = open ? d.m.glowOpen : d.m.glow;
     }
     for (const line of candidateObjects) {
       const { edge } = line.userData;
       const lit = !sel || lin.has(edge.from) || lin.has(edge.to);
+      line.userData.dim = !lit;
       line.material = lit ? mats.candidate : mats.candidateDim;
+    }
+    // The open claim's transfer year, written beside its arc.
+    const drawnOpen = state.openClaim && state.openClaim.userData.mid;
+    claimLabel.el.hidden = !drawnOpen;
+    if (drawnOpen) {
+      const link = state.openClaim.userData.link;
+      claimLabel.pos.copy(state.openClaim.userData.mid);
+      claimLabel.el.textContent = `${formatYear(link.year)}${link.standIn ? ' (stand-in)' : ''}`;
+      claimLabel.el.style.color = MODE[link.claim.transfer_mode] || '#ffffff';
+      measure([claimLabel]);
     }
     plane.visible = y !== null;
     if (y !== null) {
       plane.position.y = wy(y);
       yearLabel.pos.y = wy(y);
       yearLabel.el.textContent = formatYear(y);
-      yearLabel.w = yearLabel.el.offsetWidth; yearLabel.h = yearLabel.el.offsetHeight;
+      measure([yearLabel]);
     }
     refreshNameLabels();
-    renderSelectionSlip();
+    renderPanel();
     syncUrl();
     requestRender();
   }
@@ -506,6 +552,7 @@ function start(renderer, land) {
   function select(polityId) {
     state.selected = polityId && model.polityById.has(polityId) ? polityId : null;
     state.lineage = state.selected ? lineage(state.selected) : null;
+    if (state.openClaim && state.selected) state.openClaim = null;
     applyRange();
   }
   function setYear(y) {
@@ -516,49 +563,56 @@ function start(renderer, land) {
     applyState();
   }
 
-  function renderSelectionSlip() {
-    const id = state.selected;
-    if (!id) { selectionSlip.hidden = true; return; }
+  // ── Panel: one claim, or the chosen polity; key: value lines ──────────────
+  const claimsById = claimsByIdOf([...model.claims.map(l => l.claim), ...model.unplaced]);
+  function renderPanel() {
+    if (state.openClaim) panel.innerHTML = claimPanel(state.openClaim.userData.link);
+    else if (state.selected) panel.innerHTML = polityPanel(state.selected);
+    else { panel.hidden = true; return; }
+    panel.hidden = false;
+    panel.querySelector('.close').addEventListener('click', () => {
+      if (state.openClaim) closeClaim(); else select(null);
+    });
+  }
+  function claimPanel({ claim: c, year, standIn, unplaced }) {
+    const color = MODE[c.transfer_mode] || '#ffffff';
+    const lines = [
+      kv('from', claimPartyHtml(c.source_id, c.source_name, c.source_type)),
+      kv('to', polityLink(c.heir_polity_id, c.heir_name)),
+      kv('year', standIn ? `${esc(formatYear(year))}, the heir's first year (stand-in)` : esc(formatYear(c.transfer_year))),
+      kv('mode', `<span style="color:${color}">${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))}</span>`),
+      kv('kind', esc(humanize(c.topology || '').toLowerCase())),
+      kv('by', esc(humanize(c.mechanism || '').toLowerCase())),
+    ];
+    if (c.exclusivity) lines.push(kv('exclusivity', esc(c.exclusivity)));
+    lines.push(kv('gap', c.temporal_gap_years > 0 ? `${c.temporal_gap_years} years` : 'none'));
+    // Axis notes stay on one line, cut with an ellipsis; the full note is the line's title.
+    for (const a of c.axes || []) lines.push(`<p class="kv one"${a.note ? ` title="${esc(a.note)}"` : ''}><b>${esc(humanize(a.axis).toLowerCase())}:</b> ${esc(a.stance || 'no stance')}${a.strength ? `, strength ${esc(a.strength)}` : ''}${a.note ? ` — ${esc(a.note)}` : ''}</p>`);
+    const rivals = (c.contested_with || []).map(id => { const o = claimsById.get(id); return o ? polityLink(o.heir_polity_id, o.heir_name) : esc(humanize(id)); });
+    if (rivals.length) lines.push(kv('contested with (computed)', andList(rivals), 'pn'));
+    if (c.contested_with_source) lines.push(kv('contests its source (computed)', 'yes', 'pn'));
+    const rec = c.recognition || [];
+    if (rec.length) for (const r of rec) lines.push(kv(r.degree || 'recognition', claimPartyHtml(r.observer_id, r.observer_name, r.observer_type)));
+    else lines.push(kv('recognition', 'none recorded'));
+    if (c.provenance) lines.push(kv('cited', provenanceHtml(c.provenance)));
+    if (unplaced) lines.push(kv('on the map', 'not drawn: a party holds none of these territories'));
+    return `<button type="button" class="close" aria-label="Close the claim">×</button><h2>Decided claim</h2>${lines.join('')}`;
+  }
+  function polityPanel(id) {
     const p = model.polityById.get(id);
-    const linked = model.claims.filter(l => state.lineage.has(l.claim.source_id) && state.lineage.has(l.claim.heir_polity_id)).length;
-    selectionSlip.innerHTML = `<button type="button" class="close" aria-label="Clear the chosen polity">×</button>
-      <h3><a href="/polity/?id=${encodeURIComponent(id)}">${esc(p.name)}</a></h3>
-      <p>${esc(formatDateRange(p.start, p.end))}</p>
-      <p>${model.claimsByPolity.has(id)
-        ? `Lineage through decided claims: ${state.lineage.size} ${state.lineage.size === 1 ? 'polity' : 'polities'}, ${linked} ${linked === 1 ? 'claim' : 'claims'} drawn.`
-        : 'No decided claim touches this polity yet.'}</p>`;
-    selectionSlip.hidden = false;
-    selectionSlip.querySelector('.close').addEventListener('click', () => select(null));
+    const n = model.claims.filter(l => state.lineage.has(l.claim.source_id) && state.lineage.has(l.claim.heir_polity_id)).length;
+    const segs = model.segmentsByPolity.get(id) || [];
+    const lines = [kv('years', esc(formatDateRange(p.start, p.end)))];
+    for (const s of segs) lines.push(kv(placeName(s.territory), s.whole ? 'lifespan only' : esc(formatDateRange(s.start, s.end))));
+    lines.push(model.claimsByPolity.has(id) ? kv('lineage', `${state.lineage.size} polities · ${n} ${n === 1 ? 'claim' : 'claims'} drawn`) : kv('decided claims', 'none yet'));
+    return `<button type="button" class="close" aria-label="Clear the chosen polity">×</button><h2>${polityLink(id, p.name)}</h2>${lines.join('')}`;
   }
 
   function openClaim(group) {
     state.openClaim = group;
-    const { claim, year, standIn } = group.userData.link;
-    const heir = model.polityById.get(claim.heir_polity_id);
-    const byId = claimsByIdOf([...model.claims.map(l => l.claim), ...model.unplaced]);
-    const axes = (claim.axes || []).map(a => `<li><b>${esc(humanize(a.axis))}</b> ${esc(a.stance)}${a.strength ? `, strength ${esc(a.strength)}` : ''}${a.note ? `: ${esc(a.note)}` : ''}</li>`).join('');
-    const gap = claim.temporal_gap_years > 0 ? `${claim.temporal_gap_years}-year gap` : 'no gap';
-    claimSlip.innerHTML = `<button type="button" class="close" aria-label="Close the claim">×</button>
-      <h3>${claimSentenceHtml(claim)}</h3>
-      <p class="claim-meta">${esc(humanize([claim.topology, claim.mechanism].filter(Boolean).join(' by ')))}; ${esc(transferModeText(claim))} ${esc(transferYearText(claim))}; ${esc(claim.exclusivity || 'exclusivity not recorded')}; ${esc(gap)}.</p>
-      ${axes ? `<ul class="claim-axes">${axes}</ul>` : '<p class="claim-meta">No axes recorded.</p>'}
-      ${contestHtml(claim, byId)}
-      <p class="claim-meta">${recognitionSummaryHtml(claim)}</p>
-      <p class="claim-meta claim-cited">Source: ${provenanceHtml(claim.provenance)}</p>
-      ${standIn ? `<p class="claim-meta">This claim records no transfer year, so it is drawn at ${esc(heir?.name || claim.heir_polity_id)}'s first year, ${esc(formatYear(year))}, a stand-in, not a date of transfer.</p>` : ''}
-      ${claimGlossaryHtml(['axes', 'mode', 'exclusivity', 'gap', 'contest'])}`;
-    claimSlip.hidden = false;
-    claimSlip.querySelector('.close').addEventListener('click', closeClaim);
-    claimSlip.querySelector('details').addEventListener('toggle', requestRender);
-    requestRender();
+    applyState();
   }
-  function closeClaim() { state.openClaim = null; claimSlip.hidden = true; requestRender(); }
-  function positionSlip(el, p) {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    const w = el.offsetWidth, h = el.offsetHeight;
-    el.style.left = `${Math.min(Math.max(p.x + 16, 8), Math.max(W - w - 8, 8))}px`;
-    el.style.top = `${Math.min(Math.max(p.y - h / 2, 8), Math.max(H - h - 8, 8))}px`;
-  }
+  function closeClaim() { state.openClaim = null; applyState(); }
 
   // ── Pointer: hover and click ──────────────────────────────────────────────
   const raycaster = new THREE.Raycaster();
@@ -570,25 +624,24 @@ function start(renderer, land) {
     raycaster.params.Line.threshold = 6 * viewHeight / camera.zoom / stage.clientHeight; // about 6 px
     const hits = raycaster.intersectObjects(pickables, false).filter(h => h.point.y >= -0.01 && h.point.y <= height + 0.01);
     // The nearest lit thing wins; dimmed things answer only when nothing lit is under the pointer.
-    hits.sort((a, b) => isDim(a.object) - isDim(b.object) || a.distance - b.distance);
+    hits.sort((a, b) => !!a.object.userData.dim - !!b.object.userData.dim || a.distance - b.distance);
     return hits[0]?.object || null;
   }
-  const isDim = o => [mats.heldDim, mats.decidedDim, mats.gapDim, mats.claimDim, mats.candidateDim]
-    .includes(o.userData.kind === 'claim' ? o.userData.parts[0].material : o.material);
 
   function tipHtml(o) {
     const d = o.userData;
     if (d.kind === 'segment') {
-      const s = d.seg, p = model.polityById.get(s.id);
-      const n = model.claimsByPolity.get(s.id)?.length || 0;
-      return `<b>${esc(p?.name || s.id)}</b><br>Held ${esc(placeName(s.territory))}: ${esc(formatDateRange(s.start, s.end))}<br>Polity: ${esc(formatDateRange(p?.start, p?.end))}${n ? `<br>In ${n} decided ${n === 1 ? 'claim' : 'claims'}` : ''}`;
+      const s = d.seg;
+      return `<b>${esc(nameOf(s.id))}</b><br>${esc(placeName(s.territory))}: ${s.whole ? `lifespan only, ${esc(formatDateRange(s.start, s.end))}` : esc(formatDateRange(s.start, s.end))}`;
     }
-    if (d.kind === 'gap') return `No holder of ${esc(placeName(d.col.id))} recorded, ${esc(formatYear(d.gap.start))} – ${esc(d.gap.to === NOW ? 'present' : formatYear(d.gap.to))}.<br>Not yet curated; it does not mean nothing happened.`;
-    if (d.kind === 'claim') return `<b>${esc(d.link.claim.source_name)} → ${esc(d.link.claim.heir_name)}</b><br>Decided claim: ${esc(humanize(d.link.claim.mechanism || '').toLowerCase())}. Click for its terms.`;
-    if (d.kind === 'candidate') return `<span class="pencil">Computed overlap: ${esc(nameOf(d.edge.from))} and ${esc(nameOf(d.edge.to))}. A script found it; nobody has judged it, so it is not a claim of succession.</span>`;
+    if (d.kind === 'gap') return `${esc(placeName(d.col.id))}: no data yet, ${esc(formatYear(d.gap.start))} – ${esc(d.gap.to === NOW ? 'present' : formatYear(d.gap.to))}`;
+    if (d.kind === 'claim') {
+      const c = d.link.claim;
+      return `<b>${esc(c.source_name)} → ${esc(c.heir_name)}</b><br>${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))}, ${esc(formatYear(d.link.year))}${d.link.standIn ? ' (stand-in)' : ''}`;
+    }
+    if (d.kind === 'candidate') return `<span class="pn">computed candidate: ${esc(nameOf(d.edge.from))} · ${esc(nameOf(d.edge.to))}</span>`;
     return '';
   }
-  const nameOf = id => model.polityById.get(id)?.name || id;
 
   let hoverFrame = 0, lastMove = null;
   renderer.domElement.addEventListener('pointermove', ev => {
@@ -629,12 +682,34 @@ function start(renderer, land) {
     const kind = o?.userData.kind;
     if (kind === 'segment') select(state.selected === o.userData.seg.id ? null : o.userData.seg.id);
     else if (kind === 'claim') openClaim(claimObjects.find(g => g.userData === o.userData));
-    else if (!o) { closeClaim(); select(null); }
+    else if (!o) { state.openClaim = null; select(null); }
   });
   addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
     if (state.openClaim) closeClaim(); else if (state.selected) select(null);
   });
+
+  // ── Keyboard reach: every claim and claim party as a button ───────────────
+  function buildReading() {
+    const nav = $('reading');
+    const parties = [...new Set(model.claims.flatMap(l => [l.claim.source_id, l.claim.heir_polity_id]))].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    nav.innerHTML = `<h2>Decided claims</h2><ul>${model.claims.map((l, i) => `<li><button type="button" data-claim="${i}"><span class="mode" style="--c:${MODE[l.claim.transfer_mode] || '#fff'}"></span>${esc(l.claim.source_name)} → ${esc(l.claim.heir_name)}, ${esc(formatYear(l.year))}</button></li>`).join('')}</ul>`
+      + `<h2>Their polities</h2><ul>${parties.map(id => `<li><button type="button" data-polity="${esc(id)}">${esc(nameOf(id))}</button></li>`).join('')}</ul>`
+      + (model.unplaced.length ? `<h2>Not drawn</h2><ul>${model.unplaced.map((c, i) => `<li><button type="button" data-unplaced="${i}">${esc(c.source_name)} → ${esc(c.heir_name)}${Number.isInteger(c.transfer_year) ? `, ${esc(formatYear(c.transfer_year))}` : ''}</button></li>`).join('')}</ul>` : '')
+      + (model.unmapped.length ? `<h2>No map position</h2><ul>${model.unmapped.map(id => `<li><button type="button" disabled>${esc(placeName(id))}</button></li>`).join('')}</ul>` : '');
+    nav.addEventListener('click', ev => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.dataset.claim) openClaim(claimObjects.find(g => g.userData.link === model.claims[Number(b.dataset.claim)]));
+      else if (b.dataset.unplaced) {
+        // An undrawn claim opens its panel with no arc.
+        const c = model.unplaced[Number(b.dataset.unplaced)];
+        openClaim({ userData: { link: { claim: c, year: c.transfer_year, standIn: false, unplaced: true } } });
+      } else if (b.dataset.polity) select(b.dataset.polity);
+      else return;
+      panel.querySelector('.close')?.focus();
+    });
+  }
 
   // ── Year slider ───────────────────────────────────────────────────────────
   yearInput.value = String(Math.round((model.y0 + NOW) / 2));
@@ -655,7 +730,7 @@ function start(renderer, land) {
     const m = Math.max(Math.round((hi - lo) * RANGE_MARGIN), 5);
     return { lo: lo - m, hi: Math.min(hi + m, NOW) }; // no margin past the present: those years have no data by definition
   }
-  const rangeButton = document.getElementById('full-range');
+  const rangeButton = $('full-range');
   function applyRange(animate = true) {
     const r = state.fullRange ? { lo: model.y0, hi: NOW } : defaultRange();
     const changed = r.lo !== range.lo || r.hi !== range.hi;
@@ -679,20 +754,22 @@ function start(renderer, land) {
     if (state.year !== null) yearInput.value = String(state.year);
     rangeButton.setAttribute('aria-pressed', String(state.fullRange));
     rangeButton.textContent = state.fullRange ? (state.selected ? 'Fit to lineage' : 'Fit to claims') : 'Full range';
-    writeStatus();
+    writeCount();
     applyState();
     if (changed && started) setView(state.view, animate);
   }
   rangeButton.addEventListener('click', () => { state.fullRange = !state.fullRange; applyRange(); });
 
   // ── Computed candidates, on request ───────────────────────────────────────
-  candidateBox.addEventListener('change', async () => {
-    candidateKey.hidden = !candidateBox.checked;
-    if (candidateBox.checked && !candidateObjects.length) {
+  candButton.addEventListener('click', async () => {
+    state.candidates = !state.candidates;
+    candButton.setAttribute('aria-pressed', String(state.candidates));
+    if (state.candidates && !candidateObjects.length) {
       let edges;
       try { edges = await cachedFetch('/api/succession'); } catch {
-        candidateBox.checked = false; candidateKey.hidden = true;
-        statusEl.textContent = 'The computed overlaps could not be loaded from the server.';
+        state.candidates = false;
+        candButton.setAttribute('aria-pressed', 'false');
+        stateEl.textContent = 'The computed candidates could not be loaded from the server.';
         return;
       }
       const decided = new Set(model.claims.map(l => `${l.claim.source_id}>${l.claim.heir_polity_id}`));
@@ -709,25 +786,15 @@ function start(renderer, land) {
         candidateObjects.push(line);
         timeGroup.add(line);
       }
-      writeStatus();
     }
-    candidateObjects.forEach(l => { l.visible = candidateBox.checked; });
+    candidateObjects.forEach(l => { l.visible = state.candidates; });
     const kept = pickables.filter(o => o.userData.kind !== 'candidate');
-    pickables.splice(0, pickables.length, ...kept, ...(candidateBox.checked ? candidateObjects : []));
+    pickables.splice(0, pickables.length, ...kept, ...(state.candidates ? candidateObjects : []));
+    writeCount();
     applyState();
   });
 
-  // ── Theme, resize, render ─────────────────────────────────────────────────
-  function applyTheme() {
-    const css = getComputedStyle(document.documentElement);
-    const token = name => css.getPropertyValue(name).trim();
-    scene.background = new THREE.Color(token('--paper'));
-    for (const [, m] of Object.entries(mats)) if (m.userData.token) m.color.set(token(m.userData.token));
-    requestRender();
-  }
-  document.addEventListener('themechange', applyTheme);
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
-
+  // ── Resize, render ────────────────────────────────────────────────────────
   // Every resize keeps the frustum's aspect true; only a real change of size refits the camera,
   // so a phone's address bar showing or hiding does not throw away the reader's orbit and zoom.
   let interacting = false, refitPending = false;
@@ -774,20 +841,25 @@ function start(renderer, land) {
     history.replaceState(null, '', s ? `?${s}` : location.pathname);
   }
 
-  function writeStatus() {
-    const per1000 = Math.round(height / (range.hi - range.lo) * 1000 * 10) / 10;
-    const parts = [`${model.columns.length} territories, ${model.segmentsByPolity.size} polities, ${model.segments.length} held periods and ${model.claims.length} of ${model.claims.length + model.unplaced.length} decided claims drawn.`,
-      `Each arc stands at the claim's transfer year, from the source's block nearest that year to the heir's${model.claims.some(l => l.standIn) ? '; a claim with no transfer year stands at the heir\'s first year, a stand-in' : ''}. The year slider does not dim claims.`,
-      `Shown: ${formatYear(range.lo)} to ${formatYear(range.hi)}${state.fullRange ? ', the full span' : state.selected ? ', the chosen lineage plus 5% each side (at least 5 years)' : ', the span of the decided claims plus 5% each side (at least 5 years)'}. Time rises at a constant rate: 1,000 years stand as tall as ${per1000} degrees of the map. Read years against the axis in Timeline, or with the year slider in any view. Hover a block for its years; click it to follow its lineage, and click an arc for the claim.`];
-    if (candidateObjects.length) parts.push(`${candidateObjects.length} computed overlaps among these polities are drawn in pencil.`);
-    if (model.unplaced.length) parts.push(`Not drawn, because a party has no period on these territories: ${model.unplaced.map(c => `${c.source_name} → ${c.heir_name}`).join('; ')}.`);
-    if (model.unmapped.length) parts.push(`No map position yet: ${model.unmapped.map(placeName).join(', ')}.`);
-    statusEl.textContent = parts.join(' ');
+  function writeCount() {
+    const all = model.claims.length + model.unplaced.length;
+    const claims = model.unplaced.length ? `${model.claims.length} of ${all} claims drawn` : `${all} decided claims`;
+    const cand = state.candidates && candidateObjects.length ? ` · <span class="pn">${candidateObjects.length.toLocaleString('en')} candidates</span>` : '';
+    $('count').innerHTML = `${model.columns.length} territories · ${claims}${cand}`;
+  }
+
+  function writeLegend() {
+    const items = [];
+    if (model.segments.some(s => !s.whole)) items.push(['solid', 'years held']);
+    if (model.segments.some(s => s.whole)) items.push(['hollow', 'lifespan only']);
+    if (model.columns.some(c => c.gaps.length)) items.push(['gap', 'no data yet']);
+    const modes = new Set(model.claims.map(l => l.claim.transfer_mode));
+    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([`arc" style="--c:${MODE[m]}`, MODE_WORD[m]]);
+    $('legend').innerHTML = items.slice(0, 6).map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
   }
 
   // ── Start ─────────────────────────────────────────────────────────────────
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-  applyTheme();
   state.fullRange = params.get('range') === 'full';
   const startYear = Number.parseInt(params.get('year'), 10);
   state.year = Number.isInteger(startYear) && startYear >= model.y0 && startYear <= NOW ? startYear : null;
@@ -799,7 +871,9 @@ function start(renderer, land) {
     const d = defaultRange();
     if (state.year < d.lo || state.year > d.hi) state.fullRange = true;
   }
+  writeLegend();
   applyRange(false);
+  buildReading();
   setYear(state.year);
   state.view = VIEWS[params.get('view')] ? params.get('view') : 'overview';
   started = true;
@@ -809,7 +883,7 @@ function start(renderer, land) {
 // ── Geometry helpers ────────────────────────────────────────────────────────
 
 /** A link as a curve that bows sideways, never up or down, so it does not read as a later or earlier year. */
-function linkCurve(link, centre, side = 1, yMap = yOf) {
+function linkCurve(link, centre, side = 1, yMap = yOf, loop = 3.2) {
   const a = new THREE.Vector3(link.from.x, yMap(link.fromYear), link.from.z);
   const b = new THREE.Vector3(link.to.x, yMap(link.toYear), link.to.z);
   const mid = a.clone().add(b).multiplyScalar(0.5);
@@ -820,7 +894,7 @@ function linkCurve(link, centre, side = 1, yMap = yOf) {
     // Same column: bow away from the middle of the map.
     bow = new THREE.Vector3(link.from.col.x - centre.x, 0, link.from.col.z - centre.z);
     if (bow.lengthSq() < 1e-6) bow.set(1, 0, 0);
-    bow.normalize().multiplyScalar(3.2 * side);
+    bow.normalize().multiplyScalar(loop * side);
   } else {
     bow = new THREE.Vector3(-flat.z, 0, flat.x).normalize().multiplyScalar((d * 0.22 + 1) * side);
   }
@@ -850,7 +924,7 @@ function circle(r, n) {
   return new THREE.BufferGeometry().setFromPoints(pts);
 }
 
-/** Natural Earth land, flat at sea level: lon → x, lat → −z (north is away from the Timeline camera). */
+/** Natural Earth land, flat at sea level and faint: a backdrop only. lon → x, lat → −z (north is away from the Timeline camera). */
 function drawLand(geojson, mats) {
   const group = new THREE.Group();
   const coast = [];
@@ -873,34 +947,53 @@ function drawLand(geojson, mats) {
 }
 
 /**
- * Every colour is a Reading Room token, re-read on a theme change.
- * Ink (--binding) marks decided claims; computed candidates take --pencil,
- * thin and dashed. "Dim" keeps a claim in ink (--binding-dim), never pencil.
+ * The night palette. Claims glow in their mode colour and dim in the same hue, never pencil;
+ * computed candidates are always thin pencil; lifespan-only blocks are outlines with a faint fill.
  */
 function makeMaterials() {
-  const basic = (token, extra = {}) => { const m = new THREE.MeshBasicMaterial({ transparent: true, ...extra }); m.userData.token = token; return m; };
-  const line = (token, extra = {}) => { const m = new THREE.LineBasicMaterial({ transparent: true, ...extra }); m.userData.token = token; return m; };
-  const dashed = (token, extra = {}) => { const m = new THREE.LineDashedMaterial({ transparent: true, dashSize: 0.35, gapSize: 0.3, ...extra }); m.userData.token = token; return m; };
-  return {
-    land: basic('--paper-raised', { side: THREE.DoubleSide, transparent: false }),
-    coast: line('--rule'),
-    disc: basic('--paper', { transparent: false }),
-    rim: line('--ink'),
-    held: basic('--ink-soft'),
-    heldDim: basic('--ink-soft', { opacity: 0.12, depthWrite: false }),
-    decided: basic('--binding'),
-    decidedDim: basic('--binding', { opacity: 0.14, depthWrite: false }),
-    edge: line('--paper'),
-    edgeDim: line('--paper', { opacity: 0.1, depthWrite: false }),
-    gap: dashed('--field-edge'),
-    gapDim: dashed('--field-edge', { opacity: 0.2 }),
-    claim: basic('--binding'),
-    claimDim: basic('--binding-dim', { opacity: 0.35, depthWrite: false }),
-    candidate: line('--pencil', { opacity: 0.75 }),
-    candidateDim: line('--pencil', { opacity: 0.12, depthWrite: false }),
-    axis: line('--ink-soft'),
-    plane: basic('--ink', { opacity: 0.07, side: THREE.DoubleSide, depthWrite: false }),
-    planeEdge: line('--ink', { opacity: 0.6 }),
+  const basic = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, ...extra });
+  const line = (color, extra = {}) => new THREE.LineBasicMaterial({ color, transparent: true, ...extra });
+  const dashed = (color, extra = {}) => new THREE.LineDashedMaterial({ color, transparent: true, dashSize: 0.35, gapSize: 0.3, ...extra });
+  const glow = (color, opacity) => basic(color, { transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+  const clipped = [];
+  let planes = null;
+  const clip = mat => { clipped.push(mat); if (planes) mat.clippingPlanes = planes; return mat; };
+  const modes = new Map();
+  const m = {
+    land: basic(C.land, { side: THREE.DoubleSide }),
+    coast: line(C.coast),
+    disc: basic(C.night),
+    rim: line(C.rim, { opacity: 0.9 }),
+    held: clip(basic(C.held)),
+    heldDim: clip(basic(C.held, { transparent: true, opacity: 0.09, depthWrite: false })),
+    hollow: clip(basic(C.hollow, { transparent: true, opacity: 0.07, depthWrite: false })),
+    hollowDim: clip(basic(C.hollow, { transparent: true, opacity: 0.02, depthWrite: false })),
+    edge: clip(line(C.night, { opacity: 0.7 })),
+    edgeDim: clip(line(C.night, { opacity: 0.05, depthWrite: false })),
+    hollowEdge: clip(line(C.hollow, { opacity: 0.85 })),
+    hollowEdgeDim: clip(line(C.hollow, { opacity: 0.14, depthWrite: false })),
+    gap: clip(dashed(C.gap, { opacity: 0.9 })),
+    gapDim: clip(dashed(C.gap, { opacity: 0.18 })),
+    candidate: clip(line(C.pencil, { opacity: 0.6 })),
+    candidateDim: clip(line(C.pencil, { opacity: 0.1, depthWrite: false })),
+    axis: clip(line(C.axis, { opacity: 0.7 })),
+    plane: clip(basic(C.cursor, { transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false })),
+    planeEdge: clip(line(C.cursor, { opacity: 0.6 })),
     hit: new THREE.MeshBasicMaterial({ visible: false }),
+    clip(p) { planes = p; clipped.forEach(mat => { mat.clippingPlanes = p; }); },
+    mode(key) {
+      if (!modes.has(key)) {
+        const color = MODE[key] || '#ffffff';
+        modes.set(key, {
+          core: clip(basic(color)),
+          dim: clip(basic(color, { transparent: true, opacity: 0.18, depthWrite: false })),
+          glow: clip(glow(color, 0.22)),
+          glowOpen: clip(glow(color, 0.5)),
+          haze: clip(glow(color, 0.07)),
+        });
+      }
+      return modes.get(key);
+    },
   };
+  return m;
 }
