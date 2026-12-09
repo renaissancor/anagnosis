@@ -71,7 +71,7 @@ body.galaxy {
 .panel .close:hover { color: var(--ink); }
 .panel .close:focus-visible { outline: 2px solid var(--binding); }
 /* On touch the Close target grows to 44px; the padding keeps the glyph where it was. */
-@media (pointer: coarse), (max-width: 40rem) { .panel .close { top: 0; right: 0; min-width: 44px; min-height: 44px; padding: 0 0 14px 10px; } }
+@media (pointer: coarse), (max-width: 40rem) { .panel .close { top: 0; right: 0; min-width: 44px; min-height: 44px; padding: 0 0 14px 10px; } .panel .close:focus-visible { outline-offset: -2px; } }
 
 .legend { position: absolute; left: .8rem; bottom: .8rem; z-index: 2; padding: .4rem .6rem; font: .8rem/1.5 var(--sans); color: var(--ink-soft);
   background: rgba(13,19,32,.85); border: 1px solid var(--rule); border-radius: 6px; }
@@ -108,7 +108,7 @@ body.galaxy {
   .bar h1 { font-size: 1.15rem; }
   .views { margin-left: 0; }
   .year input { width: 8.5rem; }
-  .panel { top: auto; bottom: .5rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 7; background: var(--paper-raised); }
+  .panel { top: auto; bottom: .5rem; right: .5rem; left: .5rem; width: auto; max-height: 28%; z-index: 7; background: var(--paper-raised); }
   .legend { left: .5rem; bottom: .8rem; display: flex; flex-wrap: wrap; gap: 0 .6rem; padding: .2rem .45rem; font-size: .72rem; max-width: calc(100% - 9.5rem); }
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i.arc { width: 14px; }

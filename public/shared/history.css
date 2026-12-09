@@ -49,8 +49,8 @@ body.galaxy {
 .panel .close { float: right; margin: -.2rem -.4rem 0 .4rem; }
 .panel .close button { font: 1.1rem/1 var(--sans); color: var(--ink-soft); background: none; border: 0; padding: .2rem .45rem; cursor: pointer; border-radius: 3px; }
 .panel .close button:hover { color: var(--ink); }
-/* On touch the Close target grows to 44px; negative margins keep the glyph where it was. */
-@media (pointer: coarse), (max-width: 40rem) { .panel .close button { min-width: 44px; min-height: 44px; margin: -.6rem -.5rem -.6rem 0; } }
+/* On touch the Close target grows to 44px; its negative margins stay inside the panel padding (3px spare for the focus ring), so all of it is tappable. */
+@media (pointer: coarse), (max-width: 40rem) { .panel .close { margin: 0 0 0 .4rem; } .panel .close button { min-width: 44px; min-height: 44px; margin: -5px -9px -.6rem 0; } }
 .panel button:focus-visible, .panel a:focus-visible { outline: 2px solid var(--binding); outline-offset: 1px; }
 .panel .go { display: inline-block; margin-top: .35rem; }
 .panel ul { margin: 0; padding-left: 1rem; }
@@ -65,7 +65,7 @@ body.galaxy {
 .legend i.band { height: 0; border-width: 1px 0 0; border-style: dashed; border-radius: 0; background: none; }
 
 @media (max-width: 40rem) {
-  .panel { top: auto; bottom: 3.2rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
+  .panel { top: auto; bottom: 3.55rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
   .legend { left: .5rem; right: auto; bottom: .8rem; display: flex; flex-wrap: wrap; gap: 0 .6rem; padding: .2rem .45rem; font-size: .72rem; max-width: calc(100% - 9.5rem); }
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i { width: 14px; height: 8px; }

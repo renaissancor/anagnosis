@@ -578,7 +578,17 @@ function start(renderer, land) {
     panel.querySelector('.close').addEventListener('click', () => {
       if (state.openClaim) closeClaim(); else select(null);
     });
+    dock();
   }
+  /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
+  const PHONE = matchMedia('(max-width: 40rem)');
+  function dock() {
+    if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
+    const tops = [$('legend'), document.querySelector('.zoom')].filter(n => n && n.offsetParent && (n.childElementCount || n.textContent.trim())).map(n => n.getBoundingClientRect().top);
+    if (!tops.length) { panel.style.bottom = ''; return; }
+    panel.style.bottom = `${Math.round(panel.offsetParent.getBoundingClientRect().bottom - Math.min(...tops) + 6)}px`;
+  }
+  addEventListener('resize', dock);
   function claimPanel({ claim: c, year, standIn, unplaced }) {
     const color = MODE[c.transfer_mode] || '#ffffff';
     const lines = [

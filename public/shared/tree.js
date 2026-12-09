@@ -223,9 +223,13 @@ async function renderTaxonomyPage(config) {
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
   const plural = n => `${n} ${n === 1 ? 'polity' : 'polities'}`;
   const links = list => list.map(p => `<a href="/polity/?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join(', ');
+  // Hover repaints call this too; rewrite only when the pinned name changes, so focus on Close survives.
+  let painted = '';
   function paintPanel() {
     const id = state.pinned;
-    if (!id) { panel.hidden = true; panel.innerHTML = ''; return; }
+    if (!id) { panel.hidden = true; if (painted) panel.innerHTML = painted = ''; return; }
+    if (id === painted) return;
+    painted = id;
     const n = nodes.get(id), up = parentOf(n);
     // founded is free text in the data today; only a whole number is a year.
     const founded = n.founded == null ? '' : String(n.founded).trim();
@@ -239,7 +243,17 @@ async function renderTaxonomyPage(config) {
       + (n.description ? kv('note', esc(n.description)) : '');
     panel.hidden = false;
     panel.scrollTop = 0;
+    dock();
   }
+  /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
+  const PHONE = matchMedia('(max-width: 40rem)');
+  function dock() {
+    if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
+    const tops = ['legend', 'zoom'].map($).filter(n => n.offsetParent && (n.childElementCount || n.textContent.trim())).map(n => n.getBoundingClientRect().top);
+    if (!tops.length) { panel.style.bottom = ''; return; }
+    panel.style.bottom = `${Math.round(panel.offsetParent.getBoundingClientRect().bottom - Math.min(...tops) + 6)}px`;
+  }
+  addEventListener('resize', dock);
 
   function refresh() {
     lineage = lineageOf(active());
