@@ -427,9 +427,9 @@
       .filter(r => r.w > 2 && r.h > 2);
   }
 
-  function ticks(g) {
+  function ticks(g, gap = 72) {
     const steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
-    const step = steps.find(s => s * g.k >= 72) ?? 5000;
+    const step = steps.find(s => s * g.k >= gap) ?? 5000;
     const lo = yearAt(g, g.left), hi = Math.min(yearAt(g, g.right), NOW);
     const out = [];
     for (let y = Math.ceil(lo / step) * step; y <= hi; y += step) if (y !== 0) out.push({ y, x: X(g, y), major: y % (step * 5) === 0 });
@@ -454,7 +454,19 @@
       const y = Y(g, r.i);
       if (r.i % 2 && y + ROW > g.top && y < g.H) el('rect', { x: g.left, y, width: g.right - g.left, height: ROW, fill: 'rgba(143,170,220,.03)' }, bg);
     }
-    const tk = ticks(g);
+    // Year labels that survive the right margin and the chosen year's label. With a year chosen on a narrow
+    // stage the default step can leave that year alone on the axis, so a finer step is tried until two others show.
+    const cursorX = year !== null && year >= from && year <= to ? X(g, year) : null;
+    const cursorText = cursorX !== null && cursorX >= g.left && cursorX <= g.right ? yearText(year) : '';
+    const cw = cursorText ? tw(cursorText, 12, 500) : 0;
+    const labelsOf = ticks => ticks.filter(t => t.x >= g.left && t.x <= g.right - 20).map(t => ({ x: t.x, label: yearText(t.y) }))
+      .filter(t => { const lw = tw(t.label, 12); return !(cursorText && Math.abs(t.x + 4 + lw / 2 - cursorX) < (lw + cw) / 2 + 8); });
+    let tk = ticks(g), tl = labelsOf(tk);
+    for (const gap of [48, 36]) {
+      if (!cursorText || tl.length >= 2) break;
+      const finer = ticks(g, gap), fl = labelsOf(finer);
+      if (fl.length > tl.length) { tk = finer; tl = fl; }
+    }
     for (const t of tk) el('line', { x1: t.x, x2: t.x, y1: g.top, y2: g.H, stroke: t.major ? 'rgba(143,170,220,.14)' : 'rgba(143,170,220,.07)' }, bg);
 
     const active = sel.pinned || sel.hover || sel.focus;
@@ -523,15 +535,7 @@
     // Axis band, sticky along the top.
     el('rect', { x: 0, y: 0, width: g.W, height: g.top, fill: 'rgba(7,10,16,.9)' }, heads);
     el('line', { x1: 0, x2: g.W, y1: g.top - 0.5, y2: g.top - 0.5, stroke: '#1f2838' }, heads);
-    const cursorX = year !== null && year >= from && year <= to ? X(g, year) : null;
-    const cursorText = cursorX !== null && cursorX >= g.left && cursorX <= g.right ? yearText(year) : '';
-    const cw = cursorText ? tw(cursorText, 12, 500) : 0;
-    for (const t of tk) {
-      if (t.x < g.left || t.x > g.right - 20) continue;
-      const label = yearText(t.y), lw = tw(label, 12);
-      if (cursorText && Math.abs(t.x + 4 + lw / 2 - cursorX) < (lw + cw) / 2 + 8) continue;
-      el('text', { x: t.x + 4, y: 17, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, heads).textContent = label;
-    }
+    for (const t of tl) el('text', { x: t.x + 4, y: 17, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, heads).textContent = t.label;
     if (cursorText) {
       const x = clamp(cursorX - cw / 2, g.left, g.right - cw);
       el('text', { x, y: 17, 'font-size': 12, 'font-weight': 500, 'font-family': FONT, fill: CURSOR }, heads).textContent = cursorText;
