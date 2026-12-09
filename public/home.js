@@ -27,6 +27,8 @@
     return e;
   };
   const f = n => n.toFixed(1);
+  // Transfer modes with their own colour (home.css) and arrowhead (index.html).
+  const MODES = new Set(['handover', 'seizure', 'assertion']);
 
   /** Greedy interval packing: each [a, b] goes in the first lane free by then. */
   function lanes(spans, gap) {
@@ -73,7 +75,12 @@
     const pos = new Map(order.map((id, i) => [id, { x: PAD + (cols.indexOf(byId.get(id).start) + 0.5) * colW, y: PAD + (i + 0.5) * step }]));
     for (const c of drawn) {
       const a = pos.get(c.source_id), b = pos.get(c.heir_polity_id);
-      add(svg, 'path', { d: `M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}`, class: 'ink', 'marker-end': 'url(#ink-head)' });
+      // Coloured by transfer mode, as on /graph.html; an unknown mode stays plain ink.
+      const mode = MODES.has(c.transfer_mode) ? c.transfer_mode : '';
+      const attrs = { d: `M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}`, class: mode ? `ink m-${mode}` : 'ink' };
+      // As on /graph.html: no arrowhead when the heir starts before its source, so the head never claims a direction in time.
+      if (byId.get(c.source_id).start <= byId.get(c.heir_polity_id).start) attrs['marker-end'] = `url(#${mode ? `head-${mode}` : 'ink-head'})`;
+      add(svg, 'path', attrs);
     }
     for (const p of pos.values()) add(svg, 'circle', { cx: f(p.x), cy: f(p.y), r: 1.8, class: 'star' });
   }

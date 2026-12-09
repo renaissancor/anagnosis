@@ -19,6 +19,16 @@
       <marker id="ink-head" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
         <path d="M0 0L6 3L0 6z" fill="#e4ebf8" />
       </marker>
+      <!-- One head per transfer mode, the same colours as /polity/, /graph.html and /strata/. -->
+      <marker id="head-handover" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0L6 3L0 6z" fill="#4fd1a5" />
+      </marker>
+      <marker id="head-seizure" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0L6 3L0 6z" fill="#ff7a3d" />
+      </marker>
+      <marker id="head-assertion" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+        <path d="M0 0L6 3L0 6z" fill="#b49cff" />
+      </marker>
     </defs>
   </svg>
 
@@ -28,7 +38,7 @@
   </div>
 
   <section class="key" id="how-to-read" aria-label="How to read">
-    <div class="k-ink"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H28" class="ink" marker-end="url(#ink-head)" /></svg>decided claim</div>
+    <div class="k-ink"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H10" class="ink m-handover" /><path d="M10 6H19" class="ink m-seizure" /><path d="M19 6H28" class="ink m-assertion" marker-end="url(#ink-head)" /></svg>decided claim</div>
     <div class="k-pencil"><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M2 6H32" fill="none" stroke="#7b8aa6" stroke-width="1.2" stroke-dasharray="3 3" /></svg>computed candidate</div>
     <div><svg viewBox="0 0 34 12" aria-hidden="true"><path d="M17 -1V13" fill="none" stroke="#4a5a7a" stroke-width="1.2" stroke-dasharray="1 3" /></svg>gap: not curated</div>
   </section>
