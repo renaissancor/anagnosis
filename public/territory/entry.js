@@ -27,6 +27,7 @@
   const svg = $('plot'), status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
   const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
+  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
   const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
   const rangeText = (a, b) => `${yearText(a)} – ${b == null ? 'present' : yearText(b)}`;
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -69,7 +70,10 @@
 
   let rows = [], from = 0, to = 0, P = new Map();
   const cam = { s: 1, px: 0, py: 0 };
-  const sel = { hover: null, pinned: null };
+  // Keyboard focus only lights a row (focus) or a candidate (candFocus); the panel follows a pinned row or candidate,
+  // or a pointer hover. opener is the element that opened the pinned panel; Close and Escape return focus to it.
+  const sel = { hover: null, focus: null, pinned: null, cand: null, candFocus: null };
+  let opener = null;
   let year = null, cands = null, layers = null;
 
   async function run() {
@@ -121,6 +125,7 @@
     say('');
     wireYear();
     wireCandidates();
+    wireCandList();
     wireCamera();
     build();
     legend();
@@ -219,11 +224,11 @@
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', end);
-    // Selecting empty space unpins a row, or sets the year there; a row stays a link.
+    // Selecting empty space unpins a row, or sets the year there; a row stays a button.
     svg.addEventListener('click', ev => {
       if (svg.dataset.dragged) { delete svg.dataset.dragged; return; }
       if (ev.target.closest('.item')) return;
-      if (sel.pinned) { sel.pinned = null; paintPanel(); draw(); return; }
+      if (sel.pinned || sel.cand) { sel.pinned = sel.cand = null; opener = null; paintPanel(); draw(); return; }
       const g = geom(), r = svg.getBoundingClientRect(), mx = ev.clientX - r.left;
       if (mx < g.left || mx > g.right) return;
       const value = yearAt(g, mx);
@@ -233,7 +238,8 @@
     $('zoom-in').addEventListener('click', () => zoomAt(1.5, year !== null && year >= from && year <= to ? X(geom(), year) : mid()));
     $('zoom-out').addEventListener('click', () => zoomAt(1 / 1.5, mid()));
     $('zoom-fit').addEventListener('click', fit);
-    addEventListener('keydown', ev => { if (ev.key === 'Escape' && sel.pinned) { sel.pinned = null; paintPanel(); draw(); } });
+    addEventListener('keydown', ev => { if (ev.key === 'Escape' && (sel.pinned || sel.cand || sel.hover)) shut(); });
+    panel.addEventListener('click', ev => { if (ev.target.closest('[data-close]')) shut(); });
     addEventListener('resize', () => { clampCam(geom()); draw(); });
     document.fonts?.ready.then(draw);
   }
@@ -274,7 +280,7 @@
   function wireCandidates() {
     const btn = $('cand');
     btn.addEventListener('click', async () => {
-      if (cands) { cands = null; btn.setAttribute('aria-pressed', 'false'); legend(); paintPanel(); clampCam(geom()); draw(); return; }
+      if (cands) { cands = null; sel.cand = sel.candFocus = null; candList(); btn.setAttribute('aria-pressed', 'false'); legend(); paintPanel(); clampCam(geom()); draw(); return; }
       btn.setAttribute('aria-pressed', 'true');
       say('Loading candidates…');
       let all;
@@ -291,10 +297,64 @@
         const [lo, hi] = a.i < b.i ? [a, b] : [b, a];
         pairs.set(`${lo.id}|${hi.id}`, { a: lo, b: hi });
       }
-      cands = [...pairs.values()];
+      // Row order, not generator order, so the list implies no ranking.
+      cands = [...pairs.values()].sort((x, y) => x.a.i - y.a.i || x.b.i - y.b.i);
+      candList();
       say(cands.length ? '' : 'No computed candidate joins two holders here.');
       legend(); paintPanel(); clampCam(geom()); draw();
     });
+  }
+
+  /** Candidate names, alphabetical so the pair reads as undirected. */
+  const candName = c => [c.a.name, c.b.name].sort((x, y) => x.localeCompare(y)).join(' · ');
+
+  /**
+   * Keyboard reach for the candidate arcs: a pencil list (#reading) that shows on focus, after the rows in tab order.
+   * One tab stop (roving tabindex); ArrowUp/ArrowDown, Home and End move within it.
+   * Focus lights the arc; Enter or Space pins it, opens its panel and moves focus to Close.
+   */
+  function candList() {
+    const reading = $('reading');
+    if (!cands?.length) { reading.innerHTML = ''; reading.setAttribute('hidden', ''); return; }
+    reading.setAttribute('aria-label', 'Computed candidates');
+    reading.classList.add('cands');
+    reading.innerHTML = `<ul>${cands.map((c, i) => `<li><button type="button" class="pn" data-cand="${i}" tabindex="${i ? -1 : 0}">${esc(candName(c))}</button></li>`).join('')}</ul>`;
+    reading.removeAttribute('hidden');
+  }
+  function wireCandList() {
+    const reading = $('reading'), at = e => { const k = e.target.closest?.('[data-cand]')?.dataset.cand; return k == null ? null : cands?.[+k]; };
+    reading.addEventListener('focusin', e => {
+      const c = at(e);
+      if (!c) return;
+      // The focused button becomes the list's one tab stop.
+      for (const b of reading.querySelectorAll('[data-cand]')) b.tabIndex = b === e.target ? 0 : -1;
+      sel.candFocus = c; reveal(c.b); reveal(c.a); draw();
+    });
+    reading.addEventListener('keydown', e => {
+      const list = [...reading.querySelectorAll('[data-cand]')], i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      list[clamp(to, 0, list.length - 1)].focus();
+    });
+    reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement)) { sel.candFocus = null; draw(); } }));
+    reading.addEventListener('click', e => {
+      const c = at(e);
+      if (!c) return;
+      sel.cand = c; sel.pinned = null; opener = e.target.closest('[data-cand]');
+      paintPanel(); draw();
+      panel.querySelector('[data-close]')?.focus({ preventScroll: true });
+    });
+  }
+
+  /** Closes the pinned panel; focus returns to the opener if it was in the panel or nowhere. */
+  function shut() {
+    const a = document.activeElement;
+    const back = opener && (panel.contains(a) || a === document.body || a === opener) ? opener : null;
+    opener = null; sel.pinned = sel.hover = sel.cand = null;
+    paintPanel(); draw();
+    back?.focus({ preventScroll: true });
   }
 
   function legend() {
@@ -308,7 +368,7 @@
 
   // ── Drawing ────────────────────────────────────────────────────────────────────────────────────────
 
-  /** One focusable link per row; paint() only moves its parts. */
+  /** One focusable button per row; paint() only moves its parts. */
   function build() {
     svg.innerHTML = '';
     const defs = el('defs', {}, svg);
@@ -317,7 +377,8 @@
     layers = { bg: el('g', {}, svg), arcs: el('g', {}, svg), items: el('g', {}, svg), heads: el('g', {}, svg) };
     for (const r of rows) {
       const spans = r.segs.map(s => `${rangeText(s.start, s.end)}${s.whole ? ', lifespan only' : ''}`).join('; ');
-      const a = el('a', { class: 'item', href: `/polity/?id=${encodeURIComponent(r.id)}`, 'aria-label': `${r.name}: ${spans}` }, layers.items);
+      // Every row is a button that opens its panel; the polity link lives inside the panel.
+      const a = el('g', { class: 'item', tabindex: 0, role: 'button', 'aria-label': `${r.name}: ${spans}` }, layers.items);
       r.hit = el('rect', { class: 'hit', fill: 'transparent', rx: 4 }, a);
       r.glows = r.segs.map(s => (s.whole ? null : el('rect', { rx: 3, fill: 'none', stroke: SOLID.stroke, 'stroke-width': 4, opacity: 0.6, filter: 'url(#glow)' }, a)));
       r.bars = r.segs.map(s => el('rect', s.whole
@@ -327,15 +388,26 @@
       r.a = a;
       a.addEventListener('pointerenter', () => { sel.hover = r; paintPanel(); draw(); });
       a.addEventListener('pointerleave', () => { if (sel.hover === r) { sel.hover = null; paintPanel(); draw(); } });
-      a.addEventListener('focus', () => { sel.hover = r; reveal(r); paintPanel(); });
-      a.addEventListener('blur', () => { if (sel.hover === r) { sel.hover = null; paintPanel(); draw(); } });
+      a.addEventListener('focus', () => { sel.focus = r; reveal(r); });
+      a.addEventListener('blur', () => { if (sel.focus === r) { sel.focus = null; draw(); } });
+      // Middle, ctrl or meta click opens the polity page in a new tab, as a link would.
+      const openTab = () => window.open(`/polity/?id=${encodeURIComponent(r.id)}`, '_blank', 'noopener');
+      a.addEventListener('auxclick', ev => { if (ev.button === 1 && !svg.dataset.dragged) { ev.preventDefault(); openTab(); } });
       a.addEventListener('click', ev => {
-        // A mouse click pins the row; Enter follows the link to the polity.
-        if (ev.detail === 0) return;
-        ev.preventDefault();
+        // A mouse click pins the row, or unpins it.
         if (svg.dataset.dragged) return;
-        sel.pinned = sel.pinned === r ? null : r;
+        if (ev.ctrlKey || ev.metaKey) { openTab(); return; }
+        const again = sel.pinned === r;
+        sel.pinned = again ? null : r; sel.cand = null; opener = again ? null : a;
         paintPanel(); draw();
+      });
+      a.addEventListener('keydown', ev => {
+        // Enter or Space pins the row, opens its panel and moves focus to Close.
+        if (ev.key !== 'Enter' && ev.key !== ' ') return;
+        ev.preventDefault();
+        sel.pinned = r; sel.cand = null; opener = a;
+        paintPanel(); draw();
+        panel.querySelector('[data-close]')?.focus({ preventScroll: true });
       });
     }
   }
@@ -377,15 +449,16 @@
     const tk = ticks(g);
     for (const t of tk) el('line', { x1: t.x, x2: t.x, y1: g.top, y2: g.H, stroke: t.major ? 'rgba(143,170,220,.14)' : 'rgba(143,170,220,.07)' }, bg);
 
-    const active = sel.pinned || sel.hover;
+    const active = sel.pinned || sel.hover || sel.focus;
+    const pair = sel.cand || sel.candFocus;
     const occ = occluders();
     for (const r of rows) {
       const y = Y(g, r.i), cy = y + ROW / 2;
       // Full strength only where curated years include the chosen year; lifespan-only rows stay half lit.
       const atYear = year === null ? true : r.segs.some(s => holdsIn(s, year));
       const curatedAt = year === null || r.segs.some(s => !s.whole && holdsIn(s, year));
-      const on = r === active;
-      r.a.style.opacity = on ? 1 : (active && sel.pinned) ? 0.45 : !atYear ? 0.3 : curatedAt ? 1 : 0.6;
+      const on = r === active || (pair && (pair.a === r || pair.b === r));
+      r.a.style.opacity = on ? 1 : (sel.pinned || sel.cand) ? 0.45 : !atYear ? 0.3 : curatedAt ? 1 : 0.6;
       let x0min = Infinity, x1max = -Infinity;
       r.segs.forEach((s, j) => {
         const x0 = X(g, s.start), x1 = Math.max(X(g, s.to), x0 + 3);
@@ -399,7 +472,7 @@
       });
 
       // Name left of the first bar; else right of the last; else over the bar, held inside the view.
-      const weight = on ? 700 : 500, w = tw(r.name, 12.5, weight);
+      const weight = 500, w = tw(r.name, 12.5, weight);
       let lx = x0min - 6 - w;
       if (lx < g.left + 2) lx = x1max + 6;
       if (lx + w > g.right - 2) lx = clamp(x0min + 6, g.left + 4, g.right - 4 - w);
@@ -423,14 +496,14 @@
       for (const c of cands) {
         const ya = Y(g, c.a.i) + ROW / 2, yb = Y(g, c.b.i) + ROW / 2;
         if (yb < g.top || ya > g.H) continue;
-        const touch = active && (c.a === active || c.b === active);
+        const touch = pair ? c === pair : active && (c.a === active || c.b === active);
         const d = Math.min(GUTTER - 18, 8 + (c.b.i - c.a.i) * 5);
         el('path', { d: `M${gx},${ya} C${gx - d},${ya} ${gx - d},${yb} ${gx},${yb}`, fill: 'none',
           stroke: touch ? PENCIL_ON : PENCIL, 'stroke-width': touch ? 1.2 : 0.8, 'stroke-dasharray': '2 3',
-          opacity: touch ? 0.95 : active ? 0.12 : many ? 0.4 : 0.65 }, arcs);
+          opacity: touch ? 0.95 : active || pair ? 0.12 : many ? 0.4 : 0.65 }, arcs);
         ends.add(c.a).add(c.b);
       }
-      for (const r of ends) el('circle', { cx: gx, cy: Y(g, r.i) + ROW / 2, r: 1.6, fill: r === active ? PENCIL_ON : PENCIL }, arcs);
+      for (const r of ends) el('circle', { cx: gx, cy: Y(g, r.i) + ROW / 2, r: 1.6, fill: r === active || (pair && (pair.a === r || pair.b === r)) ? PENCIL_ON : PENCIL }, arcs);
     }
 
     // The year cursor, above the rows.
@@ -444,7 +517,7 @@
     el('line', { x1: 0, x2: g.W, y1: g.top - 0.5, y2: g.top - 0.5, stroke: '#1f2838' }, heads);
     const cursorX = year !== null && year >= from && year <= to ? X(g, year) : null;
     const cursorText = cursorX !== null && cursorX >= g.left && cursorX <= g.right ? yearText(year) : '';
-    const cw = cursorText ? tw(cursorText, 12, 700) : 0;
+    const cw = cursorText ? tw(cursorText, 12, 500) : 0;
     for (const t of tk) {
       if (t.x < g.left || t.x > g.right - 20) continue;
       const label = yearText(t.y), lw = tw(label, 12);
@@ -453,17 +526,26 @@
     }
     if (cursorText) {
       const x = clamp(cursorX - cw / 2, g.left, g.right - cw);
-      el('text', { x, y: 17, 'font-size': 12, 'font-weight': 700, 'font-family': FONT, fill: CURSOR }, heads).textContent = cursorText;
+      el('text', { x, y: 17, 'font-size': 12, 'font-weight': 500, 'font-family': FONT, fill: CURSOR }, heads).textContent = cursorText;
     }
-    if (cands) el('text', { x: g.left - GUTTER + 6, y: 17, 'font-size': 12, 'font-style': 'italic', 'font-family': FONT, fill: '#7b8aa6' }, heads).textContent = 'candidates';
+    if (cands) el('text', { x: g.left - GUTTER + 6, y: 17, 'font-size': 12, 'font-family': FONT, fill: '#7b8aa6' }, heads).textContent = 'candidates';
   }
 
   // ── Panel: key: value lines for the row in hand, or the chosen year ────────────────────────────────
 
+  // Rewrites only on change, so a repaint (a hover, say) never drops focus from the Close button.
+  let shown = '';
+  const fill = html => { if (html !== shown) panel.innerHTML = shown = html; panel.hidden = false; };
   function paintPanel() {
+    if (sel.cand) {
+      const c = sel.cand, [p, q] = [c.a, c.b].sort((x, y) => x.name.localeCompare(y.name));
+      fill(`${closeBtn}<h2>${esc(candName(c))}</h2>`
+        + kv('computed candidate', `${polityLink(p.id, p.name)}, ${polityLink(q.id, q.name)}`, 'pn'));
+      return;
+    }
     const r = sel.pinned || sel.hover;
     if (r) {
-      const out = [`<h2>${esc(r.name)}</h2>`];
+      const out = [`${r === sel.pinned ? closeBtn : ''}<h2>${esc(r.name)}</h2>`];
       for (const s of r.segs) out.push(kv(s.whole ? 'lifespan only' : 'curated years', esc(rangeText(s.start, s.end))));
       if (r.segs.some(s => s.whole)) out.push(kv('tenure here', 'not known'));
       else out.push(kv('lifespan', esc(rangeText(r.polity.start, r.polity.end))));
@@ -474,8 +556,7 @@
         out.push(kv('computed candidates here', with_.length ? with_.map(o => esc(o.name)).join(', ') : 'none', 'pn'));
       }
       out.push(`<a class="go" href="/polity/?id=${encodeURIComponent(r.id)}">Open entry →</a>`);
-      panel.innerHTML = out.join('');
-      panel.hidden = false;
+      fill(out.join(''));
       return;
     }
     if (year !== null) {
@@ -483,9 +564,8 @@
       const curated = at.filter(x => x.segs.some(s => !s.whole)).map(x => x.row);
       const lifespan = at.filter(x => !x.segs.some(s => !s.whole)).map(x => x.row);
       const names = list => (list.length ? list.map(o => polityLink(o.id, o.name)).join(', ') : 'none');
-      panel.innerHTML = `<h2>${esc(formatYear(year))}</h2>`
-        + (at.length ? kv('curated years', names(curated)) + kv('lifespan only', names(lifespan)) : kv('recorded', 'nothing curated'));
-      panel.hidden = false;
+      fill(`<h2>${esc(formatYear(year))}</h2>`
+        + (at.length ? kv('curated years', names(curated)) + kv('lifespan only', names(lifespan)) : kv('recorded', 'nothing curated')));
       return;
     }
     panel.hidden = true;
