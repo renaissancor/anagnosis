@@ -18,6 +18,8 @@
   const status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
+  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
+  const timeline = id => `/territory/?id=${encodeURIComponent(id)}`;
   const mctx = document.createElement('canvas').getContext('2d');
   const tw = (t, size, weight) => { mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width; };
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -66,8 +68,10 @@
     }
     for (const [k, l] of links) G.addEdgeWithKey(k, l.a, l.b, { kind: 'link', ...l });
 
-    const state = { hover: null, pinned: null, link: null, linkHover: null };
-    const active = () => state.hover || state.pinned;
+    // Keyboard focus only lights a star (state.focus); the panel follows a pinned item or a pointer hover.
+    const state = { hover: null, focus: null, pinned: null, link: null, linkHover: null };
+    const active = () => state.hover || state.pinned || state.focus;
+    let opener = null;       // the element that opened the pinned panel; Close and Escape return focus to it
 
     function nodeStyle(a) {
       const act = active(), id = a.of, on = id === act, close = act && near.get(act)?.has(id);
@@ -150,7 +154,7 @@
         if ((act && !on && !close) || (pickedLink && !end && !act)) continue;
         const p = vp(t.lon, t.lat), r = radius(t.id);
         if (p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) continue;
-        const name = placeName(t.id), size = on || end ? 13 : 12, weight = on || end ? 700 : 400, w = tw(name, size, weight);
+        const name = placeName(t.id), size = on || end ? 13 : 12, weight = on || end ? 500 : 400, w = tw(name, size, weight);
         const tries = [{ x: p.x + r + 4, y: p.y - size / 2 - 1 }, { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 }, { x: p.x - w / 2, y: p.y - r - size - 3 }, { x: p.x - w / 2, y: p.y + r + 2 }];
         const box = tries.map(b => ({ ...b, w, h: size + 2 })).find(b => b.x >= 2 && b.x + b.w <= W - 2 && !placed.some(o => hit(o, b)));
         if (!box) continue;
@@ -177,26 +181,27 @@
       const last = t.polities.some(h => h.end_year == null) ? null : Math.max(...t.polities.map(h => h.end_year));
       return formatDateRange(first, last);
     }
+    // Rewrites only on change, so a repaint never drops focus from the Close button.
+    let shown = '';
+    const fill = html => { if (html !== shown) { panel.innerHTML = shown = html; } panel.hidden = false; };
     function paintPanel() {
-      const id = active();
+      const id = state.hover || state.pinned;
       if (id) {
         const t = byId.get(id);
-        panel.innerHTML = `<h2>${esc(placeName(id))}</h2>`
+        fill(`${id === state.pinned ? closeBtn : ''}<h2>${esc(placeName(id))}</h2>`
           + kv('holders', String(holders.get(id).length))
           + kv('recorded', esc(recorded(t)))
           + kv('shares holders with', `${near.get(id)?.size ?? 0} zones`)
-          + `<a class="go" href="/territory/?id=${encodeURIComponent(id)}">Open timeline →</a>`;
-        panel.hidden = false;
+          + `<a class="go" href="${timeline(id)}">Open timeline →</a>`);
         return;
       }
       const k = state.link || state.linkHover;
       if (k) {
         const l = links.get(k);
         const names = [...l.pids].sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(pid => polityLink(pid, nameOf(pid)));
-        panel.innerHTML = `<h2>${esc(placeName(l.a))} · ${esc(placeName(l.b))}</h2>`
+        fill(`${k === state.link ? closeBtn : ''}<h2>${esc(placeName(l.a))} · ${esc(placeName(l.b))}</h2>`
           + kv('shared holders', String(l.pids.length))
-          + kv('held both', names.join(', '));
-        panel.hidden = false;
+          + kv('held both', names.join(', ')));
         return;
       }
       panel.hidden = true;
@@ -207,11 +212,21 @@
     renderer.on('leaveNode', () => { graphEl.style.cursor = ''; state.hover = null; refresh(); });
     renderer.on('enterEdge', ({ edge }) => { graphEl.style.cursor = 'pointer'; state.linkHover = edge; refresh(); });
     renderer.on('leaveEdge', () => { graphEl.style.cursor = ''; state.linkHover = null; refresh(); });
-    renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'of'); state.pinned = state.pinned === id ? null : id; state.link = null; refresh(); });
+    renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'of'); state.pinned = state.pinned === id ? null : id; state.link = null; opener = null; refresh(); });
     renderer.on('doubleClickNode', e => { e.preventSigmaDefault?.(); location.href = `/territory/?id=${encodeURIComponent(G.getNodeAttribute(e.node, 'of'))}`; });
-    renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; refresh(); });
-    renderer.on('clickStage', () => { state.pinned = null; state.link = null; refresh(); });
-    addEventListener('keydown', e => { if (e.key === 'Escape' && (state.pinned || state.link)) { state.pinned = null; state.link = null; refresh(); } });
+    renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
+    renderer.on('clickStage', () => { state.pinned = null; state.link = null; opener = null; refresh(); });
+
+    /** Closes the pinned panel; focus returns to the opener if it was in the panel or nowhere. */
+    function shut() {
+      const a = document.activeElement;
+      const back = opener && (panel.contains(a) || a === document.body || a === opener) ? opener : null;
+      opener = null; state.pinned = state.link = state.hover = state.linkHover = null;
+      refresh();
+      back?.focus({ preventScroll: true });
+    }
+    panel.addEventListener('click', e => { if (e.target.closest('[data-close]')) shut(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) shut(); });
 
     const cam = renderer.getCamera();
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
@@ -219,7 +234,7 @@
     $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
 
     const pick = id => {
-      state.pinned = id; state.link = null; refresh();
+      state.pinned = id; state.link = null; opener = null; refresh();
       const d = renderer.getNodeDisplayData(id);
       if (d) cam.animate({ x: d.x, y: d.y, ratio: Math.min(cam.getState().ratio, 0.45) }, { duration: 500 });
     };
@@ -231,11 +246,21 @@
       if (t) { say(''); pick(t.id); } else say(`No territory is named “${e.target.value.trim()}”.`);
     });
 
-    // Keyboard reach: every territory as a link; focus lights its star, Enter opens its timeline.
+    // Keyboard reach: every territory as a button. Focus lights its star; Enter or Space pins it, opens the panel
+    // and moves focus to Close. The timeline link lives in the panel; ctrl or middle click opens it in a new tab.
     const reading = $('reading');
-    reading.innerHTML = `<ul>${T.map(t => `<li><a href="/territory/?id=${encodeURIComponent(t.id)}" data-id="${esc(t.id)}">${esc(placeName(t.id))}, ${holders.get(t.id).length} holders</a></li>`).join('')}</ul>`;
-    reading.addEventListener('focusin', e => { const id = e.target.dataset?.id; if (id && near.has(id)) { state.pinned = id; state.link = null; refresh(); } });
-    reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement)) { state.pinned = null; refresh(); } }));
+    reading.innerHTML = `<ul>${T.map(t => `<li><button type="button" data-id="${esc(t.id)}">${esc(placeName(t.id))}, ${holders.get(t.id).length} holders</button></li>`).join('')}</ul>`;
+    reading.addEventListener('focusin', e => { const id = e.target.dataset?.id; if (id && near.has(id)) { state.focus = id; refresh(); } });
+    reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement)) { state.focus = null; refresh(); } }));
+    reading.addEventListener('auxclick', e => { const b = e.target.closest('[data-id]'); if (b && e.button === 1) { e.preventDefault(); window.open(timeline(b.dataset.id), '_blank', 'noopener'); } });
+    reading.addEventListener('click', e => {
+      const b = e.target.closest('[data-id]');
+      if (!b) return;
+      if (e.ctrlKey || e.metaKey) { window.open(timeline(b.dataset.id), '_blank', 'noopener'); return; }
+      state.pinned = b.dataset.id; state.link = null; opener = b;
+      refresh();
+      panel.querySelector('[data-close]')?.focus({ preventScroll: true });
+    });
 
     $('count').textContent = `${T.length} zones`;
     $('legend').innerHTML = [['dot', 'territory'], ['dot big', 'more holders'], ['line', 'shared holder']]
