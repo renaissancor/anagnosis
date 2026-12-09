@@ -183,9 +183,20 @@
     }
     // Rewrites only on change, so a repaint never drops focus from the Close button.
     let shown = '';
-    const fill = html => { if (html !== shown) { panel.innerHTML = shown = html; } panel.hidden = false; };
+    const fill = html => { if (html !== shown) { panel.innerHTML = shown = html; } panel.hidden = false; dock(); };
+    /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
+    const PHONE = matchMedia('(max-width: 40rem)');
+    function dock() {
+      if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
+      const tops = ['legend', 'zoom'].map($).filter(n => n.offsetParent && (n.childElementCount || n.textContent.trim())).map(n => n.getBoundingClientRect().top);
+      if (!tops.length) { panel.style.bottom = ''; return; }
+      panel.style.bottom = `${Math.round(panel.offsetParent.getBoundingClientRect().bottom - Math.min(...tops) + 6)}px`;
+    }
+    addEventListener('resize', dock);
     function paintPanel() {
-      const id = state.hover || state.pinned;
+      // A pin holds the panel; hover only previews while nothing is pinned.
+      const pinned = state.pinned || state.link;
+      const id = pinned ? state.pinned : state.hover;
       if (id) {
         const t = byId.get(id);
         fill(`${id === state.pinned ? closeBtn : ''}<h2>${esc(placeName(id))}</h2>`
@@ -195,7 +206,7 @@
           + `<a class="go" href="${timeline(id)}">Open timeline →</a>`);
         return;
       }
-      const k = state.link || state.linkHover;
+      const k = pinned ? state.link : state.linkHover;
       if (k) {
         const l = links.get(k);
         const names = [...l.pids].sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map(pid => polityLink(pid, nameOf(pid)));
