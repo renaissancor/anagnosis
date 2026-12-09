@@ -6,7 +6,7 @@ body.galaxy {
   background: radial-gradient(ellipse at 50% 30%, #111a2a 0%, #070a10 70%) fixed, var(--paper);
 }
 .galaxy .theme-toggle { display: none; }
-.galaxy .site-footer { padding: .4rem var(--gutter); font-size: .85rem; line-height: 1.4; }
+.galaxy .site-footer { padding: .2rem var(--gutter); font-size: .8rem; line-height: 1.4; }
 .galaxy .site-footer p { max-width: none; }
 
 .home { max-width: 90rem; margin: 0 auto; padding: 1rem var(--gutter) 1.5rem; }
@@ -31,9 +31,13 @@ body.galaxy {
   background: radial-gradient(ellipse at 50% 45%, #111a2a 0%, #070a10 80%); }
 .sections span { font: 500 1.05rem/1.3 var(--sans); padding: 0 .2rem; }
 
-/* Thumbnail strokes. Lifespans and zones are light blue; decided claims are bright ink with a glow. */
+/* Thumbnail strokes. Lifespans and zones are light blue; decided claims are coloured by transfer mode. */
 .life { fill: none; stroke: #7f9cc6; stroke-width: .7; stroke-opacity: .75; }
 .ink { fill: none; stroke: #e4ebf8; stroke-width: 1.5; filter: url(#glow); }
+/* Transfer mode, the values in polity/app.js, graph.js and strata/app.js. */
+.ink.m-handover { stroke: #4fd1a5; }
+.ink.m-seizure { stroke: #ff7a3d; }
+.ink.m-assertion { stroke: #b49cff; }
 .star { fill: #e4ebf8; filter: url(#glow); }
 .cell.entry { fill: rgba(143,211,255,.1); stroke: #8fd3ff; stroke-width: .5; stroke-opacity: .75; }
 .cell.people { fill: rgba(216,185,138,.13); stroke: #d8b98a; stroke-width: .5; }
@@ -46,7 +50,8 @@ body.galaxy {
 .node { fill: none; stroke: #8fd3ff; stroke-width: 1.8; stroke-linecap: round; filter: url(#glow); }
 
 @media (max-width: 40rem) {
-  .bar h1 { font-size: 1.2rem; }
+  .bar h1 { font-size: clamp(.8rem, 3.9vw, 1.2rem); }
+  .bar .count { font-size: .85rem; }
   .sections { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   .sections span { font-size: .95rem; }
   .key { gap: .3rem 1rem; font-size: .9rem; }
