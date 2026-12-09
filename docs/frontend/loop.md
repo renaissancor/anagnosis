@@ -29,6 +29,12 @@ Started 2026-12-08 at the owner's request, on branch `frontend-loop`. It runs ba
 
 polity · graph · history · territory · strata · religion · language · ethnicity · index
 
+## Later passes and the stop rule
+
+- **Survey first.** Pass 1 rebuilt every page. From pass 2 on, a fresh read-only survey decides which pages still need work. Rounds then go worst first, and pages that need nothing are skipped. Rounds whose write sets don't overlap may run in parallel.
+- **Touch-ups.** A failure that the audit pins to a one-line fix may get one touch-up, gated on the auditor's own probe instead of a revert. The log says so whenever this happens.
+- **Stop rule.** The loop stops when two surveys in a row find nothing worth changing (adopted 2026-12-09, matching the shared design-loop skill).
+
 ## Log
 
 | Date | Page | Result | Commit note |
