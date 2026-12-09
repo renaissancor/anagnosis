@@ -20,7 +20,7 @@ body.galaxy {
 .key div { display: flex; align-items: center; gap: .55rem; }
 .key svg { width: 34px; height: 12px; overflow: visible; }
 .key .k-ink { color: var(--ink); }
-.key .k-pencil { color: var(--pencil); font-style: italic; }
+.key .k-pencil { color: var(--pencil); }
 
 .sections { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
 .sections a { display: flex; flex-direction: column; gap: .35rem; padding: .5rem .5rem .55rem; text-decoration: none; color: var(--ink);

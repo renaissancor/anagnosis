@@ -130,7 +130,7 @@
         const r = { x: 8, y: py - 11, w: tw(b.text, 11) + b.text.length * 0.66, h: 14 };
         if (placed.some(p => hit(p, r))) continue;
         placed.push(r);
-        el('text', { x: 8, y: py, 'font-size': 11, 'font-family': FONT, 'letter-spacing': '.06em', fill: b.color, 'font-style': b.italic ? 'italic' : 'normal' }, over).textContent = b.text;
+        el('text', { x: 8, y: py, 'font-size': 11, 'font-family': FONT, 'letter-spacing': '.06em', fill: b.color }, over).textContent = b.text;
       }
       const rowPx = Math.abs(vp(0, 0).y - vp(0, state.rowH).y);
       const active = state.pinned || state.hover;
@@ -149,7 +149,7 @@
         if (placed.some(p => hit(p, r))) continue;
         placed.push(r);
         const fill = l.pid === active ? '#ffffff' : l.tier === 'focus' ? TIER.focus.color : l.tier === 'ink' ? '#dfe6f3' : l.tier === 'cand' ? '#8a99b6' : '#a9b6cf';
-        el('text', { x, y, 'font-size': size, 'font-family': FONT, 'font-weight': bold ? 500 : 400, 'font-style': l.tier === 'cand' ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = l.name;
+        el('text', { x, y, 'font-size': size, 'font-family': FONT, 'font-weight': bold ? 500 : 400, fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = l.name;
       }
       for (const m of marks || []) {
         const p = vp(m.x, m.y);
@@ -207,6 +207,14 @@
   function keyboard(items, { light, open, close }) {
     const reading = $('reading'), panel = $('panel');
     let opener = null;
+    // The open list stops above the legend, so the key stays readable.
+    reading.addEventListener('focusin', e => {
+      if (reading.contains(e.relatedTarget)) return;
+      const lg = document.getElementById('legend'); reading.style.maxHeight = '';
+      if (!lg?.offsetParent || !lg.childElementCount) return;
+      const L = lg.getBoundingClientRect(), R = reading.getBoundingClientRect();
+      if (L.left < R.right && L.right > R.left && L.top < R.bottom) reading.style.maxHeight = `${Math.max(96, Math.floor(L.top - R.top - 6))}px`;
+    });
     reading.innerHTML = `<ul>${items.map(i => `<li><button type="button" data-key="${esc(i.key)}"${i.pencil ? ' class="pn"' : ''}>${esc(i.label)}</button></li>`).join('')}</ul>`;
     reading.addEventListener('focusin', e => { const k = e.target.dataset?.key; if (k) light(k); });
     reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement)) light(null); }));
@@ -378,7 +386,7 @@
     const state = { hover: null, pinned: null, claim: null, claimLit: null, rowH };
     const bands = [
       { y: rowH * 0.9, text: 'DECIDED CLAIMS', color: '#c9d4e8' },
-      { y: yOf(0, 'plain') + rowH * 0.9, text: 'NO CLAIM DECIDED YET', color: '#7b8aa6', italic: true },
+      { y: yOf(0, 'plain') + rowH * 0.9, text: 'NO CLAIM DECIDED YET', color: '#7b8aa6' },
     ];
     if (!claims) bands[0].text = 'CLAIMS FAILED TO LOAD';
     let renderer;
@@ -532,7 +540,7 @@
     const bands = [
       { y: yInk(inkRows ? inkRows - 1 : 0) + rowH * 0.9, text: !mine ? 'CLAIMS FAILED TO LOAD' : inkItems.length ? 'DECIDED CLAIMS' : 'NO CLAIM DECIDED YET', color: '#c9d4e8' },
       // Named for the pencil rows drawn here; a candidate already in a claim is drawn only in the claims band.
-      { y: -rowH * 0.7, text: candItems.length ? 'COMPUTED CANDIDATES' : candCount ? '' : 'NO COMPUTED CANDIDATE', color: '#7b8aa6', italic: true },
+      { y: -rowH * 0.7, text: candItems.length ? 'COMPUTED CANDIDATES' : candCount ? '' : 'NO COMPUTED CANDIDATE', color: '#7b8aa6' },
     ];
 
     const panel = $('panel');

@@ -249,6 +249,14 @@
     // Keyboard reach: every territory as a button. Focus lights its star; Enter or Space pins it, opens the panel
     // and moves focus to Close. The timeline link lives in the panel; ctrl or middle click opens it in a new tab.
     const reading = $('reading');
+    // The open list stops above the legend, so the key stays readable.
+    reading.addEventListener('focusin', e => {
+      if (reading.contains(e.relatedTarget)) return;
+      const lg = document.getElementById('legend'); reading.style.maxHeight = '';
+      if (!lg?.offsetParent || !lg.childElementCount) return;
+      const L = lg.getBoundingClientRect(), R = reading.getBoundingClientRect();
+      if (L.left < R.right && L.right > R.left && L.top < R.bottom) reading.style.maxHeight = `${Math.max(96, Math.floor(L.top - R.top - 6))}px`;
+    });
     reading.innerHTML = `<ul>${T.map(t => `<li><button type="button" data-id="${esc(t.id)}">${esc(placeName(t.id))}, ${holders.get(t.id).length} holders</button></li>`).join('')}</ul>`;
     reading.addEventListener('focusin', e => { const id = e.target.dataset?.id; if (id && near.has(id)) { state.focus = id; refresh(); } });
     reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement)) { state.focus = null; refresh(); } }));

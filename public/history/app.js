@@ -315,8 +315,9 @@
       const k = KIND[it.kind];
       const linked = it.kind === 'entry';
       // Every entry is a button that opens its panel; a polity entry's link lives inside the panel.
-      const g = el('g', { class: 'item', tabindex: 0, role: 'button',
-        'aria-label': [it.name, it.e.note].filter(Boolean).join(', ') }, layers.items);
+      // A "?" placeholder cell stays drawn but takes no focus: its label would say nothing.
+      const label = [it.name, it.e.note].filter(Boolean).join(', ');
+      const g = el('g', label === '?' ? { class: 'item' } : { class: 'item', tabindex: 0, role: 'button', 'aria-label': label }, layers.items);
       it.glow = k.glow ? el('rect', { rx: 7, fill: 'none', stroke: k.stroke, 'stroke-width': 4, opacity: 0.7, filter: 'url(#glow)' }, g) : null;
       it.box = el('rect', { class: 'box', rx: 7, fill: k.fill, stroke: k.stroke, 'stroke-width': 1 }, g);
       it.t1 = el('text', { 'font-size': 12.5, fill: k.text, 'font-family': FONT, 'font-weight': linked ? 500 : 400 }, g);
@@ -462,11 +463,14 @@
 
   // ── Side panel: key: value lines for the entry in hand, or the panel's notes ──────────────────────
 
+  // Rewrites only on change, so a repaint (a hover, say) never drops focus from the Close button.
+  let painted = '';
+  const fill = html => { if (html !== painted) panelBox.innerHTML = painted = html; panelBox.hidden = false; };
   function paintPanel() {
     notesBtn.setAttribute('aria-expanded', String(sel.notes));
     if (sel.notes && view?.panel.footnotes?.length) {
-      panelBox.innerHTML = `${closeBtn}<h2>Notes</h2><ul>${view.panel.footnotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`;
-      panelBox.hidden = false; return;
+      fill(`${closeBtn}<h2>Notes</h2><ul>${view.panel.footnotes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`);
+      return;
     }
     const it = sel.pinned || sel.hover;
     if (!it) { panelBox.hidden = true; return; }
@@ -481,8 +485,7 @@
     } else if (it.kind === 'people') {
       out.push(kv('people', esc(peopleNames?.get(it.e.ethnicity) || humanize(it.e.ethnicity))));
     }
-    panelBox.innerHTML = out.join('');
-    panelBox.hidden = false;
+    fill(out.join(''));
   }
 
   /** Closes the pinned panel or Notes; focus returns to the opener if it was in the panel or nowhere. */
