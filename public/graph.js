@@ -15,6 +15,8 @@
   const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
   const STAR = { chosen: '#ffe3a1', ink: '#e4ebf8', near: '#a9b6cf', plain: '#6c7d9f' };
   const PENCIL = { line: '#4b5b78', near: '#8a99b6', pick: '#c9d4e8' };
+  const FONT = "'Alegreya Sans', system-ui, sans-serif"; // shipped in 400 and 500 only, so a strong label is 500
+  const PHONE = matchMedia('(max-width: 40rem)');
 
   const params = new URLSearchParams(location.search);
   let chosenId = params.get('id');
@@ -23,6 +25,7 @@
   let standing = '';                  // what the data stops the page from drawing; shown on every view
 
   const status = $('graph-status'), panel = $('panel'), choice = $('polity-choice');
+  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
   const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
   const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
   const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
@@ -37,7 +40,7 @@
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
   let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
   let G, renderer;
-  const state = { hover: null, hoverClaim: null, claim: null, pair: null };
+  const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null };
 
   const say = text => { status.textContent = text; };
   const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -160,13 +163,13 @@
 
   function edgeStyle(a, head) {
     if (a.kind === 'claim' || a.kind === 'claimglow') {
-      const c = a.claim, pick = state.claim === c.id;
+      const c = a.claim, pick = state.claim === c.id || state.hoverClaim === c.id;
       const dim = chosenId && !touches(c, chosenId) && !pick;
       if (a.kind === 'claimglow') return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
       return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
     }
     if (a.kind === 'cand') {
-      const pr = pairs.get(a.pair), pick = state.pair === a.pair;
+      const pr = pairs.get(a.pair), pick = state.pair === a.pair || state.pairLit === a.pair;
       const lit = state.hover && (pr.a === state.hover || pr.b === state.hover);
       if (pick) return { color: PENCIL.pick, size: 1.8, opacity: 1, head: 'none', zIndex: 5 };
       if (lit || evidence === 'chosen') return { color: PENCIL.near, size: 1, opacity: lit ? 0.95 : 0.7, head: 'none', zIndex: 3 };
@@ -208,10 +211,10 @@
     renderer.on('clickEdge', ({ edge }) => {
       const a = G.getEdgeAttributes(edge);
       if (a.claim) return openClaim(a.claim);
-      else if (a.pair) { state.pair = a.pair; state.claim = null; show(pairPanel(pairs.get(a.pair))); }
+      else if (a.pair) openPair(a.pair);
       renderer.refresh();
     });
-    renderer.on('clickStage', () => { state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); });
+    renderer.on('clickStage', closePanel);
     overlay();
   }
 
@@ -222,7 +225,7 @@
     const grid = $('grid'), over = $('overlay'), axis = $('axis');
     const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
     const mctx = document.createElement('canvas').getContext('2d');
-    const tw = (t, size, bold) => { mctx.font = `${bold ? '700 ' : ''}${size}px 'Alegreya Sans', system-ui, sans-serif`; return mctx.measureText(t).width; };
+    const tw = (t, size, bold) => { mctx.font = `${bold ? 500 : 400} ${size}px ${FONT}`; return mctx.measureText(t).width; };
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const vp = (x, y) => renderer.graphToViewport({ x, y });
 
@@ -246,7 +249,7 @@
       grid.innerHTML = ''; over.innerHTML = ''; axis.innerHTML = '';
       for (const c of years(W)) {
         el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
-        el('text', { x: c.px + 4, y: 15, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
+        el('text', { x: c.px + 4, y: 15, 'font-family': FONT, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
       }
       // Stars stand at start years; each claim's transfer year is its own tick on the axis, in the claim's colour.
       const lit = state.claim || state.hoverClaim;
@@ -299,19 +302,29 @@
         if (bestCost && (r > 2 || bestCost >= 100)) continue;
         placed.push(best.b);
         const fill = r === 0 ? STAR.chosen : r === 1 ? '#ffffff' : r === 2 ? '#dfe6f3' : r === 3 ? '#a9b6cf' : '#8a99b6';
-        el('text', { x: best.x, y: best.y, 'font-family': "'Alegreya Sans', system-ui, sans-serif", 'font-size': size, 'font-weight': bold ? 700 : 400, 'font-style': r === 3 ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
+        el('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': bold ? 500 : 400, 'font-style': r === 3 ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
       }
     }
     renderer.on('afterRender', draw);
-    window.addEventListener('resize', draw);
+    window.addEventListener('resize', () => { dock(); draw(); });
     requestAnimationFrame(draw);
   }
 
   // ── Panels: key: value lines ───────────────────────────────────────────────
 
-  function openClaim(c) { state.claim = c.id; state.pair = null; show(claimPanel(c)); renderer.refresh(); }
+  function openClaim(c) { state.claim = c.id; state.pair = null; show(claimPanel(c)); panel.dataset.pid = ''; renderer.refresh(); }
 
-  function show(html) { panel.innerHTML = html; panel.hidden = false; }
+  function show(html) { panel.innerHTML = closeBtn + html; panel.hidden = false; dock(); }
+
+  function closePanel() { state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); }
+
+  /** On phone the panel docks just above the legend, which keeps the mode colours keyed. */
+  function dock() {
+    if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
+    const leg = $('legend');
+    if (!leg.offsetParent) return;
+    panel.style.bottom = `${Math.round(panel.offsetParent.getBoundingClientRect().bottom - leg.getBoundingClientRect().top + 6)}px`;
+  }
 
   function claimPanel(c) {
     const lines = [
@@ -337,6 +350,8 @@
     return `<h2>Decided claim</h2>${lines.join('')}`;
   }
 
+  function openPair(k) { state.pair = k; state.claim = null; show(pairPanel(pairs.get(k))); panel.dataset.pid = ''; }
+
   function pairPanel(pr) {
     const rows = pr.rows, any = f => rows.some(r => r[f]);
     const same = [any('same_ethnicity') && 'ruling people', any('same_language') && 'language', any('same_religion') && 'religion'].filter(Boolean);
@@ -356,10 +371,14 @@
       + kv('decided claims', heir || source ? [heir && `heir in ${heir}`, source && `source in ${source}`].filter(Boolean).join(', ') : 'none yet');
     const go = `<a class="go" href="/polity/?id=${encodeURIComponent(id)}">Open entry →</a>`;
     show(head + go);
+    panel.dataset.pid = id;
+    if (chosenId !== id) return;
     try {
       const full = await cachedFetch(`/api/polity/${encodeURIComponent(id)}`);
       const n = new Set([...(full.predecessors || []), ...(full.successors || [])].map(e => e.id).filter(x => x !== id)).size;
-      if (chosenId === id && !state.claim && !state.pair) show(head + kv('candidates (computed)', String(n), 'pn') + go);
+      // Added in place, so a focused Close button keeps its focus.
+      const at = panel.querySelector('.go');
+      if (at && panel.dataset.pid === id && !panel.hidden) at.insertAdjacentHTML('beforebegin', kv('candidates (computed)', String(n), 'pn'));
     } catch { /* the count is optional */ }
   }
 
@@ -393,6 +412,7 @@
     renderer.restyle();
     say([notice, standing, evidence === 'chosen' && !chosenId ? 'Choose a polity for its candidates.' : ''].filter(Boolean).join(' '));
     header();
+    fillReading();
   }
 
   function header() {
@@ -405,6 +425,7 @@
     if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
     items.push([STAR.plain, 'dot', 'polity start year']);
     $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
+    dock();
   }
 
   /** Frames the chosen polity with its claim partners and any candidates drawn for it. */
@@ -442,12 +463,91 @@
     if (chosenId) focus(true);
   }
 
-  function readingList() {
+  /**
+   * Keyboard reach, the /polity/ pattern: the list (#graph-reading) shows on focus and focus lights its item;
+   * Enter opens the panel and moves focus to Close; Close or Escape returns focus to the item that opened it.
+   */
+  let opener = null;
+  function keyboard() {
     const nav = $('graph-reading');
-    nav.innerHTML = `<ul>${drawn.map(c => `<li><button type="button" data-claim="${esc(c.id)}">${esc(c.source_name)} → ${esc(c.heir_name)}: ${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))} ${esc(transferYearText(c))}</button></li>`).join('')}</ul>`;
-    nav.addEventListener('click', e => { const b = e.target.closest('button[data-claim]'); if (b) openClaim(claimsById.get(b.dataset.claim)); });
-    nav.addEventListener('focusin', () => renderer.refresh());
-    nav.addEventListener('focusout', () => setTimeout(() => renderer.refresh()));
+    const light = k => {
+      state.hover = k?.startsWith('p:') ? k.slice(2) : null;
+      state.hoverClaim = k?.startsWith('c:') ? k.slice(2) : null;
+      state.pairLit = k?.startsWith('k:') ? k.slice(2) : null;
+      renderer.refresh();
+      if (k) reveal(k);
+    };
+    /** The open list stands in front of the stage; move the camera so the stars an item lights sit beside it, never under it. */
+    const reveal = k => {
+      const c = k.startsWith('c:') ? claimsById.get(k.slice(2)) : null, pr = k.startsWith('k:') ? pairs.get(k.slice(2)) : null;
+      const ids = c ? [c.source_id, c.heir_polity_id] : pr ? [pr.a, pr.b] : [k.slice(2)];
+      const g = $('graph').getBoundingClientRect(), W = g.width, H = g.height, M = PHONE.matches ? 14 : 24;
+      // Everything standing in front of the stars: the list, the panel, the legend, the status line and the zoom buttons.
+      const obs = [nav, panel, $('legend'), status, document.querySelector('.zoom')]
+        .filter(n => n && !n.hidden && n.offsetParent && n.offsetWidth > 1)
+        .map(n => { const r = n.getBoundingClientRect(); return { l: r.left - g.left - M, r: r.right - g.left + M, t: r.top - g.top - M, b: r.bottom - g.top + M }; });
+      // The largest rectangle of stage that none of them covers; its sides lie on the stage margin or on an obstacle's edge.
+      const cut = (v, lo, hi) => [...new Set([lo, hi, ...v].map(x => clamp(x, lo, hi)))].sort((a, b) => a - b);
+      const X = cut(obs.flatMap(o => [o.l, o.r]), M, W - M), Y = cut(obs.flatMap(o => [o.t, o.b]), M, H - M);
+      let R = null, best = 0;
+      for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) for (let m = 0; m < Y.length; m++) for (let n = m + 1; n < Y.length; n++) {
+        const r = { x0: X[i], x1: X[j], y0: Y[m], y1: Y[n] }, a = (r.x1 - r.x0) * (r.y1 - r.y0);
+        if (a > best && !obs.some(o => o.l < r.x1 && o.r > r.x0 && o.t < r.y1 && o.b > r.y0)) { R = r; best = a; }
+      }
+      if (!R) return;
+      const pts = ids.filter(id => G.hasNode(id)).map(id => { const a = G.getNodeAttributes(id); return renderer.graphToViewport({ x: a.x, y: a.y }); });
+      if (!pts.length) return;
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+      const lo = { x: Math.min(...xs), y: Math.min(...ys) }, hi = { x: Math.max(...xs), y: Math.max(...ys) };
+      if (lo.x >= R.x0 && hi.x <= R.x1 && lo.y >= R.y0 && hi.y <= R.y1) return;
+      // Zoom out only if the stars cannot fit the room as they are; then centre them in it.
+      const cam = renderer.getCamera(), st = cam.getState();
+      const f = Math.min(Math.max(1, (hi.x - lo.x) / ((R.x1 - R.x0) * 0.9), (hi.y - lo.y) / ((R.y1 - R.y0) * 0.9)), 3 / st.ratio);
+      const q = { x: (lo.x + hi.x) / 2 - f * ((R.x0 + R.x1) / 2 - W / 2), y: (lo.y + hi.y) / 2 - f * ((R.y0 + R.y1) / 2 - H / 2) };
+      const t = renderer.viewportToFramedGraph(q);
+      cam.animate({ x: t.x, y: t.y, ratio: st.ratio * f }, { duration: 250 });
+    };
+    nav.addEventListener('focusin', e => light(e.target.dataset?.key || null));
+    nav.addEventListener('focusout', () => setTimeout(() => { if (!nav.contains(document.activeElement)) light(null); }));
+    nav.addEventListener('click', e => {
+      const b = e.target.closest('[data-key]');
+      if (!b) return;
+      const k = b.dataset.key;
+      opener = b;
+      if (k.startsWith('c:')) openClaim(claimsById.get(k.slice(2)));
+      else if (k.startsWith('k:')) { openPair(k.slice(2)); renderer.refresh(); }
+      else { state.claim = null; state.pair = null; polityPanel(k.slice(2)); renderer.refresh(); }
+      panel.querySelector('[data-close]')?.focus();
+    });
+    const shut = () => {
+      const back = opener && opener.isConnected && (panel.contains(document.activeElement) || document.activeElement === document.body) ? opener : null;
+      opener = null;
+      closePanel();
+      back?.focus();
+    };
+    panel.addEventListener('click', e => { if (e.target.closest('[data-close]')) shut(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) shut(); });
+  }
+
+  /** Claims by transfer year then id; polities (the chosen one and its claim partners, or all) by start; then the chosen one's candidate pairs in pencil. Never every pair. */
+  function fillReading() {
+    const items = [...drawn].sort((a, b) => (a.transfer_year ?? Infinity) - (b.transfer_year ?? Infinity) || a.id.localeCompare(b.id))
+      .map(c => ({ key: 'c:' + c.id, label: `Decided claim: ${c.source_name} to ${c.heir_name}, ${MODE_WORD[c.transfer_mode] || transferModeText(c)} ${transferYearText(c)}` }));
+    const mine = chosenId ? [...pairs.values()].filter(pr => pr.a === chosenId || pr.b === chosenId) : [];
+    let shown;
+    if (chosenId) {
+      const ids = new Set([chosenId]);
+      for (const c of drawn) if (touches(c, chosenId)) { ids.add(c.source_id); ids.add(c.heir_polity_id); }
+      shown = [...ids].map(id => P.get(id));
+    } else shown = polities;
+    shown = [...shown].sort((a, b) => a.start - b.start || a.name.localeCompare(b.name));
+    for (const p of shown) items.push({ key: 'p:' + p.id, label: `${p.name}, ${formatDateRange(p.start, p.end)}` });
+    // Candidate neighbours stay in pencil, never in the polity list above; ordered by start year, which is not a rank.
+    const other = pr => P.get(pr.a === chosenId ? pr.b : pr.a);
+    for (const pr of mine.sort((x, y) => other(x).start - other(y).start || other(x).name.localeCompare(other(y).name))) {
+      items.push({ key: 'k:' + pairKey(pr.a, pr.b), label: `Computed candidate: ${P.get(chosenId).name} · ${other(pr).name}`, pencil: true });
+    }
+    $('graph-reading').innerHTML = `<ul>${items.map(i => `<li><button type="button" data-key="${esc(i.key)}"${i.pencil ? ' class="pn"' : ''}>${esc(i.label)}</button></li>`).join('')}</ul>`;
   }
 
   async function load() {
@@ -480,8 +580,7 @@
 
     build();
     stage();
-    window.__graph = renderer;
-    readingList();
+    keyboard();
     if (chosenId) polityPanel(chosenId);
     await refreshEvidence();
     focus(false);
