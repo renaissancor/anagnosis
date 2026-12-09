@@ -34,6 +34,7 @@ polity · graph · history · territory · strata · religion · language · eth
 - **Survey first.** Pass 1 rebuilt every page. From pass 2 on, a fresh read-only survey decides which pages still need work. Rounds then go worst first, and pages that need nothing are skipped. Rounds whose write sets don't overlap may run in parallel.
 - **Touch-ups.** A failure that the audit pins to a one-line fix may get one touch-up, gated on the auditor's own probe instead of a revert. The log says so whenever this happens.
 - **Stop rule.** The loop stops when two surveys in a row find nothing worth changing (adopted 2026-12-09, matching the shared design-loop skill).
+- **After the stop.** Once this loop stops, run the shared `/design-loop` skill (from the parrhesia session) on these pages. Until then, only this sigma.js loop runs (owner, 2026-12-10).
 
 ## Log
 
