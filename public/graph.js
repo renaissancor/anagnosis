@@ -247,9 +247,13 @@
       const box = over.getBoundingClientRect(), W = box.width, H = box.height;
       if (!W || !H) return;
       grid.innerHTML = ''; over.innerHTML = ''; axis.innerHTML = '';
-      for (const c of years(W)) {
+      // Inset at the right edge, so the last year is never cut; an inset label that would meet its left neighbour is dropped.
+      const ys = years(W).map(c => { const label = yearText(c.y), w = tw(label, 12); return { ...c, label, w, x: Math.max(2, Math.min(c.px + 4, W - 4 - w)) }; });
+      let edge = -Infinity;
+      for (const c of [...ys].sort((p, q) => p.x - q.x)) { c.show = c.x >= edge + 4; if (c.show) edge = c.x + c.w; }
+      for (const c of ys) {
         el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
-        el('text', { x: c.px + 4, y: 15, 'font-family': FONT, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
+        if (c.show) el('text', { x: c.x, y: 15, 'font-family': FONT, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = c.label;
       }
       // Stars stand at start years; each claim's transfer year is its own tick on the axis, in the claim's colour.
       const lit = state.claim || state.hoverClaim;
@@ -268,6 +272,8 @@
       // A name never sits on an ink arrow or on a bright star: it would read as part of the claim.
       const segs = drawn.map(c => { const s = G.getNodeAttributes(c.source_id), h = G.getNodeAttributes(c.heir_polity_id); return [vp(s.x, s.y), vp(h.x, h.y)]; });
       const stars = [...new Set([...claimIds, ...near, chosenId].filter(Boolean))].map(id => { const a = G.getNodeAttributes(id), p = vp(a.x, a.y); return { id, x: p.x - 7, y: p.y - 7, w: 14, h: 14 }; });
+      // The chosen polity and its claim partners: a name may never sit on their stars.
+      const mine = new Set(chosenId ? [chosenId, ...drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id])] : []);
       const cuts = (b, [s, e]) => {
         let t0 = 0, t1 = 1;
         const dx = e.x - s.x, dy = e.y - s.y;
@@ -294,7 +300,7 @@
           if (b.x < 2 || b.x + b.w > W - 2 || b.y < 4 || b.y + b.h > H) cost += 1000;
           if (placed.some(q => hit(q, b))) cost += 100;
           cost += 10 * segs.filter(sg => cuts(b, sg)).length;
-          cost += 5 * stars.filter(s => s.id !== id && hit(s, b)).length;
+          for (const s of stars) if (s.id !== id && hit(s, b)) cost += mine.has(s.id) ? 100 : 5;
           if (cost < bestCost) { best = { x, y, b }; bestCost = cost; }
           if (!cost) break;
         }
@@ -432,6 +438,7 @@
   function focus(animate) {
     const cam = renderer.getCamera();
     if (!chosenId) return animate ? cam.reset({ duration: 400 }) : cam.setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
+    if (PHONE.matches) return focusPhone(animate);
     const ids = [chosenId, ...drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id]), ...renderer.near()];
     const ds = ids.map(id => renderer.getNodeDisplayData(id)).filter(Boolean);
     const xs = ds.map(d => d.x), ys = ds.map(d => d.y);
@@ -444,13 +451,39 @@
     if (animate) cam.animate(target, { duration: 500 }); else cam.setState(target);
   }
 
+  /**
+   * Phone: the panel docks at the bottom, so the chosen polity, its decided-claim partners and any candidates drawn
+   * for it are framed inside the stage left free between the axis and the panel (or legend).
+   */
+  function focusPhone(animate) {
+    const cam = renderer.getCamera(), el = $('graph'), g = el.getBoundingClientRect();
+    const ids = [chosenId, ...drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id]), ...renderer.near()];
+    const ds = [...new Set(ids)].map(id => renderer.getNodeDisplayData(id)).filter(Boolean);
+    if (!ds.length) return;
+    // Viewport points at a neutral camera; the conversion is linear in the camera, so the fit is solved directly.
+    const one = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
+    const pts = ds.map(d => renderer.framedGraphToViewport(d, { cameraState: one }));
+    const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+    const lo = { x: Math.min(...xs), y: Math.min(...ys) }, hi = { x: Math.max(...xs), y: Math.max(...ys) };
+    // Free room: below the axis band with space for a name above the top star, above the docked panel or the legend.
+    const cover = [panel, $('legend')].find(n => n && !n.hidden && n.offsetParent && n.offsetWidth > 1);
+    const bottom = cover ? cover.getBoundingClientRect().top - g.top : g.height;
+    const R = { x0: 22, x1: g.width - 22, y0: 30, y1: Math.max(60, bottom - 22) };
+    const ratio = clamp(Math.max((hi.x - lo.x) / (R.x1 - R.x0), (hi.y - lo.y) / (R.y1 - R.y0)), 0.08, 3);
+    const mid = { x: (lo.x + hi.x) / 2, y: (lo.y + hi.y) / 2 }, C = { x: g.width / 2, y: g.height / 2 };
+    const t = renderer.viewportToFramedGraph({ x: mid.x - ratio * ((R.x0 + R.x1) / 2 - C.x), y: mid.y - ratio * ((R.y0 + R.y1) / 2 - C.y) }, { cameraState: one });
+    const target = { x: t.x, y: t.y, ratio, angle: 0 };
+    if (animate) cam.animate(target, { duration: 500 }); else cam.setState(target);
+  }
+
   async function choose(id, move) {
     chosenId = id;
     notice = '';
     state.claim = null; state.pair = null;
     syncUrl();
-    if (id) polityPanel(id); else panel.hidden = true;
+    const shown = id ? polityPanel(id) : (panel.hidden = true, null);
     await refreshEvidence();
+    await shown;
     if (move) focus(true);
   }
 
@@ -589,8 +622,9 @@
     build();
     stage();
     keyboard();
-    if (chosenId) polityPanel(chosenId);
+    const shown = chosenId ? polityPanel(chosenId) : null;
     await refreshEvidence();
+    await shown;
     focus(false);
 
     document.querySelectorAll('input[name="evidence"]').forEach(r => r.addEventListener('change', e => setEvidence(e.target.value)));
