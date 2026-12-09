@@ -702,6 +702,14 @@ function start(renderer, land) {
   // ── Keyboard reach: every claim and claim party as a button ───────────────
   function buildReading() {
     const nav = $('reading');
+    // The open list stops above the legend, so the key stays readable.
+    nav.addEventListener('focusin', e => {
+      if (nav.contains(e.relatedTarget)) return;
+      const lg = document.getElementById('legend'); nav.style.maxHeight = '';
+      if (!lg?.offsetParent || !lg.childElementCount) return;
+      const L = lg.getBoundingClientRect(), R = nav.getBoundingClientRect();
+      if (L.left < R.right && L.right > R.left && L.top < R.bottom) nav.style.maxHeight = `${Math.max(96, Math.floor(L.top - R.top - 6))}px`;
+    });
     const parties = [...new Set(model.claims.flatMap(l => [l.claim.source_id, l.claim.heir_polity_id]))].sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
     // Listed by transfer year, then id; data-claim keeps the index into model.claims.
     const ty = c => (Number.isInteger(c.transfer_year) ? c.transfer_year : Infinity);

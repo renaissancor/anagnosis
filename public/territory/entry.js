@@ -240,7 +240,7 @@
     $('zoom-fit').addEventListener('click', fit);
     addEventListener('keydown', ev => { if (ev.key === 'Escape' && (sel.pinned || sel.cand || sel.hover)) shut(); });
     panel.addEventListener('click', ev => { if (ev.target.closest('[data-close]')) shut(); });
-    addEventListener('resize', () => { clampCam(geom()); draw(); });
+    addEventListener('resize', () => { dock(); clampCam(geom()); draw(); });
     document.fonts?.ready.then(draw);
   }
 
@@ -323,6 +323,14 @@
   }
   function wireCandList() {
     const reading = $('reading'), at = e => { const k = e.target.closest?.('[data-cand]')?.dataset.cand; return k == null ? null : cands?.[+k]; };
+    // The open list stops above the legend, so the key stays readable.
+    reading.addEventListener('focusin', e => {
+      if (reading.contains(e.relatedTarget)) return;
+      const lg = document.getElementById('legend'); reading.style.maxHeight = '';
+      if (!lg?.offsetParent || !lg.childElementCount) return;
+      const L = lg.getBoundingClientRect(), R = reading.getBoundingClientRect();
+      if (L.left < R.right && L.right > R.left && L.top < R.bottom) reading.style.maxHeight = `${Math.max(96, Math.floor(L.top - R.top - 6))}px`;
+    });
     reading.addEventListener('focusin', e => {
       const c = at(e);
       if (!c) return;
@@ -535,7 +543,15 @@
 
   // Rewrites only on change, so a repaint (a hover, say) never drops focus from the Close button.
   let shown = '';
-  const fill = html => { if (html !== shown) panel.innerHTML = shown = html; panel.hidden = false; };
+  const fill = html => { if (html !== shown) panel.innerHTML = shown = html; panel.hidden = false; dock(); };
+  /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
+  const PHONE = matchMedia('(max-width: 40rem)');
+  function dock() {
+    if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
+    const tops = ['legend', 'zoom'].map($).filter(n => n.offsetParent && (n.childElementCount || n.textContent.trim())).map(n => n.getBoundingClientRect().top);
+    if (!tops.length) { panel.style.bottom = ''; return; }
+    panel.style.bottom = `${Math.round(panel.offsetParent.getBoundingClientRect().bottom - Math.min(...tops) + 6)}px`;
+  }
   function paintPanel() {
     if (sel.cand) {
       const c = sel.cand, [p, q] = [c.a, c.b].sort((x, y) => x.name.localeCompare(y.name));

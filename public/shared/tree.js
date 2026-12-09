@@ -191,7 +191,7 @@ async function renderTaxonomyPage(config) {
     for (const { n, p } of onScreen) {
       if (lineage && !lineage.has(n.id)) continue;
       const on = n.id === act, root = n.depth === 0;
-      const size = on ? 14 : root ? 13 : 12, weight = on || root ? 700 : 400, w = tw(n.name, size, weight), r = shown(n);
+      const size = on ? 14 : root ? 13 : 12, weight = on || root ? 500 : 400, w = tw(n.name, size, weight), r = shown(n);
       const right = Math.cos(n.angle) >= 0;
       const side = right ? { x: p.x + r + 4, y: p.y - size / 2 - 1 } : { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 };
       const other = right ? { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 } : { x: p.x + r + 4, y: p.y - size / 2 - 1 };
@@ -290,11 +290,33 @@ async function renderTaxonomyPage(config) {
   });
 
   // Keyboard reach: every name in tree order; focus lights it, Enter opens its panel.
+  // One tab stop (roving tabindex); ArrowUp/ArrowDown, Home and End move within it.
   const reading = $('reading');
-  reading.innerHTML = `<ul>${order.map(n => `<li><button type="button" data-id="${esc(n.id)}" style="padding-left:${0.4 + n.depth * 0.9}rem">${esc(n.name)}, ${plural(n.direct.length)}</button></li>`).join('')}</ul>`;
-  reading.addEventListener('focusin', e => { const id = e.target.dataset?.id; if (id) { state.hover = id; refresh(); } });
+  reading.innerHTML = `<ul>${order.map((n, i) => `<li><button type="button" data-id="${esc(n.id)}" tabindex="${i ? -1 : 0}" style="padding-left:${0.4 + n.depth * 0.9}rem">${esc(n.name)}, ${plural(n.direct.length)}</button></li>`).join('')}</ul>`;
+  reading.addEventListener('focusin', e => {
+    const id = e.target.dataset?.id;
+    if (!id) return;
+    for (const b of reading.querySelectorAll('[data-id]')) b.tabIndex = b === e.target ? 0 : -1;
+    state.hover = id; refresh();
+  });
+  reading.addEventListener('keydown', e => {
+    const list = [...reading.querySelectorAll('[data-id]')], i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: list.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    list[Math.max(0, Math.min(to, list.length - 1))].focus();
+  });
   reading.addEventListener('focusout', () => setTimeout(() => { if (!reading.contains(document.activeElement) && state.hover) { state.hover = null; refresh(); } }));
   reading.addEventListener('click', e => { const id = e.target.closest('[data-id]')?.dataset.id; if (id) pin(id, { focus: true }); });
+  // The open list stops above the legend, so the key stays readable.
+  reading.addEventListener('focusin', e => {
+    if (reading.contains(e.relatedTarget)) return;
+    const lg = document.getElementById('legend'); reading.style.maxHeight = '';
+    if (!lg?.offsetParent || !lg.childElementCount) return;
+    const L = lg.getBoundingClientRect(), R = reading.getBoundingClientRect();
+    if (L.left < R.right && L.right > R.left && L.top < R.bottom) reading.style.maxHeight = `${Math.max(96, Math.floor(L.top - R.top - 6))}px`;
+  });
 
   $('count').textContent = `${nodes.size} names`;
   $('legend').innerHTML = [['dot dim', 'no polity'], ['dot', 'polities here'], ['dot big', 'more polities'],

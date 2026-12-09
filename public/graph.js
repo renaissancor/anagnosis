@@ -302,7 +302,7 @@
         if (bestCost && (r > 2 || bestCost >= 100)) continue;
         placed.push(best.b);
         const fill = r === 0 ? STAR.chosen : r === 1 ? '#ffffff' : r === 2 ? '#dfe6f3' : r === 3 ? '#a9b6cf' : '#8a99b6';
-        el('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': bold ? 500 : 400, 'font-style': r === 3 ? 'italic' : 'normal', fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
+        el('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': bold ? 500 : 400, fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
       }
     }
     renderer.on('afterRender', draw);
@@ -470,6 +470,14 @@
   let opener = null;
   function keyboard() {
     const nav = $('graph-reading');
+    // The open list stops above the legend, so the key stays readable.
+    nav.addEventListener('focusin', e => {
+      if (nav.contains(e.relatedTarget)) return;
+      const lg = document.getElementById('legend'); nav.style.maxHeight = '';
+      if (!lg?.offsetParent || !lg.childElementCount) return;
+      const L = lg.getBoundingClientRect(), R = nav.getBoundingClientRect();
+      if (L.left < R.right && L.right > R.left && L.top < R.bottom) nav.style.maxHeight = `${Math.max(96, Math.floor(L.top - R.top - 6))}px`;
+    });
     const light = k => {
       state.hover = k?.startsWith('p:') ? k.slice(2) : null;
       state.hoverClaim = k?.startsWith('c:') ? k.slice(2) : null;
