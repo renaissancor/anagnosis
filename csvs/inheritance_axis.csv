@@ -1,14 +1,14 @@
 claim_id,axis,stance,strength,title_key,note
-ottoman_from_byzantine,title,affirmed,3,roman_emperor,Kayser-i Rum — claim to the Roman imperial title
-ottoman_from_byzantine,name_symbols,transformed,2,,Constantinople kept as capital and imperial stage
+ottoman_from_byzantine,title,affirmed,3,roman_emperor,Mehmed II proclaimed himself kayser-i Rûm in the immediate aftermath of the conquest (wp:Ottoman_claim_to_Roman_succession live oldid 1388882811 retrieved 2026-12-12)
+ottoman_from_byzantine,name_symbols,affirmed,2,,Byzantine court ceremonies were revived and appropriated under Mehmed II and his heirs; symbols were increasingly borrowed under Bayezid II and Selim I and Suleiman I (wp:Ottoman_claim_to_Roman_succession live oldid 1388882811 retrieved 2026-12-12)
 mamluk_from_abbasid,title,affirmed,,caliph,The caliphate hosted at Cairo through an installed Abbasid
 mamluk_from_abbasid,political_legitimacy,affirmed,,,Baybars pledged bay'ah to the Cairo caliph in 1261 to ground the Mamluk regime
-ottoman_from_mamluk,title,affirmed,5,caliph,The caliphate itself
-ottoman_from_mamluk,political_legitimacy,affirmed,4,,Leadership of Sunni Islam grounding Ottoman legitimacy
-turkey_from_ottoman,political_legitimacy,repudiated,5,,Popular sovereignty replacing dynastic-religious legitimacy
+ottoman_from_mamluk,title,affirmed,5,caliph,Sultans starting with Selim I sometimes used the new title great caliph (Halife-i Uzma) in official documents and asked other Muslim rulers to recognize them; Suleiman I used the title often; earlier Ottoman sultans had also used the title but mostly without real religious or political significance (wp:Ottoman_Caliphate live oldid 1389683034 retrieved 2026-12-12); disputed — wp:Selim_I (live oldid 1390533610 retrieved 2026-12-12) says Selim made no claim to the sacred authority of the office but that the transfer of al-Mutawakkil and his oath of allegiance established the Ottoman Caliphate with the sultan as its head; and wp:Abbasid_Caliphate (snapshot oldid 1382652948) finds no use before the mid-16th century
+ottoman_from_mamluk,political_legitimacy,affirmed,4,,Selim I took the title Servant of the Two Holy Cities (Hadimü'l-Haremeyn) in 1517 after gaining Mecca and Medina; Mamluk sultans had held it (wp:Custodian_of_the_Two_Holy_Mosques live oldid 1389862920 retrieved 2026-12-12)
+turkey_from_ottoman,political_legitimacy,repudiated,5,,The Ankara assembly abolished the sultanate on 1 Nov 1922 and proclaimed the republic on 29 Oct 1923 (wp:Abolition_of_the_Ottoman_sultanate live oldid 1384987097 retrieved 2026-12-12)
 turkey_from_ottoman,title,affirmed,5,caliph,Grand National Assembly at Ankara elected Abdülmecid II caliph on 19 Nov 1922 (wp:Abdülmecid_II live revid 1387207963 retrieved 2026-11-23 — not the 2026-10-31 snapshot; citing Britannica); the title axis died in 1924 — see axis_terminus
-turkey_from_ottoman,legal_tradition,repudiated,4,,Mecelle/sharia replaced by Swiss-derived civil code 1926
-turkey_from_ottoman,court_language,transformed,3,,Script reform 1928; Ottoman Turkish purged toward vernacular
+turkey_from_ottoman,legal_tradition,repudiated,4,,Mecelle/sharia replaced by the Swiss-derived civil code enacted 17 Feb 1926 (wp:Turkish_civil_code_(1926) live oldid 1387894943 retrieved 2026-12-12); disputed — wp:Mustafa_Kemal_Atatürk (live oldid 1390905971 retrieved 2026-12-12) confirms that the code replaced the Mecelle but says it was passed on 4 Oct 1926
+turkey_from_ottoman,court_language,transformed,3,,Script reform by alphabet law no. 1353 of 1 Nov 1928 (wp:Turkish_alphabet_reform live oldid 1388825994 retrieved 2026-12-12); Ottoman Turkish purged toward vernacular
 byzantine_from_roman,political_legitimacy,affirmed,5,,Unbroken imperial office; no founding rupture claimed
 byzantine_from_roman,title,affirmed,5,roman_emperor,Basileus ton Rhomaion — Emperor of the Romans throughout
 byzantine_from_roman,legal_tradition,affirmed,5,,Roman law culminating in the Justinian codification
