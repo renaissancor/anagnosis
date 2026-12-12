@@ -7,7 +7,31 @@
 3. **Same event.** "A state counts if it took land the source still controlled when it ended, with no other state in between."
 4. **1991.** The claim is approved as drafted and written as `russian_federation_from_soviet_union`.
 
-**Still open:** `russia_from_byzantine` (section 11), the merge plan, and the three claims of 1917–1922. Sections 1–10 are the first pass as drafted; section 11 holds the live evidence and corrects them. The rules live in `docs/model/inheritance.md`.
+**Decided later on 2026-12-12**, in a second question dialog. **Not yet applied** to the CSVs, `inheritance.md`, `graph.md` or `polity.md`; no Decision log entry exists yet. The options chosen, as worded:
+
+5. **Merge plan: "Merge as planned".** One row replaces `grand_duchy_moscow`, `tsardom_russia` and `russian_empire`: id `russian_empire`, 1283–1917, name shown "Russia (Moscow, Tsardom, Empire)". "The titles of 1547 and 1721 are kept in the row's note and on the history panels. A table of dated names can come with the Chinese pilot." Links to the two retired ids stop working. The validator check that compares start years, not landholding years, is fixed as part of it; its limit is not raised. The owner was shown Ivan's "new dimension of power" (1547) and the succession decree of 1722 first.
+6. **Third Rome: "Keep, disputed, to 1917".** "Peter I set the idea aside, but no act renouncing it was found. The Ottoman claim also runs to its end because it was never formally dropped, so both get the same treatment. No schema change."
+7. **A state that broke away shortly before the end: "Yes, within a year".** "Counts if it left during the same collapse, within a year of the end. The 1912 claim, Republic of China from the Qing, changes from continuation to fission. 1991 stays fission."
+
+The transfer year of `russia_from_byzantine` stays 1547 as approved. The owner was told it would not move to 1497 (section 11.5, question 3); that was the supervisor's view and not a decision.
+
+### To apply (none of it started)
+
+1. **build-owner:** `start_inversions` in `scripts/validate.js` compares whole-row start years, while the generator orders territory pairs by tenure. In a scratch merge it rose from 24 to 36. Compare tenure with tenure, show that a reversed edge is still caught, then reset the baseline. Add `grand_duchy_moscow`, `tsardom_russia` and `principality_of_moscow` → `russian_empire` to the synonym maps in `scripts/dedup_and_link.js` and `scripts/normalize_labels.js` (model: commit `ac64f59`). Do not run those scripts.
+2. **succession-curator:** `russia_from_byzantine` takes heir `russian_empire` and notes from section 11, with the dispute in the key row's note. `roc_from_qing` becomes `fission`, citing Outer Mongolia's declaration of 1 December 1911 (*Mongolian Revolution of 1911*, oldid 1366270452, still to be read). Add the break-away test beside the same-event test and one Decision log entry per decision. Recheck the other claims against it (1922, 1947, 395 above all) and return any that would change.
+3. **curator:** line numbers as of commit `14d0c08`.
+   - `csvs/polity.csv`: drop :226 and :281; :307 starts in 1283, with the new name, a note holding the 1547 and 1721 titles, and one value each for government (`absolute_monarchy` on two of the three rows) and ethnicity (`russian` on two of the three). Neither value was put to the owner.
+   - `csvs/polity_territory.csv`: join :183, :184 and :186 (`kievan_rus`) into 1283–1917.
+   - `csvs/fact_source.csv` :143, :183, :200: three Wikidata links on one id fail the duplicate check; `source.md` rule 2 keeps the item that shares the row's start, Q170770, and names Q186096 and Q34266 in the note.
+   - `panels/europe/russia.json` :225, :262, :272, :282: repoint the ids and keep the labels.
+   - `docs/migration/merge_map.md` section 3, `docs/model/polity.md` section 4 and :310; TODO #60, #74 and #86.
+   - Unchanged: the 1774 recognition row, the figures, and Romanov 1613–1917, which now fits. Wikidata and the panel say Moscow began in 1263, not 1283.
+4. **Then** `make:all`, `validate`, a fresh audit and a commit.
+5. **curator:** rows for the Russian Republic (1917) and the Russian SFSR (1917–1922), then **succession-curator** drafts the three claims, which go to the owner one at a time. Still unsettled there: whether the Bolshevik government is a "state in between" for Finland and Transcaucasia.
+
+**Other pairs that may be the same case** (to check; none decided): `silla`/`unified_silla` 668 and `croatian_principality`/`croatian_kingdom` 925 look strongest; `dominion_of_canada`/`canada` 1982, `norman_county_of_apulia`/`norman_kingdom_of_sicily` 1130 and `hungarian_grand_principality`/`kingdom_of_hungary` 1000 are medium; Yuan 1368 and Zhou -770 involve a lost or moved seat; Sardinia–Italy 1861, Great Britain–United Kingdom 1801 and Austria–Hungary 1867 look weaker.
+
+**Still open:** the three claims of 1917–1922. Sections 1–10 are the first pass as drafted; section 11 holds the live evidence and corrects them. The rules live in `docs/model/inheritance.md`.
 
 Drafted 2026-12-12 by `succession-curator`, first pass. Rules are those of `docs/model/inheritance.md` and `docs/model/polity.md` after commit `df99689`.
 
