@@ -24,6 +24,7 @@
   const PENCIL_LINE = '#4b5b78';
   const FONT = "'Alegreya Sans', system-ui, sans-serif"; // shipped in 400 and 500 only, so a strong label is 500
   const PHONE = matchMedia('(max-width: 40rem)');
+  const WIDE = 800; // a stage wider than this keeps the whole drawing beside the panel; a narrower one is fitted by room()
 
   const status = $('status');
   const say = text => { status.textContent = text; status.hidden = !text; };
@@ -117,11 +118,19 @@
       const box = over.getBoundingClientRect(), W = box.width, H = box.height;
       if (!W || !H) return;
       grid.innerHTML = ''; over.innerHTML = ''; axis.innerHTML = '';
-      for (const c of years(W)) {
+      // On a narrow stage the last year is inset, so it is never cut; a label that would meet its left neighbour is dropped.
+      let end = -Infinity;
+      for (const c of years(W).sort((p, q) => p.px - q.px)) {
         el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
-        el('text', { x: c.px + 4, y: 15, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, axis).textContent = yearText(c.y);
+        const label = yearText(c.y), w = tw(label, 12), x = W <= WIDE ? Math.min(c.px + 4, W - 2 - w) : c.px + 4;
+        if (x < end + 4) continue;
+        end = x + w;
+        el('text', { x, y: 15, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, axis).textContent = label;
       }
       const placed = occluders(box);
+      // Narrow stages: a name slides clear of a panel standing beside its row.
+      const pb = W <= WIDE && !PHONE.matches && !$('panel').hidden ? $('panel').getBoundingClientRect() : null;
+      const edge = y => (pb && y > pb.top - box.top - 2 && y - 18 < pb.bottom - box.top ? pb.left - box.left - 4 : W);
       for (const b of bands || []) {
         if (!b.text) continue;
         const py = vp(0, b.y).y;
@@ -143,7 +152,7 @@
         if (b.x < 0 || a.x > W || a.y < 10 || a.y > H + 4) continue;
         const size = l.tier === 'focus' ? 14 : 12, bold = l.tier === 'focus' || l.pid === active;
         // Start at the lifespan's left end; slide left only as far as needed to stay on screen.
-        const w = tw(l.name, size, bold), x = Math.min(Math.max(a.x, 4) + 1, W - 2 - w), y = a.y - (l.tier === 'focus' ? 8 : 5);
+        const w = tw(l.name, size, bold), y = a.y - (l.tier === 'focus' ? 8 : 5), x = Math.min(Math.max(a.x, 4) + 1, edge(y) - 2 - w);
         if (x < 2) continue;
         const r = { x, y: y - size + 2, w, h: size };
         if (placed.some(p => hit(p, r))) continue;
@@ -169,13 +178,14 @@
     };
     renderer.on('afterRender', overlay);
     addEventListener('resize', overlay);
-    document.fonts?.ready.then(overlay);
+    // A face loads only once text asks for it, after the first paint: names are measured again then.
+    document.fonts?.addEventListener('loadingdone', overlay);
     overlay();
 
     const cam = renderer.getCamera();
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
-    $('zoom-fit').addEventListener('click', () => (renderer.home ? cam.animate(renderer.home, { duration: 400 }) : cam.reset({ duration: 400 })));
+    $('zoom-fit').addEventListener('click', () => (renderer.home ? cam.animate(renderer.home(), { duration: 400 }) : cam.reset({ duration: 400 })));
 
     const graphEl = $('graph');
     const pidOf = a => a.pid || null;
@@ -196,6 +206,15 @@
     const stageBox = $('stage').getBoundingClientRect();
     const tops = ['legend', 'zoom'].map($).filter(n => !n.hidden && n.offsetParent).map(n => n.getBoundingClientRect().top);
     if (tops.length) panel.style.bottom = `${Math.round(stageBox.bottom - Math.min(...tops) + 6)}px`;
+  }
+
+  /** The part of a narrow stage that the axis, panel, legend and zoom buttons leave free, in #graph pixels. */
+  function room() {
+    dock();
+    const g = $('graph').getBoundingClientRect(), panel = $('panel');
+    let right = g.right, bottom = Math.min(...['legend', 'zoom'].map($).filter(n => n.offsetParent).map(n => n.getBoundingClientRect().top), g.bottom);
+    if (!panel.hidden) { const p = panel.getBoundingClientRect(); if (PHONE.matches) bottom = p.top; else right = p.left; }
+    return { x: 12, y: 4, w: Math.max(80, right - g.left - 24), h: Math.max(40, bottom - g.top - 10) };
   }
 
   /**
@@ -501,9 +520,43 @@
     const X = y => y, invX = x => x;
     const gap = span / 14;
     const inkRows = pack(inkItems, X, gap), candRows = pack(candItems, X, gap);
+    const panel = $('panel');
+    const facts = () => {
+      const named = (map, v) => esc(map.get(v) || humanize(v));
+      const lines = [kv('years', esc(spanText(polity)))];
+      if (polity.ruling_ethnicity) lines.push(kv('ruling people', named(names.ethnicity, polity.ruling_ethnicity)));
+      if (polity.cultural_language) lines.push(kv('language', named(names.language, polity.cultural_language)));
+      if (polity.ideology?.religion) lines.push(kv('religion', named(names.religion, polity.ideology.religion)));
+      if (polity.ideology?.government) lines.push(kv('government', named(names.government, polity.ideology.government)));
+      const terr = [...(polity.territories || [])].sort();
+      lines.push(kv('territories', terr.length ? terr.map(t => `<a href="/territory/?id=${encodeURIComponent(t)}">${esc(placeName(t))}</a>`).join(', ') : 'none curated'));
+      if (polity.policies?.length) lines.push(kv('policies', polity.policies.map(p => esc(humanize(p))).join(', ')));
+      if (polity.figures?.length) lines.push(kv('figures', polity.figures.map(f => esc(f.name || humanize(f.id)) + (f.years ? ` (${esc(String(f.years).split('/').map(v => (/^-?\d+$/.test(v) ? yearText(+v) : !v || v === 'null' ? 'present' : v)).join('–'))})` : '')).join(', ')));
+      for (const t of mine?.termini || []) lines.push(kv(`${humanize(t.axis).toLowerCase()} ended`, esc(yearText(t.year))));
+      lines.push(kv('decided claims', mine ? String(own.length) : 'failed to load'));
+      lines.push(kv('candidates (computed)', String(candCount), 'pn'));
+      if (polity.note) lines.push(kv('note', esc(polity.note), 'one'));
+      return `${closeBtn}<h2>${esc(polity.name)}</h2>${lines.join('')}`
+        + `<a class="go" href="/graph.html?id=${encodeURIComponent(polity.id)}&amp;evidence=chosen">On the graph →</a>`;
+    };
+    const showFacts = () => { panel.innerHTML = facts(); panel.hidden = false; };
+    showFacts();
+    const leg = [[TIER.focus.color, 'glow', 'this polity'], [TIER.ink.color, 'glow', 'in a claim']];
+    const modes = new Set(shown.map(c => c.transfer_mode));
+    for (const m of Object.keys(MODE)) if (modes.has(m)) leg.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
+    if (candItems.length) leg.push([TIER.cand.color, 'thin', 'computed candidate']);
+    legend(leg);
+
     const { W, H } = stageSize();
     const rows = inkRows + candRows + 3;
-    const rowH = clamp(span * (H / W) / rows, span / 400, span / 10);
+    let rowH = clamp(span * (H / W) / rows, span / 400, span / 10);
+    // Rows above this polity's bar up to the claims band's name; rows below it, all of them and the ones that must show.
+    const above = Math.max(inkRows, 1) + 1.5, below = candRows + 0.9, must = Math.min(candRows, 2) + 0.9, NAME = 12;
+    if (W <= WIDE) {
+      // Rows tall enough for their names, filling the room beside or above the panel; candidate rows past it run on under the panel.
+      const R = room(), fit = n => (R.h - NAME) / n;
+      rowH = Math.min(Math.max(16, fit(above + below)), fit(above + must), R.w / 10) * span / R.w;
+    }
     const yInk = r => (r + 1.6) * rowH, yCand = r => -(r + 1.6) * rowH;
 
     const G = new graphology.MultiDirectedGraph();
@@ -543,25 +596,6 @@
       { y: -rowH * 0.7, text: candItems.length ? 'COMPUTED CANDIDATES' : candCount ? '' : 'NO COMPUTED CANDIDATE', color: '#7b8aa6' },
     ];
 
-    const panel = $('panel');
-    const facts = () => {
-      const named = (map, v) => esc(map.get(v) || humanize(v));
-      const lines = [kv('years', esc(spanText(polity)))];
-      if (polity.ruling_ethnicity) lines.push(kv('ruling people', named(names.ethnicity, polity.ruling_ethnicity)));
-      if (polity.cultural_language) lines.push(kv('language', named(names.language, polity.cultural_language)));
-      if (polity.ideology?.religion) lines.push(kv('religion', named(names.religion, polity.ideology.religion)));
-      if (polity.ideology?.government) lines.push(kv('government', named(names.government, polity.ideology.government)));
-      const terr = [...(polity.territories || [])].sort();
-      lines.push(kv('territories', terr.length ? terr.map(t => `<a href="/territory/?id=${encodeURIComponent(t)}">${esc(placeName(t))}</a>`).join(', ') : 'none curated'));
-      if (polity.policies?.length) lines.push(kv('policies', polity.policies.map(p => esc(humanize(p))).join(', ')));
-      if (polity.figures?.length) lines.push(kv('figures', polity.figures.map(f => esc(f.name || humanize(f.id)) + (f.years ? ` (${esc(String(f.years).split('/').map(v => (/^-?\d+$/.test(v) ? yearText(+v) : !v || v === 'null' ? 'present' : v)).join('–'))})` : '')).join(', ')));
-      for (const t of mine?.termini || []) lines.push(kv(`${humanize(t.axis).toLowerCase()} ended`, esc(yearText(t.year))));
-      lines.push(kv('decided claims', mine ? String(own.length) : 'failed to load'));
-      lines.push(kv('candidates (computed)', String(candCount), 'pn'));
-      if (polity.note) lines.push(kv('note', esc(polity.note), 'one'));
-      return `${closeBtn}<h2>${esc(polity.name)}</h2>${lines.join('')}`
-        + `<a class="go" href="/graph.html?id=${encodeURIComponent(polity.id)}&amp;evidence=chosen">On the graph →</a>`;
-    };
     const candPanel = pid => {
       const p = P.get(pid), e = candEdgeOf.get(pid);
       const same = [e.same_ethnicity && 'ruling people', e.same_language && 'language', e.same_religion && 'religion'].filter(Boolean);
@@ -572,7 +606,6 @@
         + openLink(pid);
     };
     const inkPanel = pid => { const p = P.get(pid); return `${closeBtn}<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}${openLink(pid)}`; };
-    const showFacts = () => { panel.innerHTML = facts(); panel.hidden = false; };
 
     const state = { hover: null, pinned: null, claim: null, claimLit: null, rowH };
     let renderer;
@@ -588,19 +621,28 @@
       },
       onStage: () => { state.pinned = null; state.claim = null; showFacts(); refresh(); },
     });
-    showFacts();
-    // Keep the drawing clear of the facts panel on wide screens; measured once the panel has laid out. Fit returns here.
-    requestAnimationFrame(() => {
-      const pw = panel.getBoundingClientRect().width + 24, gw = $('graph').clientWidth;
-      if (gw > 800) { const r = gw / (gw - pw); renderer.home = { x: 0.5 + (r - 1) / 2, y: 0.5, ratio: r, angle: 0 }; renderer.getCamera().setState(renderer.home); }
-    });
+    // The view on load and after Fit. Wide: the whole drawing, moved clear of the facts panel. Narrow: every year, this
+    // polity's bar and its claims inside the free room, then as many candidate rows as follow.
+    const pw = panel.getBoundingClientRect().width + 24, NEUTRAL = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
+    renderer.home = () => {
+      const { W: gw, H: gh } = stageSize();
+      if (gw > WIDE) { const r = gw / (gw - pw); return { x: 0.5 + (r - 1) / 2, y: 0.5, ratio: r, angle: 0 }; }
+      const R = room(), at = (x, row) => renderer.graphToViewport({ x, y: row * rowH }, { cameraState: NEUTRAL });
+      const a = at(lo, above), b = at(lo + span, -below);
+      const ratio = Math.max((b.x - a.x) / R.w, (at(lo, -must).y - a.y) / (R.h - NAME));
+      const spare = Math.max(0, R.h - NAME - (b.y - a.y) / ratio) / 2;
+      const t = renderer.viewportToFramedGraph({ x: a.x - ratio * (R.x - gw / 2), y: a.y - ratio * (R.y + NAME + spare - gh / 2) }, { cameraState: NEUTRAL });
+      return { x: t.x, y: t.y, ratio, angle: 0 };
+    };
+    const cam = renderer.getCamera();
+    // Set again once the fonts have settled the panel's height, unless the reader has already picked, closed or moved anything.
+    let acted = false;
+    for (const t of ['pointerdown', 'click', 'keydown', 'wheel']) addEventListener(t, e => { if (e.key !== 'Tab') acted = true; }, { capture: true, passive: true });
+    const settle = () => { if (!acted) cam.setState(renderer.home()); };
+    requestAnimationFrame(settle);
+    document.fonts?.addEventListener('loadingdone', settle);
 
     fillSearch(list, p => { location.href = `/polity/?id=${encodeURIComponent(p.id)}`; });
-    const leg = [[TIER.focus.color, 'glow', 'this polity'], [TIER.ink.color, 'glow', 'in a claim']];
-    const modes = new Set(shown.map(c => c.transfer_mode));
-    for (const m of Object.keys(MODE)) if (modes.has(m)) leg.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
-    if (candItems.length) leg.push([TIER.cand.color, 'thin', 'computed candidate']);
-    legend(leg);
     const pick = pid => { state.pinned = pid; state.claim = null; panel.innerHTML = candMap.has(pid) ? candPanel(pid) : inkPanel(pid); panel.hidden = false; refresh(); };
     keyboard([
       { key: 'f:', label: `${polity.name}, ${formatDateRange(polity.start, polity.end)}` },
