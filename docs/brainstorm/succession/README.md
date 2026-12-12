@@ -49,5 +49,6 @@ Status as classified on 2026-12-07. The current state and open owner decisions a
 | [`2026-12-06-pilot-british-raj-india.md`](./2026-12-06-pilot-british-raj-india.md) | Evidence: India and Pakistan claims decided |
 | [`2026-12-06-pilot-roc-prc.md`](./2026-12-06-pilot-roc-prc.md) | Evidence: ROC and PRC decided; C3 (Wang Jingwei) not written |
 | [`2026-12-12-pilot-ottoman-chain.md`](./2026-12-12-pilot-ottoman-chain.md) | Evidence: Ottoman and Turkey claims re-checked; late-act and topology rules decided |
+| [`2026-12-12-pilot-russian-chain.md`](./2026-12-12-pilot-russian-chain.md) | Open: title and same-event rules and the 1991 claim decided; row merge, 1917–1922 claims and `russia_from_byzantine` wait on the owner |
 
 Settled files that no contract cites are in [`../archive/`](../archive/): the 2026-11-30 mode-unit trial, the 2026-12-03 collapse rule trial and decision brief, the day digest, and the rule 8 coverage and warning triage reports.
