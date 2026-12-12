@@ -26,7 +26,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 Each item lives in one place. Follow the link and do not copy it here.
 
 - **Succession rules:**
-  - TODO [#68, #76, #80, #84–#86, #109–#112](TODO.md)
+  - TODO [#68, #76, #80, #84–#86, #109, #110, #113](TODO.md)
   - the open cards and questions marked "Open" in [`brainstorm/succession/README.md`](brainstorm/succession/README.md#dated-work-since-2026-11-22)
 - **Polity and territory rules:**
   - TODO #22, #28, #33, #37, #39, #45, #64
