@@ -434,44 +434,83 @@
     dock();
   }
 
+  /** Boxes standing in front of the stars, in #graph pixels, each grown by a margin. */
+  function fronts(M) {
+    const g = $('graph').getBoundingClientRect();
+    return [$('graph-reading'), panel, $('legend'), status, document.querySelector('.zoom')]
+      .filter(n => n && !n.hidden && n.offsetParent && n.offsetWidth > 1)
+      .map(n => { const r = n.getBoundingClientRect(); return { l: r.left - g.left - M, r: r.right - g.left + M, t: r.top - g.top - M, b: r.bottom - g.top + M }; });
+  }
+
+  /** Of the rectangles of stage that nothing in front covers, the one that scores highest. Sides lie on the stage margin or on a grown box's edge. */
+  function freeRoom(M, score) {
+    const { clientWidth: W, clientHeight: H } = $('graph'), obs = fronts(M);
+    const cut = (v, lo, hi) => [...new Set([lo, hi, ...v].map(x => clamp(x, lo, hi)))].sort((a, b) => a - b);
+    const X = cut(obs.flatMap(o => [o.l, o.r]), M, W - M), Y = cut(obs.flatMap(o => [o.t, o.b]), M, H - M);
+    let R = null, best = -Infinity;
+    for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) for (let m = 0; m < Y.length; m++) for (let n = m + 1; n < Y.length; n++) {
+      const r = { x0: X[i], x1: X[j], y0: Y[m], y1: Y[n] };
+      if (obs.some(o => o.l < r.x1 && o.r > r.x0 && o.t < r.y1 && o.b > r.y0)) continue;
+      const v = score(r);
+      if (v > best) { R = r; best = v; }
+    }
+    return R;
+  }
+
+  /** `view`, panned the least distance that stands a polity's star clear of everything in front of it; `view` itself if it already is. */
+  function clearOf(id, view) {
+    const M = 8, { clientWidth: W, clientHeight: H } = $('graph'), obs = fronts(M);
+    const p = renderer.graphToViewport(G.getNodeAttributes(id), { cameraState: view });
+    const xs = [p.x, ...obs.flatMap(o => [o.l, o.r])].map(x => clamp(x, M, W - M)), ys = [p.y, ...obs.flatMap(o => [o.t, o.b])].map(y => clamp(y, M, H - M));
+    let spot = null, least = Infinity;
+    for (const x of xs) for (const y of ys) {
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d < least && !obs.some(o => x > o.l && x < o.r && y > o.t && y < o.b)) { spot = { x, y }; least = d; }
+    }
+    if (!spot || !least) return view;
+    const t = renderer.viewportToFramedGraph({ x: W / 2 + p.x - spot.x, y: H / 2 + p.y - spot.y }, { cameraState: view });
+    return { ...view, x: t.x, y: t.y };
+  }
+
   /** Frames the chosen polity with its claim partners and any candidates drawn for it. */
   function focus(animate) {
     const cam = renderer.getCamera();
     if (!chosenId) return animate ? cam.reset({ duration: 400 }) : cam.setState({ x: 0.5, y: 0.5, ratio: 1, angle: 0 });
-    if (PHONE.matches) return focusPhone(animate);
+    if ($('graph').clientWidth <= 800) return focusNarrow(animate);
     const ids = [chosenId, ...drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id]), ...renderer.near()];
     const ds = ids.map(id => renderer.getNodeDisplayData(id)).filter(Boolean);
     const xs = ds.map(d => d.x), ys = ds.map(d => d.y);
     const dx = Math.max(...xs) - Math.min(...xs), dy = Math.max(...ys) - Math.min(...ys);
-    // At ratio 1 the stage width spans one camera unit. Leave room for the panel: on the right on wide screens, at the bottom on narrow ones.
-    const W = $('graph').clientWidth, H = $('graph').clientHeight, pr = panel.hidden ? null : panel.getBoundingClientRect();
-    const bottom = pr && W <= 640, pw = pr && !bottom && W > 800 ? pr.width + 24 : 0, ph = bottom ? pr.height + 16 : 0;
-    const ratio = clamp(Math.max(dx * 1.2 / ((W - pw) / W), dy * 1.3 / ((H - ph) / W)), 0.08, 1);
-    const target = { x: (Math.max(...xs) + Math.min(...xs)) / 2 + pw / W * ratio / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - ph / W * ratio / 2, ratio };
+    // At ratio 1 the stage width spans one camera unit. Leave room for the panel on the right.
+    const W = $('graph').clientWidth, H = $('graph').clientHeight, pw = panel.hidden ? 0 : panel.getBoundingClientRect().width + 24;
+    const ratio = clamp(Math.max(dx * 1.2 / ((W - pw) / W), dy * 1.3 / (H / W)), 0.08, 1);
+    const target = { x: (Math.max(...xs) + Math.min(...xs)) / 2 + pw / W * ratio / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2, ratio };
     if (animate) cam.animate(target, { duration: 500 }); else cam.setState(target);
   }
 
   /**
-   * Phone: the panel docks at the bottom, so the chosen polity, its decided-claim partners and any candidates drawn
-   * for it are framed inside the stage left free between the axis and the panel (or legend).
+   * Narrow stages: the chosen polity, its decided-claim partners and any candidates drawn for it are framed inside the
+   * free rectangle that shows them largest. Where even the widest zoom cannot hold them all, the chosen polity's star
+   * comes first, then its claim partners, then the candidates.
    */
-  function focusPhone(animate) {
-    const cam = renderer.getCamera(), el = $('graph'), g = el.getBoundingClientRect();
-    const ids = [chosenId, ...drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id]), ...renderer.near()];
-    const ds = [...new Set(ids)].map(id => renderer.getNodeDisplayData(id)).filter(Boolean);
-    if (!ds.length) return;
+  function focusNarrow(animate) {
+    const cam = renderer.getCamera(), { clientWidth: W, clientHeight: H } = $('graph');
     // Viewport points at a neutral camera; the conversion is linear in the camera, so the fit is solved directly.
     const one = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
-    const pts = ds.map(d => renderer.framedGraphToViewport(d, { cameraState: one }));
-    const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
-    const lo = { x: Math.min(...xs), y: Math.min(...ys) }, hi = { x: Math.max(...xs), y: Math.max(...ys) };
-    // Free room: below the axis band with space for a name above the top star, above the docked panel or the legend.
-    const cover = [panel, $('legend')].find(n => n && !n.hidden && n.offsetParent && n.offsetWidth > 1);
-    const bottom = cover ? cover.getBoundingClientRect().top - g.top : g.height;
-    const R = { x0: 22, x1: g.width - 22, y0: 30, y1: Math.max(60, bottom - 22) };
-    const ratio = clamp(Math.max((hi.x - lo.x) / (R.x1 - R.x0), (hi.y - lo.y) / (R.y1 - R.y0)), 0.08, 3);
-    const mid = { x: (lo.x + hi.x) / 2, y: (lo.y + hi.y) / 2 }, C = { x: g.width / 2, y: g.height / 2 };
-    const t = renderer.viewportToFramedGraph({ x: mid.x - ratio * ((R.x0 + R.x1) / 2 - C.x), y: mid.y - ratio * ((R.y0 + R.y1) / 2 - C.y) }, { cameraState: one });
+    const bounds = ids => {
+      const pts = ids.map(id => renderer.framedGraphToViewport(renderer.getNodeDisplayData(id), { cameraState: one })), xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+      return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    };
+    const mates = drawn.filter(c => touches(c, chosenId)).flatMap(c => [c.source_id, c.heir_polity_id]);
+    const sets = [[chosenId, ...mates, ...renderer.near()], [chosenId, ...mates], [chosenId]].map(bounds), all = sets[0];
+    const need = (b, r) => Math.max((b.x1 - b.x0) / (r.x1 - r.x0), (b.y1 - b.y0) / (r.y1 - r.y0));
+    const R = freeRoom(14, r => -Math.max(need(all, r), 0.08) + (r.x1 - r.x0) * (r.y1 - r.y0) * 1e-9);
+    if (!R) return;
+    const ratio = clamp(need(all, R), 0.08, 3), must = sets.find(b => need(b, R) <= ratio * 1.0001);
+    // Centred on everything, then moved only as far as the stars that come first need.
+    const centre = (lo, hi, r0, r1, m0, m1) => clamp((lo + hi) / 2, m1 - ratio * (r1 - r0) / 2, m0 + ratio * (r1 - r0) / 2);
+    const mid = { x: centre(all.x0, all.x1, R.x0, R.x1, must.x0, must.x1), y: centre(all.y0, all.y1, R.y0, R.y1, must.y0, must.y1) };
+    const t = renderer.viewportToFramedGraph({ x: mid.x - ratio * ((R.x0 + R.x1) / 2 - W / 2), y: mid.y - ratio * ((R.y0 + R.y1) / 2 - H / 2) }, { cameraState: one });
     const target = { x: t.x, y: t.y, ratio, angle: 0 };
     if (animate) cam.animate(target, { duration: 500 }); else cam.setState(target);
   }
@@ -485,6 +524,11 @@
     await refreshEvidence();
     await shown;
     if (move) focus(true);
+    else if (id && id === chosenId) {
+      // A tapped star may now stand under its own panel.
+      const cam = renderer.getCamera(), view = cam.getState(), to = clearOf(id, view);
+      if (to !== view) cam.animate(to, { duration: 250 });
+    }
   }
 
   async function setEvidence(value) {
@@ -522,19 +566,8 @@
     const reveal = k => {
       const c = k.startsWith('c:') ? claimsById.get(k.slice(2)) : null, pr = k.startsWith('k:') ? pairs.get(k.slice(2)) : null;
       const ids = c ? [c.source_id, c.heir_polity_id] : pr ? [pr.a, pr.b] : [k.slice(2)];
-      const g = $('graph').getBoundingClientRect(), W = g.width, H = g.height, M = PHONE.matches ? 14 : 24;
-      // Everything standing in front of the stars: the list, the panel, the legend, the status line and the zoom buttons.
-      const obs = [nav, panel, $('legend'), status, document.querySelector('.zoom')]
-        .filter(n => n && !n.hidden && n.offsetParent && n.offsetWidth > 1)
-        .map(n => { const r = n.getBoundingClientRect(); return { l: r.left - g.left - M, r: r.right - g.left + M, t: r.top - g.top - M, b: r.bottom - g.top + M }; });
-      // The largest rectangle of stage that none of them covers; its sides lie on the stage margin or on an obstacle's edge.
-      const cut = (v, lo, hi) => [...new Set([lo, hi, ...v].map(x => clamp(x, lo, hi)))].sort((a, b) => a - b);
-      const X = cut(obs.flatMap(o => [o.l, o.r]), M, W - M), Y = cut(obs.flatMap(o => [o.t, o.b]), M, H - M);
-      let R = null, best = 0;
-      for (let i = 0; i < X.length; i++) for (let j = i + 1; j < X.length; j++) for (let m = 0; m < Y.length; m++) for (let n = m + 1; n < Y.length; n++) {
-        const r = { x0: X[i], x1: X[j], y0: Y[m], y1: Y[n] }, a = (r.x1 - r.x0) * (r.y1 - r.y0);
-        if (a > best && !obs.some(o => o.l < r.x1 && o.r > r.x0 && o.t < r.y1 && o.b > r.y0)) { R = r; best = a; }
-      }
+      const { clientWidth: W, clientHeight: H } = $('graph'), M = PHONE.matches ? 14 : 24;
+      const R = freeRoom(M, r => (r.x1 - r.x0) * (r.y1 - r.y0));
       if (!R) return;
       const pts = ids.filter(id => G.hasNode(id)).map(id => { const a = G.getNodeAttributes(id); return renderer.graphToViewport({ x: a.x, y: a.y }); });
       if (!pts.length) return;
@@ -638,7 +671,10 @@
     });
     $('zoom-in').addEventListener('click', () => renderer.getCamera().zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => renderer.getCamera().zoomOut({ duration: 300 }));
-    $('zoom-fit').addEventListener('click', () => renderer.getCamera().reset({ duration: 400 }));
+    $('zoom-fit').addEventListener('click', () => {
+      const all = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
+      renderer.getCamera().animate(chosenId ? clearOf(chosenId, all) : all, { duration: 400 });
+    });
   }
 
   const run = () => load().catch(err => { console.error(err); renderLoadError(status, 'This page'); });

@@ -69,11 +69,12 @@
   }
 
   let rows = [], from = 0, to = 0, P = new Map();
-  const cam = { s: 1, px: 0, py: 0 };
+  // s: time zoom, never below least; ox, oy: how far past the right and bottom edges a panel lets the chart scroll.
+  const cam = { s: 1, least: 1, px: 0, py: 0, ox: 0, oy: 0 };
   // Keyboard focus only lights a row (focus) or a candidate (candFocus); the panel follows a pinned row or candidate,
   // or a pointer hover. opener is the element that opened the pinned panel; Close and Escape return focus to it.
   const sel = { hover: null, focus: null, pinned: null, cand: null, candFocus: null };
-  let opener = null;
+  let opener = null, closing = false;
   let year = null, cands = null, layers = null;
 
   async function run() {
@@ -133,11 +134,10 @@
     if (fromUrl !== null && fromUrl !== '') {
       const value = parseYear(fromUrl);
       if (value === null) say(`“${fromUrl}” in the address is not a year: try 1500, 300 BCE or -300.`);
-      else { year = value; $('year').value = formatYear(year); revealYear(); }
+      else { year = value; $('year').value = formatYear(year); }
     }
     showYearState();
-    clampCam(geom());
-    draw();
+    fit();
   }
 
   // ── Geometry: time on x (zoomable), rows on y (scroll) ─────────────────────────────────────────────
@@ -151,37 +151,69 @@
   const Y = (g, i) => g.top + 8 + i * ROW - cam.py;
   const yearAt = (g, x) => Math.round(from + (x - g.left + cam.px) / g.k);
 
+  /**
+   * Edges of the plot that the legend, the zoom buttons and an open panel leave free: x1 counts for rows above `foot`,
+   * which stand beside the panel. A panel that only follows the pointer is not counted unless a year is chosen.
+   */
+  function room(g) {
+    const top = svg.getBoundingClientRect().top, tops = ['legend', 'zoom'].map($).filter(n => n.offsetParent && n.textContent.trim()).map(n => n.getBoundingClientRect().top - top);
+    const free = { x1: g.right, y1: Math.min(g.H, ...tops) - 4, foot: 0 };
+    if (panel.hidden || !(year !== null || sel.pinned || sel.cand)) return free;
+    const p = panel.getBoundingClientRect();
+    if (PHONE.matches) free.y1 = p.top - top - 4;
+    else { free.x1 = p.left - svg.getBoundingClientRect().left - 6; free.foot = p.bottom - top; }
+    return free;
+  }
   function clampCam(g) {
-    const lg = $('legend'), under = lg.offsetParent && lg.childElementCount ? g.H - lg.offsetTop + 4 : 0;
-    const spanX = (to - from) * g.k, viewX = g.right - g.left;
-    cam.px = clamp(cam.px, 0, Math.max(0, spanX - viewX));
-    const spanY = rows.length * ROW + 16 + under, viewY = g.H - g.top;
-    cam.py = spanY <= viewY ? 0 : clamp(cam.py, 0, spanY - viewY);
+    const free = room(g), width = g.right - g.left;
+    // At its widest the whole time span fills the stage, or the part of it beside the chosen year's panel.
+    const least = year === null ? 1 : (free.x1 - g.left) / width;
+    if (cam.s <= cam.least || cam.s < least) cam.s = least;
+    cam.least = least;
+    // Scroll room given to a panel stays until Fit or a resize, so closing the panel never moves the chart.
+    cam.ox = Math.max(cam.ox, g.right - free.x1); cam.oy = Math.max(cam.oy, g.H - free.y1);
+    cam.px = clamp(cam.px, 0, Math.max(0, width * cam.s - (width - cam.ox)));
+    cam.py = clamp(cam.py, 0, Math.max(0, rows.length * ROW + 16 - (g.H - g.top - cam.oy)));
   }
   function zoomAt(factor, mx) {
     const g0 = geom(), at = from + (mx - g0.left + cam.px) / g0.k;
-    cam.s = clamp(cam.s * factor, 1, 400);
+    cam.s = clamp(cam.s * factor, cam.least, 400);
     const g = geom();
     cam.px = g.left + (at - from) * g.k - mx;
     clampCam(g); draw();
   }
-  function fit() { cam.s = 1; cam.px = 0; cam.py = 0; clampCam(geom()); draw(); }
-  /** Scrolls the least distance that brings a row into view. */
+  /** The whole time span from the first row; with a row pinned or a year chosen, scrolled to it. */
+  function fit() {
+    Object.assign(cam, { s: 0, px: 0, py: 0, ox: 0, oy: 0 });
+    clampCam(geom());
+    if (sel.pinned) reveal(sel.pinned); else if (year !== null) revealYear();
+    draw();
+  }
+  /** Scrolls the least distance that stands rows a to b clear of the axis, legend and panel; a wins if both cannot. */
+  function revealRows(a, b) {
+    const g = geom(), over = Y(g, b.i) + ROW - room(g).y1;
+    if (over > 0) cam.py += over;
+    if (Y(g, a.i) < g.top) cam.py -= g.top - Y(g, a.i);
+    clampCam(g);
+  }
+  /** Right edge of the free part of a row. */
+  const rowEnd = (g, free, r) => (Y(g, r.i) < free.foot ? free.x1 : g.right);
+  /** Scrolls the least distance that brings a row into the free part of the plot. */
   function reveal(r) {
-    const g = geom(), y0 = Y(g, r.i), y1 = y0 + ROW;
-    const x0 = X(g, r.start), x1 = X(g, r.to);
-    if (y0 < g.top) cam.py -= g.top - y0 + 4; else if (y1 > g.H - 48) cam.py += y1 - g.H + 56;
-    if (x1 < g.left + 20) cam.px -= g.left + 40 - x1; else if (x0 > g.right - 20) cam.px += x0 - g.right + 60;
+    revealRows(r, r);
+    const g = geom(), x0 = X(g, r.start), x1 = X(g, r.to), end = rowEnd(g, room(g), r);
+    if (x1 < g.left + 20) cam.px -= g.left + 40 - x1; else if (x0 > end - 20) cam.px += x0 - end + 60;
     clampCam(g); draw();
   }
-  /** Brings the year cursor and the first row recorded then into view. */
+  /** Brings the rows recorded in the chosen year, as many as fit counting from the first, and the year cursor into the free part. */
   function revealYear() {
-    const g = geom();
+    clampCam(geom());
     if (year < from || year > to) return;
-    const x = X(g, year);
-    if (x < g.left || x > g.right) cam.px += x - (g.left + g.right) / 2;
-    const r = rows.find(row => row.segs.some(s => holdsIn(s, year)));
-    if (r) { const y = Y(g, r.i); if (y < g.top || y > g.H - 60) cam.py += y - g.top - 2 * ROW; }
+    const at = rows.filter(r => r.segs.some(s => holdsIn(s, year)));
+    const g0 = geom(), fits = Math.floor((room(g0).y1 - g0.top) / ROW);
+    if (at.length) revealRows(at[0], at.filter(r => r.i - at[0].i < fits).pop() ?? at[0]);
+    const g = geom(), x = X(g, year), end = at.length ? rowEnd(g, room(g), at[0]) : g.right;
+    if (x < g.left || x > end - 20) cam.px += x - (g.left + end) / 2;
     clampCam(g);
   }
 
@@ -240,8 +272,12 @@
     $('zoom-fit').addEventListener('click', fit);
     addEventListener('keydown', ev => { if (ev.key === 'Escape' && (sel.pinned || sel.cand || sel.hover)) shut(); });
     panel.addEventListener('click', ev => { if (ev.target.closest('[data-close]')) shut(); });
-    addEventListener('resize', () => { dock(); clampCam(geom()); draw(); });
-    document.fonts?.ready.then(draw);
+    addEventListener('resize', () => { dock(); cam.ox = cam.oy = 0; clampCam(geom()); draw(); });
+    // A face loads only once text asks for it, after the first paint: names and the panel are measured again then.
+    // The view is set again too, unless the reader has already picked, closed, moved or focused anything.
+    let acted = false;
+    for (const t of ['pointerdown', 'click', 'keydown', 'wheel']) addEventListener(t, e => { if (e.key !== 'Tab') acted = true; }, { capture: true, passive: true });
+    document.fonts?.addEventListener('loadingdone', () => { dock(); if (acted || sel.focus || sel.candFocus) draw(); else fit(); });
   }
 
   // ── The year cursor ────────────────────────────────────────────────────────────────────────────────
@@ -258,8 +294,8 @@
     if (year === null) url.searchParams.delete('year'); else url.searchParams.set('year', year);
     history.replaceState(null, '', url);
     say('');
-    if (year !== null) revealYear();
     showYearState();
+    if (year !== null) revealYear(); else clampCam(geom());
     draw();
   }
   function wireYear() {
@@ -336,7 +372,7 @@
       if (!c) return;
       // The focused button becomes the list's one tab stop.
       for (const b of reading.querySelectorAll('[data-cand]')) b.tabIndex = b === e.target ? 0 : -1;
-      sel.candFocus = c; reveal(c.b); reveal(c.a); draw();
+      sel.candFocus = c; if (!closing) { reveal(c.b); reveal(c.a); } draw();
     });
     reading.addEventListener('keydown', e => {
       const list = [...reading.querySelectorAll('[data-cand]')], i = list.indexOf(document.activeElement);
@@ -351,7 +387,7 @@
       const c = at(e);
       if (!c) return;
       sel.cand = c; sel.pinned = null; opener = e.target.closest('[data-cand]');
-      paintPanel(); draw();
+      paintPanel(); reveal(c.b); reveal(c.a);
       panel.querySelector('[data-close]')?.focus({ preventScroll: true });
     });
   }
@@ -362,7 +398,7 @@
     const back = opener && (panel.contains(a) || a === document.body || a === opener) ? opener : null;
     opener = null; sel.pinned = sel.hover = sel.cand = null;
     paintPanel(); draw();
-    back?.focus({ preventScroll: true });
+    closing = true; back?.focus({ preventScroll: true }); closing = false;
   }
 
   function legend() {
@@ -396,7 +432,8 @@
       r.a = a;
       a.addEventListener('pointerenter', () => { sel.hover = r; paintPanel(); draw(); });
       a.addEventListener('pointerleave', () => { if (sel.hover === r) { sel.hover = null; paintPanel(); draw(); } });
-      a.addEventListener('focus', () => { sel.focus = r; reveal(r); });
+      // A mouse press also focuses; moving the row then would lose the click, which reveals it anyway. Focus coming back from a closed panel moves nothing.
+      a.addEventListener('focus', () => { sel.focus = r; if (!closing && a.matches(':focus-visible')) reveal(r); else draw(); });
       a.addEventListener('blur', () => { if (sel.focus === r) { sel.focus = null; draw(); } });
       // Middle, ctrl or meta click opens the polity page in a new tab, as a link would.
       const openTab = () => window.open(`/polity/?id=${encodeURIComponent(r.id)}`, '_blank', 'noopener');
@@ -407,14 +444,14 @@
         if (ev.ctrlKey || ev.metaKey) { openTab(); return; }
         const again = sel.pinned === r;
         sel.pinned = again ? null : r; sel.cand = null; opener = again ? null : a;
-        paintPanel(); draw();
+        paintPanel(); if (again) draw(); else reveal(r);
       });
       a.addEventListener('keydown', ev => {
         // Enter or Space pins the row, opens its panel and moves focus to Close.
         if (ev.key !== 'Enter' && ev.key !== ' ') return;
         ev.preventDefault();
         sel.pinned = r; sel.cand = null; opener = a;
-        paintPanel(); draw();
+        paintPanel(); reveal(r);
         panel.querySelector('[data-close]')?.focus({ preventScroll: true });
       });
     }
@@ -454,16 +491,23 @@
       const y = Y(g, r.i);
       if (r.i % 2 && y + ROW > g.top && y < g.H) el('rect', { x: g.left, y, width: g.right - g.left, height: ROW, fill: 'rgba(143,170,220,.03)' }, bg);
     }
-    // Year labels that survive the right margin and the chosen year's label. With a year chosen on a narrow
-    // stage the default step can leave that year alone on the axis, so a finer step is tried until two others show.
+    // Year labels that fit the stage and clear both the label before them and the chosen year's. On a narrow stage the
+    // default step can leave fewer than two, so a finer step is tried until two show.
     const cursorX = year !== null && year >= from && year <= to ? X(g, year) : null;
     const cursorText = cursorX !== null && cursorX >= g.left && cursorX <= g.right ? yearText(year) : '';
-    const cw = cursorText ? tw(cursorText, 12, 500) : 0;
-    const labelsOf = ticks => ticks.filter(t => t.x >= g.left && t.x <= g.right - 20).map(t => ({ x: t.x, label: yearText(t.y) }))
-      .filter(t => { const lw = tw(t.label, 12); return !(cursorText && Math.abs(t.x + 4 + lw / 2 - cursorX) < (lw + cw) / 2 + 8); });
+    const cw = cursorText ? tw(cursorText, 12, 500) : 0, cx = cursorText ? clamp(cursorX - cw / 2, g.left, g.right - cw) : 0;
+    const labelsOf = ticks => {
+      let end = -Infinity;
+      return ticks.map(t => ({ x: t.x, label: yearText(t.y) })).filter(t => {
+        const lw = tw(t.label, 12), x = t.x + 4;
+        if (t.x < g.left || x + lw > g.W || x < end + 6 || (cursorText && x < cx + cw + 8 && x + lw > cx - 8)) return false;
+        end = x + lw;
+        return true;
+      });
+    };
     let tk = ticks(g), tl = labelsOf(tk);
     for (const gap of [48, 36]) {
-      if (!cursorText || tl.length >= 2) break;
+      if (tl.length >= 2) break;
       const finer = ticks(g, gap), fl = labelsOf(finer);
       if (fl.length > tl.length) { tk = finer; tl = fl; }
     }
@@ -471,7 +515,7 @@
 
     const active = sel.pinned || sel.hover || sel.focus;
     const pair = sel.cand || sel.candFocus;
-    const occ = occluders();
+    const occ = occluders(), free = room(g);
     for (const r of rows) {
       const y = Y(g, r.i), cy = y + ROW / 2;
       // Full strength only where curated years include the chosen year; lifespan-only rows stay half lit.
@@ -495,7 +539,8 @@
       const weight = 500, w = tw(r.name, 12.5, weight);
       let lx = x0min - 6 - w;
       if (lx < g.left + 2) lx = x1max + 6;
-      if (lx + w > g.right - 2) lx = clamp(x0min + 6, g.left + 4, g.right - 4 - w);
+      const end = rowEnd(g, free, r);
+      if (lx + w > end - 2) lx = clamp(x0min + 6, g.left + 4, end - 4 - w);
       const box = { x: lx, y: cy - 9, w, h: 15 };
       const show = cy - 7 > g.top && cy + 7 < g.H && !occ.some(o => hit(o, box));
       r.label.textContent = show ? r.name : '';
@@ -536,10 +581,7 @@
     el('rect', { x: 0, y: 0, width: g.W, height: g.top, fill: 'rgba(7,10,16,.9)' }, heads);
     el('line', { x1: 0, x2: g.W, y1: g.top - 0.5, y2: g.top - 0.5, stroke: '#1f2838' }, heads);
     for (const t of tl) el('text', { x: t.x + 4, y: 17, 'font-size': 12, 'font-family': FONT, fill: '#8a96ab' }, heads).textContent = t.label;
-    if (cursorText) {
-      const x = clamp(cursorX - cw / 2, g.left, g.right - cw);
-      el('text', { x, y: 17, 'font-size': 12, 'font-weight': 500, 'font-family': FONT, fill: CURSOR }, heads).textContent = cursorText;
-    }
+    if (cursorText) el('text', { x: cx, y: 17, 'font-size': 12, 'font-weight': 500, 'font-family': FONT, fill: CURSOR }, heads).textContent = cursorText;
     if (cands) el('text', { x: g.left - GUTTER + 6, y: 17, 'font-size': 12, 'font-family': FONT, fill: '#7b8aa6' }, heads).textContent = 'candidates';
   }
 
@@ -547,7 +589,8 @@
 
   // Rewrites only on change, so a repaint (a hover, say) never drops focus from the Close button.
   let shown = '';
-  const fill = html => { if (html !== shown) panel.innerHTML = shown = html; panel.hidden = false; dock(); };
+  // A panel that only follows the pointer lets it through, so a row standing under that panel can still be clicked.
+  const fill = (html, passing = false) => { if (html !== shown) panel.innerHTML = shown = html; panel.style.pointerEvents = passing ? 'none' : ''; panel.hidden = false; dock(); };
   /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
   const PHONE = matchMedia('(max-width: 40rem)');
   function dock() {
@@ -576,7 +619,7 @@
         out.push(kv('computed candidates here', with_.length ? with_.map(o => esc(o.name)).join(', ') : 'none', 'pn'));
       }
       out.push(`<a class="go" href="/polity/?id=${encodeURIComponent(r.id)}">Open entry →</a>`);
-      fill(out.join(''));
+      fill(out.join(''), r !== sel.pinned);
       return;
     }
     if (year !== null) {
