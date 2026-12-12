@@ -1,10 +1,10 @@
 # Status — read this first
 
-The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-07.
+The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-12.
 
 ## Branches
 
-- `strata-3d` is the working line. `main` is behind it, and nothing is pushed.
+- `frontend-loop` is the newest line: it holds `strata-3d` plus the frontend loop and the Ottoman pilot. `strata-3d` and `main` are behind it, and nothing is pushed.
 - Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them; their content predates the current model.
 
 ## Active work: succession curation
@@ -14,9 +14,10 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 - **Done:**
   - India and Pakistan from the British Raj
   - ROC from the Qing and the PRC from the ROC
-  - Evidence for both is in `docs/brainstorm/succession/2026-12-06-pilot-*.md`.
+  - Ottoman chain and Turkey, re-checked 2026-12-12
+  - Evidence is in `docs/brainstorm/succession/*-pilot-*.md`.
 - **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`). Approvals are recorded in the `inheritance.md` decision log; a pilot file's own "PROPOSED" banner may predate them.
-- **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Ottoman chain, Russian chain, Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
+- **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Russian chain, Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
 - **Role:** `succession-curator` drafts each claim, and the owner decides it.
 
@@ -25,7 +26,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 Each item lives in one place. Follow the link and do not copy it here.
 
 - **Succession rules:**
-  - TODO [#68, #76, #80, #84–#86](TODO.md)
+  - TODO [#68, #76, #80, #84–#86, #109–#112](TODO.md)
   - the open cards and questions marked "Open" in [`brainstorm/succession/README.md`](brainstorm/succession/README.md#dated-work-since-2026-11-22)
 - **Polity and territory rules:**
   - TODO #22, #28, #33, #37, #39, #45, #64
@@ -34,15 +35,16 @@ Each item lives in one place. Follow the link and do not copy it here.
 
 ## Work that needs no owner decision
 
-TODO rows whose approval column is "No" (for example #67, #71, #73, #83, #87) can be given to their role while the owner is away; still audit each and commit only.
+TODO rows whose approval column is "No" (for example #67, #71, #73, #83, #108) can be given to their role while the owner is away; still audit each and commit only.
 
 ## Deferred by the owner (2026-12-07)
 
-- **Role smoke test:** in a fresh session, have `succession-curator` judge TODO #87 from the documents alone; what it asks or guesses is the next doc fix.
+- **Role smoke test:** in a fresh session, have `succession-curator` judge one open claim question from the documents alone (TODO #87, first chosen for this, was settled in the Ottoman pilot); what it asks or guesses is the next doc fix.
 - **The owner decisions above:** to be taken up later.
 
 ## Paused
 
+- **Frontend loop** (stopped between rounds 2026-12-12 after round 16). The log and stop rule are in [`frontend/loop.md`](frontend/loop.md). The next step is a fresh survey; the quiet count is 0 of 2.
 - **Viewer prototype lab** (`public/lab/`, paused 2026-12-07 after 3 rounds). Resume notes are in [`frontend/lab.md`](frontend/lab.md#where-the-lab-stopped-2026-12-07). Do not restart it unless the owner asks.
 
 ## How to run a task
