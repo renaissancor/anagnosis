@@ -17,7 +17,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
   - Ottoman chain and Turkey, re-checked 2026-12-12
   - The Russian Federation from the Soviet Union, 1991
   - Evidence is in `docs/brainstorm/succession/*-pilot-*.md`.
-- **In progress:** the Russian chain ([card](brainstorm/succession/2026-12-12-pilot-russian-chain.md)). Waiting: the merge of the three Russian rows, two new rows and three claims for 1917–1922, and `russia_from_byzantine`.
+- **In progress, resume here:** the Russian chain. The owner's decisions 5–7 of 2026-12-12 are recorded but **not applied**; the steps, in order, are under "To apply" in the [card](brainstorm/succession/2026-12-12-pilot-russian-chain.md). After them come two new rows and three claims for 1917–1922.
 - **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`). Approvals are recorded in the `inheritance.md` decision log; a pilot file's own "PROPOSED" banner may predate them.
 - **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
