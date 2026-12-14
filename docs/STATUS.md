@@ -1,11 +1,11 @@
 # Status — read this first
 
-The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-12.
+The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-14.
 
 ## Branches
 
-- `frontend-loop` is the newest line: it holds `strata-3d` plus the frontend loop and the Ottoman pilot. `strata-3d` and `main` are behind it, and nothing is pushed.
-- Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them; their content predates the current model.
+- `main` is the newest line and is pushed to GitHub (2026-12-14). It holds everything from `strata-3d` and `frontend-loop`.
+- Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them. Most predate the current model; `archive/rome-page` is a phone mock-up the owner rejected on 2026-12-14.
 
 ## Active work: succession curation
 
