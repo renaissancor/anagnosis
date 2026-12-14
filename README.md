@@ -1,8 +1,12 @@
 # Anagnosis
 
-**A tool for reading the flow of civilizational history — and an open dataset you can browse, query, cite, and build on.**
+**Should the Tang dynasty be able to evolve into the Ottoman Empire?**
 
-Instead of memorizing a list of isolated states, Anagnosis models *how political power passes from one polity to the next* across territory and time — so the continuity and rupture of civilizations becomes something you can actually **read**.
+Obviously not. But what about Rome into Byzantium, or Byzantium into the Ottomans? A history game has to answer that for every country in it, and there is no clear rule for what one state must take from another to count as its successor. This project is an attempt to write that rule, and an open dataset to test it on.
+
+![Graph of historical states as dots, with successions as lines](docs/img/galaxy.png)
+
+Each dot is a state. Faint lines are candidates computed by a script. Bright arrows are successions decided one at a time, 14 so far: green was handed over, orange was taken by force, purple was only claimed. After `npm start`, this view is at `/lab/galaxy-ink/`.
 
 > *anagnosis* (ἀνάγνωσις) — "reading"; deeper, *anagnōrisis*, "recognition, seeing-truly."
 
@@ -55,7 +59,7 @@ npm install
 npm start        # → http://localhost:3000
 ```
 
-**Pages:** `/` home and how to read the data · `/polity/` entries · `/graph.html` decided claims on a time axis · `/history/` regional panels · `/territory/`, `/ethnicity/`, `/language/`, `/religion/` browsers.
+**Pages:** `/` home and how to read the data · `/polity/` entries · `/graph.html` decided claims on a time axis · `/strata/` time stacked above a 3D map · `/history/` regional panels · `/territory/`, `/ethnicity/`, `/language/`, `/religion/` browsers.
 
 **JSON API:** `/api/polity` · `/api/polity/:id` · `/api/polity/:id/claims` · `/api/claim` · `/api/succession` (computed candidates) · `/api/panel` · `/api/territory` · `/api/dynasty` · `/api/taxonomy/:type`.
 
@@ -77,4 +81,4 @@ Add a row to the relevant CSV, run `npm test && npm run make:all`, and open a PR
 
 ## License
 
-Code: ISC ([`LICENSE`](LICENSE)). Data: CC BY-SA 4.0 ([`LICENSE-DATA.md`](LICENSE-DATA.md)). Vendored fonts and D3 keep their own licenses in `public/shared/`.
+Code: ISC ([`LICENSE`](LICENSE)). Data: CC BY-SA 4.0 ([`LICENSE-DATA.md`](LICENSE-DATA.md)). Vendored fonts and libraries keep their own licenses in `public/shared/`.
