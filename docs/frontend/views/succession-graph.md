@@ -41,3 +41,4 @@ None recorded yet.
 - 2026-12-08 (loop): sigma star chart at start year; claims as glowing arrows; candidates off, chosen or all.
 - 2026-12-12 (loop round 16): chosen and partner stars stay clear of the panel.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
+- 2026-12-26 (#126, #117 URL part): `MODE`, `MODE_WORD`, the time scale and the drawing helpers come from `SuccessionKit`; `id` and `evidence` are read with `readUrlState()` and written with `writeUrlState()`. Screenshots unchanged pixel for pixel.

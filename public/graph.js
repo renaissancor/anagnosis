@@ -8,33 +8,21 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const NOW = new Date().getFullYear();
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
-  const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
+  const {
+    MODE, MODE_WORD, FONT, PHONE, NOW, clamp, yearText, spanText, kv, svgEl, textWidth,
+    CLOSE_BUTTON: closeBtn, timeX: Xc, timeYear: invXc,
+  } = SuccessionKit;
   const STAR = { chosen: '#ffe3a1', ink: '#e4ebf8', near: '#a9b6cf', plain: '#6c7d9f' };
   const PENCIL = { line: '#4b5b78', near: '#8a99b6', pick: '#c9d4e8' };
-  const FONT = "'Alegreya Sans', system-ui, sans-serif"; // shipped in 400 and 500 only, so a strong label is 500
-  const PHONE = matchMedia('(max-width: 40rem)');
 
-  const params = new URLSearchParams(location.search);
-  let chosenId = params.get('id');
-  let evidence = ['chosen', 'all'].includes(params.get('evidence')) ? params.get('evidence') : 'none';
+  const url = readUrlState();
+  let chosenId = url.id;
+  let evidence = ['chosen', 'all'].includes(url.evidence) ? url.evidence : 'none';
   let notice = '';
   let standing = '';                  // what the data stops the page from drawing; shown on every view
 
   const status = $('graph-status'), panel = $('panel'), choice = $('polity-choice');
-  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
-  const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
-  const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
-  const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
   const link = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
-
-  // Piecewise-linear time scale, copied from /polity/: later centuries get more room. Monotone, so later is always right.
-  const KNOTS = [[-3000, 0], [-1000, 250], [0, 520], [1000, 900], [1500, 1350], [1800, 2000], [2030, 2700]];
-  const Xc = y => { if (y <= KNOTS[0][0]) return KNOTS[0][1]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (y <= y1) { const [y0, x0] = KNOTS[i - 1]; return x0 + (y - y0) / (y1 - y0) * (x1 - x0); } } return KNOTS[KNOTS.length - 1][1]; };
-  const invXc = x => { if (x <= 0) return KNOTS[0][0]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (x <= x1) { const [y0, x0] = KNOTS[i - 1]; return y0 + (x - x0) / (x1 - x0) * (y1 - y0); } } return KNOTS[KNOTS.length - 1][0]; };
 
   let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set();
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
@@ -221,11 +209,8 @@
   // ── Overlay: year grid, axis, names ────────────────────────────────────────
 
   function overlay() {
-    const NS = 'http://www.w3.org/2000/svg';
     const grid = $('grid'), over = $('overlay'), axis = $('axis');
-    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
-    const mctx = document.createElement('canvas').getContext('2d');
-    const tw = (t, size, bold) => { mctx.font = `${bold ? 500 : 400} ${size}px ${FONT}`; return mctx.measureText(t).width; };
+    const el = svgEl, tw = textWidth;
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const vp = (x, y) => renderer.graphToViewport({ x, y });
 
@@ -390,11 +375,9 @@
 
   // ── State, URL, controls ───────────────────────────────────────────────────
 
+  /** The view's default (no polity, no candidates) is left out of the address (presentation.md rule 7). */
   function syncUrl() {
-    const url = new URL(location.href);
-    if (chosenId) url.searchParams.set('id', chosenId); else url.searchParams.delete('id');
-    if (evidence === 'none') url.searchParams.delete('evidence'); else url.searchParams.set('evidence', evidence);
-    history.replaceState(null, '', url);
+    writeUrlState({ id: chosenId, evidence: evidence === 'none' ? null : evidence });
   }
 
   /** Candidate rows for the current view, as {a, b, row}. Empty unless the reader asked. */
