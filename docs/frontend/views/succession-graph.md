@@ -25,7 +25,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `graph.js` 776, `graph.html` 52, `graph-view.css` 94 (`wc -l`) |
+| Lines | `graph.js` 778, `graph.html` 52, `graph-view.css` 94 (`wc -l`) |
 | Pairs with more than one decided claim | 0 of 14 claims (`/api/claim`), so no arc shows today |
 | sigma stage height against `#graph` | 750 vs 749.9 at 1440; 554 vs 553.7 at 390 (canvas CSS height, set from sigma's dimensions; was 583 at 390 before #140) |
 | sigma instances | 1 (`grep -c "new Sigma" public/graph.js`) |
@@ -52,3 +52,4 @@ TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, 
 - 2026-12-26 (#121 view part): a PNG button at the end of the zoom group (`aria-label` "Zoom and export") calls `SigmaExport.downloadPng` exactly as `model/api.md` 2.11 gives it; `legendItems` keeps the triples the legend was last drawn from, so the image's key matches the legend. The tooltip says what the image holds. The group grows from 108 to 158 pixels; after #140 the 390 framing of `?id=ottoman_empire&evidence=chosen` is close to the framing before the button (every claim partner named), and the bare and `all` 390 views keep theirs. No Gephi Lite link (held for the owner).
 - 2026-12-26 (#131 re-check, unaudited merge): at 1440 and 390, a pair panel turns into the chosen polity's panel when candidates go off; a claim hover card gives way on leave to the polity panel, or to nothing when none was open; a pair panel with no chosen polity could not be opened to test: candidate lines never take a hover or a click (none found at 1440 under `all`, nor under `chosen` across 64 Ottoman lines), and the reading list gives pairs only for a chosen polity. That branch (`closePanel()`) was read, not run.
 - 2026-12-26 (#140): sigma measured `#graph` once, before the header, legend and zoom group settled, so at 390 its stage stayed 583 pixels tall in a 553.7 pixel container and stars sat about 15 pixels low until the next render (the same cause put them off their names in the PNG). A `ResizeObserver` on `#graph` now calls `renderer.resize()` and `refresh()` on every size change. The six exports at 1440 and 390 put stars beside their names.
+- 2026-12-26 (#121 audit round): the header is not in the PNG, so the legend's ink items, which the image key repeats, now say they are claims: "claim handed over", "claim by force", "claim declared" (view-local words; `MODE_WORD` is unchanged elsewhere). The tooltip reads "stars, claims, names, axis and key; candidates and rings when shown". Noted, not fixed: at 390 on `?id=ottoman_empire&evidence=chosen` the frame moved about 24 pixels with #140, and the Abbasid Caliphate star now sits unnamed at the left edge.

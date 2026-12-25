@@ -15,6 +15,7 @@
     CLOSE_BUTTON: closeBtn, timeX: Xc, timeYear: invXc,
   } = SuccessionKit;
   const STAR = { chosen: '#ffe3a1', ink: '#e4ebf8', near: '#a9b6cf', plain: '#6c7d9f' };
+  const CLAIM_WORD = { handover: 'claim handed over', seizure: 'claim by force', assertion: 'claim declared' };
   const PENCIL = { line: '#4b5b78', near: '#8a99b6', pick: '#c9d4e8' };
 
   const url = readUrlState();
@@ -503,7 +504,8 @@
     $('count').innerHTML = `${drawn.length} decided claims` + (evidence !== 'none' && (evidence === 'all' || chosenId) ? ` · <span class="pn">${n.toLocaleString('en')} candidates</span>` : '');
     const items = [];
     const modes = new Set(drawn.map(c => c.transfer_mode));
-    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
+    // The PNG key repeats these items and the header is not in the image, so each ink item says it is a decided claim (3 words at most).
+    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', CLAIM_WORD[m] || 'decided claim']);
     if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
     if (open.size) items.push([PENCIL.near, 'ring', 'no decided claim']);
     items.push([STAR.plain, 'dot', 'polity start year']);
