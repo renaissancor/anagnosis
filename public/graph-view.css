@@ -1,12 +1,6 @@
 /* /graph.html only: a dark star chart. Stars are polities at their start year; decided claims glow; computed candidates are faint pencil.
-   Page-only on purpose: each galaxy page keeps its own stylesheet. Palette copied from /polity/style.css. */
-body.galaxy {
-  color-scheme: dark;
-  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
-  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a; --binding: #8fd3ff; --binding-dim: #5c86a3; --seal: #ff8d84;
-  height: 100vh; overflow: hidden;
-  background: var(--paper);
-}
+   The galaxy palette comes from body.galaxy in /shared/reading-room.css. */
+body.galaxy { height: 100vh; overflow: hidden; }
 .galaxy .theme-toggle { display: none; }
 /* The footer stays: it holds the coverage caveat and the How-to-read link. Compact on night. The theme toggle stays hidden: this page is dark only. */
 .galaxy .site-footer { padding: .2rem var(--gutter); font-size: .8rem; line-height: 1.4; }
@@ -28,7 +22,7 @@ body.galaxy {
 .bar input[type="search"] { width: 15rem; padding: .25rem .6rem; font: inherit; font-size: .9rem; color: var(--ink); background: var(--paper-raised); border: 1px solid var(--field-edge); border-radius: 4px; }
 
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 45%, #111a2a 0%, #070a10 72%); }
+  background: radial-gradient(ellipse at 50% 45%, var(--glow) 0%, var(--paper) 72%); }
 #grid, #graph, #overlay { position: absolute; left: 0; top: 22px; width: 100%; height: calc(100% - 22px); }
 #overlay { pointer-events: none; }
 #axis { position: absolute; left: 0; top: 0; width: 100%; height: 22px; border-bottom: 1px solid var(--rule); background: rgba(7,10,16,.7); }
