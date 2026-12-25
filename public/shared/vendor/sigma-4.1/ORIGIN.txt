@@ -47,6 +47,8 @@ maplibre-gl.mjs, maplibre-gl-worker.mjs, maplibre-gl.css — maplibre-gl 6.23.1,
   bundled: its Floyd-Rivest step appears in both .mjs files. The others were not found in
   either file and are command-line or type-only dependencies: @mapbox/jsonlint-lines-primitives,
   json-stringify-pretty-compact, minimist, require-from-string, protocol-buffers-schema (all
-  MIT) and @types/geojson (MIT, types only). Every one is permissive. No GPL, AGPL or NC code.
+  MIT). @types/geojson (MIT) is a direct dependency in maplibre-gl's package.json, not a
+  transitive one, and holds TypeScript types only, so no code of it is in either file.
+  Every one is permissive. No GPL, AGPL or NC code.
   The last line of each .mjs names a .map file that is not vendored; a browser asks for it
   only with developer tools open.

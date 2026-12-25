@@ -58,6 +58,8 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: `SigmaExport` takes `maps`, the MapLibre maps of `@sigma/layer-maplibre`, and redraws each synchronously so its land is in the PNG instead of blank; no `preserveDrawingBuffer` needed (`api.md` section 2.11).
+- 2026-12-26: the PNG export's key and credit sit in a strip below the stage, which makes the image taller, so they never cover a name (TODO #135). Canvases are copied in device pixels with no transform, so the old call's bytes equal the first version's at every ratio; the ring glyph is dashed, as on the page.
 - 2026-12-26: sigma 4.1.4, `@sigma/layer-maplibre` 4.0.4, `@sigma/utils` 4.1.2 and maplibre-gl 6.23.1 (BSD-3-Clause) vendored in `public/shared/vendor/sigma-4.1/` beside sigma 4.0.6, which every page still loads (TODO #123). `public/shared/esm/` holds the shims an inline import map points `sigma` and `sigma/utils` at, and `public/shared/land-style.json` is the map style: the Natural Earth land `/strata/` draws, in `body.galaxy` colours, with no tile server. A view opts in per `../frontend/graph-libraries.md` (Opting in to sigma 4.1 and a map layer) and loads one sigma, never both. On 4.1, styles changed after construction need `setStyles`.
 - 2026-12-26: `writeUrlState({ year })` removes the key for any value `readUrlState` reads as none (0, -0, a fraction, a non-year), so the two agree (TODO #95 follow-up).
 - 2026-12-26: the PNG export draws a key and a credit line when the view passes `key` (TODO #121 audit, main-session decision): the HTML legend is not in the image, so without a key a reader of the file sees ink and pencil but not what they mean. Default credit `Anagnosis · data CC BY-SA 4.0`. The old call is still byte-identical.

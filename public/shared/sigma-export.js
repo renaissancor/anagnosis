@@ -30,9 +30,14 @@
  * 'ring' | 'arrow' (`size` is a dot's radius or a line's width), each label cut to 3 words;
  * `keyFrom(triples)` builds them from the [colour, legend class, word] triples the graph and
  * polity pages give their HTML legend. `credit`: one line; default 'Anagnosis · data CC BY-SA 4.0'.
- * When either is given, a key strip and the credit are drawn along the bottom edge, inside
- * the image, on a band of the page colour, in the page's sans font. Without them the image
- * has no strip, as before.
+ * When either is given, the key and the credit are drawn in a strip of the page colour
+ * below the stage, in the page's sans font; the image grows taller by the strip and nothing
+ * in the stage is covered. Without them the image has no strip, as before.
+ *
+ * `maps`: MapLibre maps whose canvas is in the image, e.g. `[bindMaplibreLayer(...).map]`
+ * from `@sigma/layer-maplibre`. Their WebGL buffer is cleared after each frame, so the
+ * export calls `map.redraw()` (synchronous) and copies the canvas in the same task; without
+ * it the land comes out blank.
  *
  * `pixelRatio`: device pixels per CSS pixel in the image; default `devicePixelRatio`.
  *
@@ -282,15 +287,15 @@
   const sansOf = el => getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()
     || getComputedStyle(el).fontFamily || 'sans-serif';
 
-  /** One glyph, 22 px wide, centred on (x + 11, y). */
+  /** One glyph, 22 px wide, centred on (x + 11, y). A ring is dashed, as the pages draw it. */
   function paintGlyph(ctx, { kind = 'line', color = '#8fd3ff', size, glow }, x, y) {
     ctx.save();
     ctx.fillStyle = ctx.strokeStyle = color;
     if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 6; }
     if (kind === 'dot' || kind === 'ring') {
-      const r = Math.min(7, size ?? (kind === 'ring' ? 4.5 : 4)); // a row is 18 px tall
+      const r = Math.min(7, size ?? (kind === 'ring' ? 5 : 4)); // a row is 18 px tall
       ctx.beginPath(); ctx.arc(x + 11, y, r, 0, Math.PI * 2);
-      if (kind === 'dot') ctx.fill(); else { ctx.lineWidth = 1.5; ctx.stroke(); }
+      if (kind === 'dot') ctx.fill(); else { ctx.lineWidth = 1; ctx.setLineDash([3, 2]); ctx.stroke(); }
     } else {
       const w = size ?? (kind === 'dashed' ? 1.5 : 3), end = kind === 'arrow' ? x + 16 : x + 22;
       ctx.lineWidth = w;
@@ -304,52 +309,58 @@
     ctx.restore();
   }
 
+  const KEY_PAD = 10, KEY_ROW = 18, KEY_GAP = 14;
+
   /**
-   * A key strip and a one-line credit along the bottom edge, inside the image, over a band of
-   * the page colour. At most 6 items, each label cut to 3 words; rows wrap on a narrow image.
+   * Lays out the key and credit for an image `width` CSS pixels wide: at most 6 items, each
+   * label cut to 3 words, wrapping to more rows. Returns the strip's height and its rows.
    */
-  function paintKey(ctx, container, width, height, key, credit) {
+  function layoutKey(container, width, key, credit) {
     const items = key.slice(0, KEY_MAX).map(k => ({ ...k, label: String(k.label ?? '').split(/\s+/).filter(Boolean).slice(0, KEY_WORDS).join(' ') }));
-    const sans = sansOf(container), pad = 10, row = 18, gap = 14;
+    const sans = sansOf(container);
     const labelFont = `12px ${sans}`, creditFont = `11px ${sans}`;
-    ctx.save();
-    ctx.font = labelFont;
+    const m = document.createElement('canvas').getContext('2d');
+    m.font = labelFont;
     const rows = [[]];
-    let cx = pad;
+    let cx = KEY_PAD;
     for (const it of items) {
-      const w = 28 + ctx.measureText(it.label).width;
-      if (cx + w > width - pad && rows[rows.length - 1].length) { rows.push([]); cx = pad; }
+      const w = 28 + m.measureText(it.label).width;
+      if (cx + w > width - KEY_PAD && rows[rows.length - 1].length) { rows.push([]); cx = KEY_PAD; }
       rows[rows.length - 1].push({ ...it, x: cx });
-      cx += w + gap;
+      cx += w + KEY_GAP;
     }
-    ctx.font = creditFont;
-    const cw = credit ? ctx.measureText(credit).width : 0;
-    const creditOwnRow = credit && (cx + cw > width - pad) && items.length;
+    m.font = creditFont;
+    const cw = credit ? m.measureText(credit).width : 0;
+    const creditOwnRow = credit && (cx + cw > width - KEY_PAD) && items.length;
     const lines = (items.length ? rows.length : 0) + (creditOwnRow || !items.length ? 1 : 0);
-    const bandH = lines * row + pad;
-    const top = height - bandH;
-    ctx.globalAlpha = 0.8;
-    ctx.fillStyle = backgroundOf(container);
-    ctx.fillRect(0, top, width, bandH);
-    ctx.globalAlpha = 1;
+    return { height: lines * KEY_ROW + KEY_PAD, rows: items.length ? rows : [], lines, credit, labelFont, creditFont };
+  }
+
+  /**
+   * The key strip and the credit, in a band of the page colour below the stage, from CSS
+   * y = `top` down, so nothing in the stage is covered.
+   */
+  function paintKey(ctx, container, width, top, k) {
+    ctx.save();
+    ctx.fillStyle = backgroundOf(document.body);
+    ctx.fillRect(0, top, width, k.height);
     const ink = getComputedStyle(container).color;
     const soft = getComputedStyle(document.body).getPropertyValue('--ink-soft').trim() || ink;
     ctx.textBaseline = 'middle';
-    ctx.font = labelFont;
-    ctx.fillStyle = ink;
-    if (items.length) rows.forEach((r, i) => {
-      const y = top + pad / 2 + row * i + row / 2;
+    ctx.font = k.labelFont;
+    k.rows.forEach((r, i) => {
+      const y = top + KEY_PAD / 2 + KEY_ROW * i + KEY_ROW / 2;
       for (const it of r) {
         paintGlyph(ctx, it, it.x, y);
         ctx.fillStyle = ink;
         ctx.fillText(it.label, it.x + 28, y);
       }
     });
-    if (credit) {
-      ctx.font = creditFont;
+    if (k.credit) {
+      ctx.font = k.creditFont;
       ctx.fillStyle = soft;
       ctx.textAlign = 'right';
-      ctx.fillText(credit, width - pad, top + pad / 2 + row * (lines - 1) + row / 2);
+      ctx.fillText(k.credit, width - KEY_PAD, top + KEY_PAD / 2 + KEY_ROW * (k.lines - 1) + KEY_ROW / 2);
     }
     ctx.restore();
   }
@@ -364,12 +375,17 @@
   }
 
   /**
-   * The drawing itself, in one task: sigma's WebGL contexts do not preserve the drawing
-   * buffer, so render synchronously and copy before the browser clears the buffer.
-   * `images` maps each SVG layer to its loaded Image.
+   * The drawing itself, in one task: sigma's WebGL contexts (and MapLibre's) do not preserve
+   * the drawing buffer, so render synchronously and copy before the browser clears the buffer.
+   * `images` maps each SVG layer to its loaded Image. Canvases are copied in device pixels
+   * with no transform, as the first version of this file did, so a call with no options gives
+   * the same bytes as it did; the painted background, borders and key are drawn in CSS pixels.
    */
-  function draw(renderer, layers, images, { background, pixelRatio, key, credit } = {}) {
+  function draw(renderer, layers, images, { background, pixelRatio, key, credit, maps } = {}) {
     renderer.refresh();
+    // A MapLibre map (`@sigma/layer-maplibre` puts its canvas in the sigma container) draws
+    // synchronously on redraw(), so its canvas holds the current frame in this task.
+    for (const m of maps || []) if (m && typeof m.redraw === 'function') m.redraw();
     const container = renderer.getContainer();
     const ratio = pixelRatio || root.devicePixelRatio || 1;
     const items = [container, ...layers].sort(stackOrder);
@@ -378,26 +394,26 @@
     const left = Math.min(...boxes.map(b => b.left)), top = Math.min(...boxes.map(b => b.top));
     const width = layers.length ? Math.max(...boxes.map(b => b.right)) - left : renderer.getDimensions().width;
     const height = layers.length ? Math.max(...boxes.map(b => b.bottom)) - top : renderer.getDimensions().height;
+    // The key and credit sit in a strip below the stage, which makes the image taller.
+    const strip = key || credit != null ? layoutKey(container, width, key || [], credit ?? DEFAULT_CREDIT) : null;
     const out = document.createElement('canvas');
     out.width = Math.max(1, Math.round(width * ratio));
-    out.height = Math.max(1, Math.round(height * ratio));
+    out.height = Math.max(1, Math.round((height + (strip ? strip.height : 0)) * ratio));
     const ctx = out.getContext('2d');
+    const css = paint => { ctx.save(); ctx.scale(ratio, ratio); paint(); ctx.restore(); };
 
-    // The flat colour fills the whole device canvas before scaling, so a fractional ratio
-    // (1.25, 1.5) leaves no half-covered strip at the right or bottom edge.
     const bgEl = background === 'stage' ? container.closest('.stage') : background instanceof Element ? background : null;
     const flat = bgEl ? backgroundOf(bgEl) : background == null || background === 'stage' ? backgroundOf(container) : background;
     if (flat !== 'transparent') {
       ctx.fillStyle = flat;
       ctx.fillRect(0, 0, out.width, out.height);
     }
-    ctx.scale(ratio, ratio);
-    if (bgEl) {
+    if (bgEl) css(() => {
       const r = bgEl.getBoundingClientRect();
       paintElementBackground(ctx, bgEl, r.left - left, r.top - top);
-    }
+    });
 
-    const blit = (src, r) => ctx.drawImage(src, r.left - left, r.top - top, r.width, r.height);
+    const blit = (src, r) => ctx.drawImage(src, (r.left - left) * ratio, (r.top - top) * ratio, r.width * ratio, r.height * ratio);
     for (const el of items) {
       if (el === container) {
         for (const c of container.querySelectorAll('canvas')) {
@@ -407,13 +423,15 @@
       }
       const r = el.getBoundingClientRect();
       // The element's own CSS background and border lie under its content, as on screen.
-      const own = getComputedStyle(el).backgroundColor;
-      if (!isClear(own)) { ctx.fillStyle = own; ctx.fillRect(r.left - left, r.top - top, r.width, r.height); }
-      paintBorder(ctx, el, r.left - left, r.top - top, r.width, r.height);
+      css(() => {
+        const own = getComputedStyle(el).backgroundColor;
+        if (!isClear(own)) { ctx.fillStyle = own; ctx.fillRect(r.left - left, r.top - top, r.width, r.height); }
+        paintBorder(ctx, el, r.left - left, r.top - top, r.width, r.height);
+      });
       if (el instanceof HTMLCanvasElement) { if (el.width && el.height) blit(el, r); }
       else if (images.has(el)) blit(images.get(el), r);
     }
-    if (key || credit != null) paintKey(ctx, container, width, height, key || [], credit ?? DEFAULT_CREDIT);
+    if (strip) css(() => paintKey(ctx, container, width, height, strip));
     return out;
   }
 
