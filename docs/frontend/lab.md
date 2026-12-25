@@ -30,6 +30,12 @@
 | `radial-ego/` | One polity's neighbours, walked hop by hop | 3 | testing |
 | `hive-plot/` | Cross-region flows over time, axis per approx. region | 3 | testing |
 | `claim-histogram/` | Which decided claims fall in a chosen year range, and which polities do they join? Histogram brush under the `/graph.html` star chart (TODO #114) | — | testing (built 2026-12-26; not yet audited) |
+| `layout-switch/` | Does a polity's place in the force galaxy match its start year and approx. region? One switch animates the same nodes between the two layouts (TODO #118) | — | testing (built 2026-12-26; audited 2026-12-26) |
+| `computed-structure/` | Over decided claims only: what do Louvain groups, candidate-only gaps between claim sets (cycled by year) and betweenness show? Each labelled computed (TODO #125) | — | PROPOSED — owner review (built 2026-12-26; audited 2026-12-26; open: TODO #132; never promoted without the owner) |
+
+Owner review (`computed-structure/`, 2026-12-26):
+
+- Louvain puts {later Byzantine, Tsardom of Russia} in a computed group apart from the Ottoman Empire, which can read as a "Third Rome" grouping. Left for the owner; the page claims no grouping.
 
 ## Where the lab stopped (2026-12-07)
 
@@ -52,4 +58,4 @@ The lab is paused while succession curation resumes. Three rounds ran on 2026-12
   - merging two round-3 forms, for example galaxy overview → radial walk on click.
 - **Blocked by data:**
   - Region lanes and nebulae are approximate hand tables (TODO #82).
-  - With only 13 claims, every claim view is small.
+  - With only 14 claims (`/api/claim`, measured 2026-12-26), every claim view is small.

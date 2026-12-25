@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab — Computed structure (proposed)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared/reading-room.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="galaxy">
+<header>
+  <h1>Computed structure <span class="tag">proposed</span></h1>
+  <nav id="variants" aria-label="Computed variant">
+    <button type="button" data-v="group" aria-pressed="true">computed group</button>
+    <button type="button" data-v="gap" aria-pressed="false">gaps</button>
+    <button type="button" data-v="between" aria-pressed="false">betweenness</button>
+  </nav>
+</header>
+<section class="stage" aria-label="Polities in decided claims at their start year; computed variants over the decided claims">
+  <div id="graph"></div>
+  <svg id="names" aria-hidden="true"></svg>
+  <aside id="panel" hidden></aside>
+  <div id="legend">
+    <div><i class="ink" style="--c:#4fd1a5"></i>handed over</div>
+    <div><i class="ink" style="--c:#ff7a3d"></i>taken by force</div>
+    <div><i class="ink" style="--c:#b49cff"></i>declared</div>
+    <div><i class="pencil"></i>candidate</div>
+    <div data-for="group"><i class="groups"></i>computed group</div>
+    <div data-for="gap" hidden><i class="gap"></i>candidate-only gap</div>
+    <div data-for="between" hidden><i class="sizes"></i>computed betweenness</div>
+  </div>
+</section>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/graphology-library.min.js"></script>
+<script src="/shared/vendor/sigma.min.js"></script>
+<script src="/shared/site.js"></script>
+<script src="/shared/succession-kit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

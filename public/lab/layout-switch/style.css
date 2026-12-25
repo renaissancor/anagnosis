@@ -1,0 +1,34 @@
+/* Night palette as /graph.html and /lab/claim-histogram/ set on body.galaxy; fonts from /shared/reading-room.css. */
+body.galaxy {
+  color-scheme: dark;
+  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
+  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a;
+  height: 100vh; min-height: 0; overflow: hidden; background: var(--paper); color: var(--ink);
+  font: 400 15px/1.35 var(--sans); display: flex; flex-direction: column;
+}
+header { display: flex; align-items: center; gap: 12px; padding: 8px var(--gutter); border-bottom: 1px solid var(--rule); }
+header h1 { margin: 0; font: 700 1.35rem/1.2 var(--serif); color: var(--ink); }
+#switch { margin-left: auto; font: inherit; font-size: .9rem; background: var(--paper-raised); color: var(--ink-soft); border: 1px solid var(--field-edge); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+#switch[aria-pressed="true"] { background: var(--pencil); color: var(--paper); border-color: var(--pencil); }
+.stage { position: relative; flex: 1; min-height: 0; background: radial-gradient(ellipse at center, #101828 0%, #070a10 72%); }
+#graph { position: absolute; inset: 0; }
+#axes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; }
+#axes.on { opacity: 1; }
+#names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#axes text { font-family: var(--sans); }
+#panel { position: absolute; top: 10px; right: 12px; max-width: 280px; padding: 6px 10px; background: #0d1320ee; border: 1px solid #2a3547; border-radius: 4px; font-size: 13px; }
+#panel p { margin: 1px 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel b { color: var(--pencil); font-weight: 400; }
+#legend { position: absolute; right: 12px; bottom: 10px; padding: 6px 10px; background: #0d1320cc; border: 1px solid #2a3547; border-radius: 4px; font-size: 12.5px; color: #aab3c2; }
+#legend > div { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+i.ink { display: inline-block; width: 24px; height: 3px; background: var(--c); box-shadow: 0 0 6px var(--c); position: relative; }
+i.ink::after { content: ""; position: absolute; right: -5px; top: -3px; border-left: 6px solid var(--c); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+i.pencil { display: inline-block; width: 24px; height: 1px; background: #8a99b6; opacity: .8; }
+i.dots { display: inline-block; width: 24px; height: 6px; background: radial-gradient(circle, #3b6ea5 2.5px, transparent 3px) 0 0 / 8px 6px, radial-gradient(circle, #b5651d 2.5px, transparent 3px) 8px 0 / 8px 6px no-repeat, radial-gradient(circle, #1f8a70 2.5px, transparent 3px) 16px 0 / 8px 6px no-repeat; background-repeat: no-repeat; }
+@media (max-width: 40rem) {
+  header h1 { font-size: 1.1rem; }
+  #switch { font-size: .82rem; padding: 3px 8px; }
+  #legend { left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 4px 8px; font-size: 12px; }
+  #legend > div { margin: 0; }
+  #panel { top: 6px; right: 6px; max-width: 70%; font-size: 12.5px; }
+}
