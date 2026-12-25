@@ -81,6 +81,7 @@ body.galaxy {
 .legend i.thin { height: 1px; }
 .legend i.dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 9px; }
 .legend i.dot.glow { box-shadow: 0 0 8px var(--c); }
+.legend i.ring { width: 10px; height: 10px; border-radius: 50%; margin: 0 8px; background: none; border: 1px dashed var(--c); box-sizing: border-box; }
 
 @media (max-width: 40rem) {
   /* The panel docks above the compact legend; graph.js sets its bottom from the legend's measured top. */
@@ -90,6 +91,7 @@ body.galaxy {
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i { width: 14px; }
   .legend i.dot { width: 7px; height: 7px; margin: 0 3px; }
+  .legend i.ring { width: 10px; height: 10px; margin: 0 2px; }
   .zoom { top: 1.8rem; bottom: auto; }
   /* Shorter on phone, so the stars an item lights can stand below it. */
   .reading:focus-within { max-height: 40%; right: .8rem; max-width: none; }

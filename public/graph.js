@@ -3,48 +3,56 @@
  * Every polity is a star at its start year; x is time and runs left to right, y only keeps stars apart.
  * Decided claims (/api/claim) are glowing arrows, source → heir, coloured by transfer mode.
  * Computed candidates are added only on request, as faint undirected pencil lines; they never take the claim glyph.
+ * A click on a star chooses it and dims all but its 1–2 step decided-claim neighbourhood; with candidates on, its own
+ * candidate pairs also stay lit. The page does not navigate.
  * URL: ?id=<polity> chooses a polity; &evidence=chosen|all adds candidates. Reads only /api/* routes (api.md).
  */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const NOW = new Date().getFullYear();
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
-  const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
+  const {
+    MODE, MODE_WORD, FONT, PHONE, NOW, clamp, yearText, spanText, kv, svgEl, textWidth,
+    CLOSE_BUTTON: closeBtn, timeX: Xc, timeYear: invXc,
+  } = SuccessionKit;
   const STAR = { chosen: '#ffe3a1', ink: '#e4ebf8', near: '#a9b6cf', plain: '#6c7d9f' };
   const PENCIL = { line: '#4b5b78', near: '#8a99b6', pick: '#c9d4e8' };
-  const FONT = "'Alegreya Sans', system-ui, sans-serif"; // shipped in 400 and 500 only, so a strong label is 500
-  const PHONE = matchMedia('(max-width: 40rem)');
 
-  const params = new URLSearchParams(location.search);
-  let chosenId = params.get('id');
-  let evidence = ['chosen', 'all'].includes(params.get('evidence')) ? params.get('evidence') : 'none';
+  const url = readUrlState();
+  let chosenId = url.id;
+  let evidence = ['chosen', 'all'].includes(url.evidence) ? url.evidence : 'none';
   let notice = '';
   let standing = '';                  // what the data stops the page from drawing; shown on every view
 
   const status = $('graph-status'), panel = $('panel'), choice = $('polity-choice');
-  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
-  const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
-  const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
-  const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
   const link = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
 
-  // Piecewise-linear time scale, copied from /polity/: later centuries get more room. Monotone, so later is always right.
-  const KNOTS = [[-3000, 0], [-1000, 250], [0, 520], [1000, 900], [1500, 1350], [1800, 2000], [2030, 2700]];
-  const Xc = y => { if (y <= KNOTS[0][0]) return KNOTS[0][1]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (y <= y1) { const [y0, x0] = KNOTS[i - 1]; return x0 + (y - y0) / (y1 - y0) * (x1 - x0); } } return KNOTS[KNOTS.length - 1][1]; };
-  const invXc = x => { if (x <= 0) return KNOTS[0][0]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (x <= x1) { const [y0, x0] = KNOTS[i - 1]; return y0 + (x - x0) / (x1 - x0) * (y1 - y0); } } return KNOTS[KNOTS.length - 1][0]; };
-
-  let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set();
+  let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set(), decidedIds = new Set();
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
   let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
+  let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
   let G, renderer;
   const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null };
 
   const say = text => { status.textContent = text; };
   const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   const touches = (c, id) => c.heir_polity_id === id || c.source_id === id;
+  /** The claim's `mechanism`, the one word the hover card and the claim panel both give as "because". */
+  const becauseText = c => (c.mechanism ? humanize(c.mechanism).toLowerCase() : 'not recorded');
+
+  /**
+   * Several decided claims on one pair are drawn as parallel arcs, ordered by transfer year then id (an order, not a rank).
+   * The bend is set on one side of the pair whichever way each claim runs, so two claims never cross. A lone claim is straight.
+   */
+  const ARC = 0.18;
+  function bendOf(list) {
+    const groups = new Map(), out = new Map();
+    for (const c of list) { const k = pairKey(c.source_id, c.heir_polity_id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    for (const g of groups.values()) {
+      g.sort((a, b) => (a.transfer_year ?? Infinity) - (b.transfer_year ?? Infinity) || a.id.localeCompare(b.id));
+      g.forEach((c, i) => { const v = (i - (g.length - 1) / 2) * ARC; out.set(c.id, c.source_id < c.heir_polity_id ? v : -v); });
+    }
+    return out;
+  }
 
   // ── Layout ─────────────────────────────────────────────────────────────────
 
@@ -115,6 +123,7 @@
 
   // ── Graph ──────────────────────────────────────────────────────────────────
 
+  /** Places every star once, from polities and decided claims only; candidates never enter the layout, so toggling them moves nothing. */
   function build() {
     const { clientWidth: W, clientHeight: H } = $('graph');
     const pos = place(W || 1200, H || 700);
@@ -124,8 +133,9 @@
       G.addNode('h:' + p.id, { kind: 'halo', pid: p.id, x: q.x, y: q.y });
       G.addNode(p.id, { kind: 'star', pid: p.id, x: q.x, y: q.y });
     }
+    const bend = bendOf(drawn);
     for (const c of drawn) {
-      const base = { claim: c, forward: P.get(c.source_id).start <= P.get(c.heir_polity_id).start };
+      const base = { claim: c, forward: P.get(c.source_id).start <= P.get(c.heir_polity_id).start, curvature: bend.get(c.id) || 0 };
       G.addDirectedEdgeWithKey('cg:' + c.id, c.source_id, c.heir_polity_id, { ...base, kind: 'claimglow' });
       G.addDirectedEdgeWithKey('c:' + c.id, c.source_id, c.heir_polity_id, { ...base, kind: 'claim' });
     }
@@ -142,6 +152,8 @@
       pairs.get(k).rows.push(r.row);
     }
     for (const [k, pr] of pairs) G.addDirectedEdgeWithKey('k:' + k, pr.a, pr.b, { kind: 'cand', pair: k });
+    // Only under `chosen`: under `all` nearly every polity has candidates and no claim, and the ring would mark them all.
+    open = evidence === 'chosen' ? new Set([...pairs.values()].flatMap(pr => [pr.a, pr.b]).filter(id => !decidedIds.has(id))) : new Set();
   }
 
   const neighbours = () => {
@@ -149,13 +161,38 @@
     return new Set([...pairs.values()].map(pr => (pr.a === chosenId ? pr.b : pr.a)));
   };
 
+  /**
+   * What stays lit around the chosen polity: it, its decided-claim neighbours one and two steps out and the claims between
+   * them; with candidates on, also its own candidate pairs and their other ends (one step only). Everything else is dimmed.
+   * null when no polity is chosen. Steps follow claims either way; they rank nothing.
+   */
+  function aroundChosen() {
+    if (!chosenId) return null;
+    const stars = new Set([chosenId]), claimsLit = new Set(), lit = new Set();
+    let edge = [chosenId];
+    for (let step = 0; step < 2; step++) {
+      const next = [];
+      for (const c of drawn) {
+        if (!edge.some(id => touches(c, id))) continue;
+        claimsLit.add(c.id);
+        for (const id of [c.source_id, c.heir_polity_id]) if (!stars.has(id)) { stars.add(id); next.push(id); }
+      }
+      edge = next;
+    }
+    if (evidence !== 'none') for (const [k, pr] of pairs) if (pr.a === chosenId || pr.b === chosenId) { lit.add(k); stars.add(pr.a); stars.add(pr.b); }
+    return { stars, claims: claimsLit, pairs: lit };
+  }
+  let around = null;
+  const dimStar = id => around && !around.stars.has(id) && id !== state.hover;
+
   function nodeStyle(a, near) {
-    const id = a.pid, chosen = id === chosenId, ink = claimIds.has(id), on = id === state.hover;
+    const id = a.pid, chosen = id === chosenId, ink = claimIds.has(id), on = id === state.hover, dim = dimStar(id);
     if (a.kind === 'halo') {
       if (!chosen && !ink) return { x: a.x, y: a.y, size: 0.1, color: 'rgba(0,0,0,0)', visibility: 'hidden' };
-      return { x: a.x, y: a.y, color: chosen ? STAR.chosen : STAR.ink, size: chosen ? 18 : 12, opacity: chosen ? 0.24 : 0.14, zIndex: 1 };
+      return { x: a.x, y: a.y, color: chosen ? STAR.chosen : STAR.ink, size: chosen ? 18 : 12, opacity: chosen ? 0.24 : dim ? 0.04 : 0.14, zIndex: 1 };
     }
     if (chosen) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.chosen, size: 7, zIndex: 10 };
+    if (dim) return { x: a.x, y: a.y, color: ink ? STAR.ink : STAR.plain, size: ink ? 3.5 : 2, opacity: ink ? 0.35 : 0.3, zIndex: ink ? 4 : 2 };
     if (ink) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.ink, size: on ? 6 : 4.5, zIndex: 8 };
     if (near.has(id)) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.near, size: on ? 4.5 : 3.2, zIndex: 6 };
     return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.plain, size: on ? 4 : 2.2, opacity: on ? 1 : 0.8, zIndex: 2 };
@@ -164,14 +201,16 @@
   function edgeStyle(a, head) {
     if (a.kind === 'claim' || a.kind === 'claimglow') {
       const c = a.claim, pick = state.claim === c.id || state.hoverClaim === c.id;
-      const dim = chosenId && !touches(c, chosenId) && !pick;
-      if (a.kind === 'claimglow') return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
-      return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
+      const dim = around && !around.claims.has(c.id) && !pick;
+      const path = a.curvature ? { path: 'curved', curvature: a.curvature } : { path: 'straight' };
+      if (a.kind === 'claimglow') return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
+      return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
     }
     if (a.kind === 'cand') {
       const pr = pairs.get(a.pair), pick = state.pair === a.pair || state.pairLit === a.pair;
       const lit = state.hover && (pr.a === state.hover || pr.b === state.hover);
       if (pick) return { color: PENCIL.pick, size: 1.8, opacity: 1, head: 'none', zIndex: 5 };
+      if (around && !around.pairs.has(a.pair) && !lit) return { color: PENCIL.line, size: 0.6, opacity: 0.05, head: 'none', zIndex: 0 };
       if (lit || evidence === 'chosen') return { color: PENCIL.near, size: 1, opacity: lit ? 0.95 : 0.7, head: 'none', zIndex: 3 };
       return { color: PENCIL.line, size: 0.6, opacity: state.hover ? 0.08 : 0.2, head: 'none', zIndex: 0 };
     }
@@ -181,9 +220,11 @@
   function stage() {
     const R = Sigma.rendering, Pr = Sigma.primitives;
     const arrow = R.extremityArrow({ lengthRatio: 3.6, widthRatio: 3 });
+    // sigma's own parallel spread would also split a claim from its glow; the bend is set per claim instead (bendOf).
+    const curved = R.pathCurved(); delete curved.spread;
     let near = neighbours();
     renderer = new Sigma(G, $('graph'), {
-      primitives: { edges: Object.assign({}, Pr.DEFAULT_EDGE_PRIMITIVES, { extremities: [arrow], layers: [R.layerPlain()], defaultHead: 'none' }) },
+      primitives: { edges: Object.assign({}, Pr.DEFAULT_EDGE_PRIMITIVES, { paths: [...Pr.DEFAULT_EDGE_PRIMITIVES.paths, curved], extremities: [arrow], layers: [R.layerPlain()], defaultHead: 'none' }) },
       styles: {
         nodes: { x: { attribute: 'x' }, y: { attribute: 'y' }, size: { attribute: 'size', defaultValue: 2 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, visibility: { attribute: 'visibility', defaultValue: 'visible' }, labelVisibility: 'hidden' },
         edges: { size: { attribute: 'size', defaultValue: 1 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, head: { attribute: 'head', defaultValue: 'none' }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, visibility: { attribute: 'visibility', defaultValue: 'visible' } },
@@ -195,16 +236,16 @@
       nodeReducer: n => nodeStyle(G.getNodeAttributes(n), near),
       edgeReducer: k => edgeStyle(G.getEdgeAttributes(k), arrow.name),
     });
-    renderer.restyle = () => { near = neighbours(); renderer.refresh(); };
+    renderer.restyle = () => { near = neighbours(); around = aroundChosen(); renderer.refresh(); };
     renderer.near = () => near;
 
     const el = $('graph');
     const over = e => {
       const a = e.node ? G.getNodeAttributes(e.node) : G.getEdgeAttributes(e.edge);
       el.style.cursor = 'pointer';
-      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; renderer.refresh(); }
+      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; renderCard(a.claim); renderer.refresh(); }
     };
-    const out = () => { el.style.cursor = ''; if (state.hover || state.hoverClaim) { state.hover = null; state.hoverClaim = null; renderer.refresh(); } };
+    const out = () => { el.style.cursor = ''; renderCard(null); if (state.hover || state.hoverClaim) { state.hover = null; state.hoverClaim = null; renderer.refresh(); } };
     renderer.on('enterNode', over); renderer.on('leaveNode', out);
     renderer.on('enterEdge', over); renderer.on('leaveEdge', out);
     renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'pid'); choice.value = P.get(id).name; choose(id, false); });
@@ -221,11 +262,8 @@
   // ── Overlay: year grid, axis, names ────────────────────────────────────────
 
   function overlay() {
-    const NS = 'http://www.w3.org/2000/svg';
     const grid = $('grid'), over = $('overlay'), axis = $('axis');
-    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
-    const mctx = document.createElement('canvas').getContext('2d');
-    const tw = (t, size, bold) => { mctx.font = `${bold ? 500 : 400} ${size}px ${FONT}`; return mctx.measureText(t).width; };
+    const el = svgEl, tw = textWidth;
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const vp = (x, y) => renderer.graphToViewport({ x, y });
 
@@ -255,13 +293,21 @@
         el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
         if (c.show) el('text', { x: c.x, y: 15, 'font-family': FONT, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = c.label;
       }
+      // An open question: a polity in a drawn candidate pair and in no decided claim. One pencil ring, the same for every such polity,
+      // set behind the stars; it ranks nothing and comes only with the candidates.
+      const RING = 10, ringOpacity = 0.7;
+      for (const id of open) {
+        const a = G.getNodeAttributes(id), p = vp(a.x, a.y);
+        if (p.x < -RING || p.x > W + RING || p.y < -RING || p.y > H + RING) continue;
+        el('circle', { cx: p.x, cy: p.y, r: RING, fill: 'none', stroke: PENCIL.near, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: dimStar(id) ? 0.15 : ringOpacity }, grid);
+      }
       // Stars stand at start years; each claim's transfer year is its own tick on the axis, in the claim's colour.
       const lit = state.claim || state.hoverClaim;
       for (const c of drawn) {
         if (!Number.isInteger(c.transfer_year)) continue;
         const px = vp(Xc(c.transfer_year), 0).x, on = c.id === lit;
         if (px < 0 || px > W) continue;
-        const dim = chosenId && !touches(c, chosenId) && !on;
+        const dim = around && !around.claims.has(c.id) && !on;
         el('line', { x1: px, x2: px, y1: on ? 6 : 13, y2: 22, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-width': on ? 3 : 2, opacity: dim ? 0.35 : 1 }, axis);
         if (on) el('line', { x1: px, x2: px, y1: 0, y2: H, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-dasharray': '3 4', opacity: 0.5 }, grid);
       }
@@ -308,7 +354,7 @@
         if (bestCost && (r > 2 || bestCost >= 100)) continue;
         placed.push(best.b);
         const fill = r === 0 ? STAR.chosen : r === 1 ? '#ffffff' : r === 2 ? '#dfe6f3' : r === 3 ? '#a9b6cf' : '#8a99b6';
-        el('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': bold ? 500 : 400, fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
+        el('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': bold ? 500 : 400, fill, opacity: dimStar(id) ? 0.4 : 1, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = P.get(id).name;
       }
     }
     renderer.on('afterRender', draw);
@@ -318,11 +364,43 @@
 
   // ── Panels: key: value lines ───────────────────────────────────────────────
 
+  /**
+   * Hover card for a claim, in the existing panel: sigma 4.0.6 label attachments hang on node labels only, so an edge has none.
+   * On leave the panel is drawn again from the current state, so a polity panel still loading underneath is not lost.
+   * Skipped while focus is in the panel, so a keyboard reader never loses it.
+   */
+  let held = null;
+  function renderCard(c) {
+    if (!c) {
+      if (!held) return;
+      const { hidden, pid } = held;
+      held = null;
+      if (state.claim && claimsById.has(state.claim)) openClaim(claimsById.get(state.claim));
+      else if (state.pair && pairs.has(state.pair)) openPair(state.pair);
+      else if (!hidden && pid && P.has(pid)) polityPanel(pid);
+      else { panel.hidden = true; panel.dataset.pid = ''; dock(); }
+      return;
+    }
+    if (panel.contains(document.activeElement)) return;
+    if (!held) held = { hidden: panel.hidden, pid: panel.dataset.pid || '' };
+    panel.innerHTML = `<h2>Decided claim</h2>${kv('heir', esc(c.heir_name))}${claimCore(c)}`;
+    panel.dataset.pid = '';
+    panel.hidden = false;
+    dock();
+  }
+
+  /** Year, mode and "because": the hover card and the first lines of the claim panel, one vocabulary. */
+  function claimCore(c) {
+    return kv('year', Number.isInteger(c.transfer_year) ? esc(formatYear(c.transfer_year)) : 'not recorded')
+      + kv('mode', `<span style="color:${MODE[c.transfer_mode] || 'inherit'}">${esc(transferModeText(c))}</span>`)
+      + kv('because', esc(becauseText(c)));
+  }
+
   function openClaim(c) { state.claim = c.id; state.pair = null; show(claimPanel(c)); panel.dataset.pid = ''; renderer.refresh(); }
 
-  function show(html) { panel.innerHTML = closeBtn + html; panel.hidden = false; dock(); }
+  function show(html) { held = null; panel.innerHTML = closeBtn + html; panel.hidden = false; dock(); }
 
-  function closePanel() { state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); }
+  function closePanel() { held = null; state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); }
 
   /** On phone the panel docks just above the legend, which keeps the mode colours keyed. */
   function dock() {
@@ -336,10 +414,8 @@
     const lines = [
       kv('from', link(c.source_id, c.source_name)),
       kv('to', link(c.heir_polity_id, c.heir_name)),
-      kv('year', Number.isInteger(c.transfer_year) ? esc(formatYear(c.transfer_year)) : 'not recorded'),
-      kv('mode', `<span style="color:${MODE[c.transfer_mode] || 'inherit'}">${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))}</span>`),
+      claimCore(c),
       kv('kind', esc(humanize(c.topology || '').toLowerCase())),
-      kv('by', esc(humanize(c.mechanism || '').toLowerCase())),
     ];
     if (c.exclusivity) lines.push(kv('exclusivity', esc(c.exclusivity)));
     if (c.temporal_gap_years > 0) lines.push(kv('gap', `${c.temporal_gap_years} years`));
@@ -390,11 +466,9 @@
 
   // ── State, URL, controls ───────────────────────────────────────────────────
 
+  /** The view's default (no polity, no candidates) is left out of the address (presentation.md rule 7). */
   function syncUrl() {
-    const url = new URL(location.href);
-    if (chosenId) url.searchParams.set('id', chosenId); else url.searchParams.delete('id');
-    if (evidence === 'none') url.searchParams.delete('evidence'); else url.searchParams.set('evidence', evidence);
-    history.replaceState(null, '', url);
+    writeUrlState({ id: chosenId, evidence: evidence === 'none' ? null : evidence });
   }
 
   /** Candidate rows for the current view, as {a, b, row}. Empty unless the reader asked. */
@@ -425,11 +499,13 @@
     const n = pairs.size;
     $('count').innerHTML = `${drawn.length} decided claims` + (evidence !== 'none' && (evidence === 'all' || chosenId) ? ` · <span class="pn">${n.toLocaleString('en')} candidates</span>` : '');
     const items = [];
-    if (chosenId) items.push([STAR.chosen, 'dot glow', 'chosen polity']);
     const modes = new Set(drawn.map(c => c.transfer_mode));
     for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
     if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
+    if (open.size) items.push([PENCIL.near, 'ring', 'no decided claim']);
     items.push([STAR.plain, 'dot', 'polity start year']);
+    // At most 6 legend items (views/README.md); the chosen star also carries its name in gold, so its item gives way first.
+    if (chosenId && items.length < 6) items.unshift([STAR.chosen, 'dot glow', 'chosen polity']);
     $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
     dock();
   }
@@ -537,7 +613,7 @@
     state.pair = null;
     syncUrl();
     await refreshEvidence();
-    if (chosenId) focus(true);
+    // Positions are placed once (build) and the camera holds still, so toggling candidates never moves a star; Fit reframes.
   }
 
   /**
@@ -635,6 +711,8 @@
     // Only claims between two polities are drawn; a claim on an idea or a people has no star to start from.
     drawn = claims.filter(c => c.source_type === 'polity' && P.has(c.source_id) && P.has(c.heir_polity_id));
     claimIds = new Set(drawn.flatMap(c => [c.source_id, c.heir_polity_id]));
+    // Every party to any decided claim, drawn or not: none of them is an open question (#119).
+    decidedIds = new Set(claims.flatMap(c => [c.source_id, c.heir_polity_id]));
     const backward = drawn.filter(c => P.get(c.source_id).start > P.get(c.heir_polity_id).start).length;
     standing = [
       listed > polities.length && `${listed - polities.length} polities not drawn: no start year.`,
