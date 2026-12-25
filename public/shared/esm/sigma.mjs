@@ -6,6 +6,6 @@
 import Sigma from './sigma-global.mjs';
 export default Sigma;
 export { Sigma };
-export const { Camera, DEFAULT_CAMERA_STATE, MouseCaptor, TouchCaptor } = Sigma;
+export const { Camera, DEFAULT_CAMERA_STATE, DEFAULT_STYLES, DEPTHLESS_STYLES, MouseCaptor, SDFAtlasManager, TouchCaptor } = Sigma;
 export const { DEFAULT_DEPTH_LAYERS, DEFAULT_EDGE_DEPTH_LAYERS, DEFAULT_NODE_DEPTH_LAYERS } = Sigma.primitives;
 export const { easings } = Sigma.utils;
