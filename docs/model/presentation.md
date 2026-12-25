@@ -58,6 +58,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: `public/shared/sigma-export.js` (`SigmaExport.downloadPng(renderer, {fileName})`) is the shared PNG export for sigma pages, in place of `@sigma/export-image` (`../frontend/graph-libraries.md`). The image holds the sigma canvases only: SVG axes, legends and HTML panels are left out. No page loads it yet; a view adds the script tag and its own button.
 - 2026-12-26: `/api/graph.json` exports claims and candidates as graphology JSON for Gephi Lite, told apart by edge `kind` (claims directed, candidates undirected); `gephiLiteUrl()` in `site.js` builds the link, which works only for a visitor on the server's machine (`api.md` section 2.4b). No view links it yet.
 - 2026-12-26: URL state keys fixed (rule 7, URL state table) with `readUrlState`, `writeUrlState` and `urlWithState` in `site.js`. Views adopt them in their own commits; until then each page parses its own query string.
 - 2026-12-26: `public/shared/succession-kit.js` added as the one home for `MODE` and `MODE_WORD` (rule 6). `/graph.html`, `/polity/` and `/strata/` still carry their own copies until each view adopts the kit.
