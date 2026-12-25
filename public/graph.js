@@ -120,6 +120,7 @@
 
   // ── Graph ──────────────────────────────────────────────────────────────────
 
+  /** Places every star once, from polities and decided claims only; candidates never enter the layout, so toggling them moves nothing. */
   function build() {
     const { clientWidth: W, clientHeight: H } = $('graph');
     const pos = place(W || 1200, H || 700);
@@ -564,7 +565,7 @@
     state.pair = null;
     syncUrl();
     await refreshEvidence();
-    if (chosenId) focus(true);
+    // Positions are placed once (build) and the camera holds still, so toggling candidates never moves a star; Fit reframes.
   }
 
   /**
