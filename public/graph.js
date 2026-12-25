@@ -15,6 +15,7 @@
     CLOSE_BUTTON: closeBtn, timeX: Xc, timeYear: invXc,
   } = SuccessionKit;
   const STAR = { chosen: '#ffe3a1', ink: '#e4ebf8', near: '#a9b6cf', plain: '#6c7d9f' };
+  const CLAIM_WORD = { handover: 'claim handed over', seizure: 'claim by force', assertion: 'claim declared' };
   const PENCIL = { line: '#4b5b78', near: '#8a99b6', pick: '#c9d4e8' };
 
   const url = readUrlState();
@@ -30,6 +31,7 @@
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
   let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
   let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
+  let legendItems = [];               // [colour, legend class, word] triples the legend was last drawn from; the PNG key repeats them
   let G, renderer;
   const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null };
 
@@ -236,6 +238,8 @@
       nodeReducer: n => nodeStyle(G.getNodeAttributes(n), near),
       edgeReducer: k => edgeStyle(G.getEdgeAttributes(k), arrow.name),
     });
+    // sigma measures its container once, before the header, legend and zoom group settle; follow every later size change (#140).
+    new ResizeObserver(() => { renderer.resize(); renderer.refresh(); }).observe($('graph'));
     renderer.restyle = () => { near = neighbours(); around = aroundChosen(); renderer.refresh(); };
     renderer.near = () => near;
 
@@ -500,12 +504,14 @@
     $('count').innerHTML = `${drawn.length} decided claims` + (evidence !== 'none' && (evidence === 'all' || chosenId) ? ` · <span class="pn">${n.toLocaleString('en')} candidates</span>` : '');
     const items = [];
     const modes = new Set(drawn.map(c => c.transfer_mode));
-    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
+    // The PNG key repeats these items and the header is not in the image, so each ink item says it is a decided claim (3 words at most).
+    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', CLAIM_WORD[m] || 'decided claim']);
     if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
     if (open.size) items.push([PENCIL.near, 'ring', 'no decided claim']);
     items.push([STAR.plain, 'dot', 'polity start year']);
     // At most 6 legend items (views/README.md); the chosen star also carries its name in gold, so its item gives way first.
     if (chosenId && items.length < 6) items.unshift([STAR.chosen, 'dot glow', 'chosen polity']);
+    legendItems = items;
     $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
     dock();
   }
@@ -757,6 +763,10 @@
     });
     $('zoom-in').addEventListener('click', () => renderer.getCamera().zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => renderer.getCamera().zoomOut({ duration: 300 }));
+    // The image holds the stage's canvas and SVG layers, with the legend as its key (api.md 2.11).
+    $('save-png').addEventListener('click', () => SigmaExport.downloadPng(renderer, {
+      fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(legendItems),
+    }));
     $('zoom-fit').addEventListener('click', () => {
       const all = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
       renderer.getCamera().animate(chosenId ? clearOf(chosenId, all) : all, { duration: 400 });
