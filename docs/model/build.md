@@ -51,6 +51,7 @@ Done means `npm test` passes and the `derived/` diff is reviewed.
 | Validator warnings | 1,773 (`npm run validate`) |
 | Warning baseline | 1,773 (`scripts/warning-baseline.json`) |
 | DDL tables | 22 (`grep -ci '^create table' docs/model/erd.sql`) |
+| Doc path drift, a target that is counted and never fails (measured 2026-12-26) | 7 (`npm run validate`, section 12) |
 
 ## Open questions
 
