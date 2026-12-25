@@ -88,6 +88,7 @@ body.galaxy { height: 100vh; overflow: hidden; }
 @media (max-width: 40rem) {
   .panel { top: auto; bottom: .5rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
   .legend { left: .5rem; right: auto; bottom: .8rem; display: flex; flex-wrap: wrap; gap: 0 .6rem; padding: .2rem .45rem; font-size: .72rem; max-width: calc(100% - 9.5rem); }
+  .stage:has(#png:not([hidden])) .legend { max-width: calc(100% - 12rem); }
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i { width: 14px; }
   .bar h1 { flex-basis: 100%; font-size: 1.25rem; }

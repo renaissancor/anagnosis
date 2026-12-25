@@ -250,6 +250,12 @@
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
     $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
+    // The image holds sigma's canvas only: the land (#map) and the names (#overlay) sit outside its container.
+    if (window.SigmaExport) {
+      $('png').hidden = false;
+      $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: 'territories' })
+        .catch(err => { console.error(err); say('The PNG could not be made.'); }));
+    }
 
     const pick = id => {
       state.pinned = id; state.link = null; opener = null; refresh();
