@@ -42,7 +42,7 @@
     const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/shared/vendor/sigma-4.1/maplibre-gl.css' });
     const cssReady = new Promise(done => { css.onload = css.onerror = done; });
     document.head.appendChild(css);
-    const [{ default: bindMaplibreLayer }] = await Promise.all([import('@sigma/layer-maplibre'), cssReady]);
+    const [{ default: bindMaplibreLayer, graphToLatlng }] = await Promise.all([import('@sigma/layer-maplibre'), cssReady]);
 
     const P = new Map(polities.map(p => [p.id, p]));
     const nameOf = id => P.get(id)?.name || humanize(id);
@@ -114,8 +114,8 @@
       nodeReducer: n => nodeStyle(G.getNodeAttributes(n)),
       edgeReducer: k => edgeStyle(k),
     });
-    // The layer owns the frame: Mercator x and y, bbox [0, 1], no stage padding, pan bounds and the zoom-out limit.
-    // Local style only; without it the layer fetches a third-party demo server.
+    // The layer sets Mercator x and y, bbox [0, 1] and no stage padding; the pan and zoom-out limits it sets are
+    // narrowed just below. Local style only; without it the layer fetches a third-party demo server.
     // One world, no copies: a copy would show land without its stars, read as "no zones here".
     const layer = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
     // Without copies MapLibre never shows past the world's edges or zooms out past its width, so sigma's camera keeps
@@ -123,7 +123,20 @@
     renderer.setSetting('cameraPanBoundaries', { boundaries: { x: [0, 1], y: [0, 1] } });
     const oneWorld = () => { const { width: W, height: H } = renderer.getDimensions(); renderer.setSetting('maxCameraRatio', Math.min(W, H) / Math.max(W, H)); };
     oneWorld();
-    layer.map.once('load', () => renderer.on('resize', oneWorld)); // after the layer's own resize handler
+    // The layer moves the map only when sigma's camera changes after the map has loaded, so a frame set before the load,
+    // or a resize that keeps the camera, would leave the land where it was. This puts the map under sigma's view now.
+    function syncMap() {
+      const { width: W, height: H } = renderer.getDimensions();
+      const sw = graphToLatlng(renderer.viewportToGraph({ x: 0, y: H }, { padding: 0 }));
+      const ne = graphToLatlng(renderer.viewportToGraph({ x: W, y: 0 }, { padding: 0 }));
+      layer.map.resize();
+      layer.map.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], { duration: 0 });
+    }
+    layer.map.once('load', () => {
+      syncMap();
+      // After the layer's own resize handler; the next frame, once sigma has its new size.
+      renderer.on('resize', () => { oneWorld(); requestAnimationFrame(syncMap); });
+    });
     const refresh = () => { renderer.refresh(); paintPanel(); };
     const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
 
