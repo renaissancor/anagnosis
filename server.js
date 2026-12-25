@@ -117,6 +117,58 @@ app.get('/api/succession', (req, res) => {
   res.json(db.successions || []);
 });
 
+// ── API: Graph export (graphology JSON, for Gephi Lite) ─────
+// Claims and candidates in one mixed graph, told apart by the edge attribute `kind`
+// (api.md section 2.4b). A claim is a directed edge source → heir; a candidate is undirected,
+// one edge per polity pair, because its from/to is ordering, not flow (graph.md).
+
+function buildGraphExport() {
+  const nodes = (db.polities || []).map(p => ({
+    key: p.id,
+    attributes: { label: p.name, start: p.start, end: p.end ?? null },
+  }));
+  const edges = [];
+  const skippedClaims = [];
+  for (const c of db.inheritanceClaims || []) {
+    if (c.source_type !== 'polity' || !polityById[c.source_id] || !polityById[c.heir_polity_id]) {
+      skippedClaims.push(c.id);
+      continue;
+    }
+    edges.push({
+      key: `claim:${c.id}`,
+      source: c.source_id,
+      target: c.heir_polity_id,
+      attributes: { kind: 'claim', transfer_year: c.transfer_year ?? null, transfer_mode: c.transfer_mode || null },
+    });
+  }
+  const pairs = new Set();
+  for (const s of db.successions || []) {
+    if (!polityById[s.from] || !polityById[s.to] || s.from === s.to) continue;
+    const [a, b] = [s.from, s.to].sort();
+    const key = `candidate:${a}|${b}`;
+    if (pairs.has(key)) continue;
+    pairs.add(key);
+    edges.push({ key, source: a, target: b, undirected: true, attributes: { kind: 'candidate' } });
+  }
+  return {
+    attributes: {
+      name: 'Anagnosis: polity succession',
+      kinds: 'claim = decided succession, directed source to heir; candidate = computed by a script, undirected, never decided',
+      claims_not_drawn: skippedClaims,
+    },
+    options: { type: 'mixed', multi: true, allowSelfLoops: false },
+    nodes,
+    edges,
+  };
+}
+const graphExport = buildGraphExport();
+
+app.get('/api/graph.json', (req, res) => {
+  // Gephi Lite fetches the file from its own origin; this route only, not the site.
+  res.set('Access-Control-Allow-Origin', 'https://lite.gephi.org');
+  res.json(graphExport);
+});
+
 // ── API: Territory ───────────────────────────────────────────
 
 app.get('/api/territory', (req, res) => {

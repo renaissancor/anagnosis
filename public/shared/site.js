@@ -204,6 +204,16 @@ function urlWithState(path, keys) {
   return url.origin === location.origin ? url.pathname + url.search + url.hash : url.href;
 }
 
+/**
+ * A Gephi Lite link that opens this server's graph export (api.md section 2.4b).
+ * Gephi Lite fetches the file from the visitor's browser, and the server binds 127.0.0.1,
+ * so the link works only for a visitor on the same machine.
+ */
+const GEPHI_LITE = 'https://lite.gephi.org/v1.1.2/';
+function gephiLiteUrl(path = '/api/graph.json') {
+  return `${GEPHI_LITE}?file=${encodeURIComponent(new URL(path, location.origin).href)}`;
+}
+
 /** The site nav carries `year` only; `id` names a different kind of entity on each view. */
 function refreshNavLinks() {
   for (const a of document.querySelectorAll('.site-nav a[data-base]')) a.setAttribute('href', urlWithState(a.dataset.base, ['year']));
