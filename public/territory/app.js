@@ -38,9 +38,11 @@
     try {
       [territories, polities] = await Promise.all([cachedFetch('/api/territory'), cachedFetch('/api/polity')]);
     } catch { renderLoadError(status, 'The list of territories'); return; }
-    // Fetched only on the index, so the timeline page never loads MapLibre.
-    const [{ default: bindMaplibreLayer }, { getCameraStateToFitViewportToNodes }] =
-      await Promise.all([import('@sigma/layer-maplibre'), import('@sigma/utils')]);
+    // Fetched only on the index, so the timeline page never loads MapLibre or its stylesheet.
+    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/shared/vendor/sigma-4.1/maplibre-gl.css' });
+    const cssReady = new Promise(done => { css.onload = css.onerror = done; });
+    document.head.appendChild(css);
+    const [{ default: bindMaplibreLayer }] = await Promise.all([import('@sigma/layer-maplibre'), cssReady]);
 
     const P = new Map(polities.map(p => [p.id, p]));
     const nameOf = id => P.get(id)?.name || humanize(id);
@@ -114,12 +116,32 @@
     });
     // The layer owns the frame: Mercator x and y, bbox [0, 1], no stage padding, pan bounds and the zoom-out limit.
     // Local style only; without it the layer fetches a third-party demo server.
-    bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false } });
+    // One world, no copies: a copy would show land without its stars, read as "no zones here".
+    const layer = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
+    // Without copies MapLibre never shows past the world's edges or zooms out past its width, so sigma's camera keeps
+    // to the same world, or the stars would slide off their land. The layer only limits zooming out to the height.
+    renderer.setSetting('cameraPanBoundaries', { boundaries: { x: [0, 1], y: [0, 1] } });
+    const oneWorld = () => { const { width: W, height: H } = renderer.getDimensions(); renderer.setSetting('maxCameraRatio', Math.min(W, H) / Math.max(W, H)); };
+    oneWorld();
+    layer.map.once('load', () => renderer.on('resize', oneWorld)); // after the layer's own resize handler
     const refresh = () => { renderer.refresh(); paintPanel(); };
+    const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
+
+    // The frame that holds every star with a margin for names; the zoom-out limit may still crop it on phone.
+    const cam = renderer.getCamera();
+    function starFrame() {
+      const { width: W, height: H } = renderer.getDimensions(), mx = 56, my = 28;
+      const ps = drawn.map(t => at(t.id)), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const f = Math.min((W - 2 * mx) / Math.max(1, x1 - x0), (H - 2 * my) / Math.max(1, y1 - y0));
+      const c = renderer.viewportToFramedGraph({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+      const ratio = Math.min(renderer.getSetting('maxCameraRatio') ?? Infinity, cam.getState().ratio / f);
+      return { x: c.x, y: c.y, ratio };
+    }
+    cam.setState(starFrame());
 
     // ── Labels: redrawn after every render, settled in the next frame ──
     const over = $('overlay');
-    const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
 
     /** Screen boxes labels must stay clear of: legend, panel, zoom buttons, status and the keyboard list. */
     function occluders() {
@@ -135,9 +157,10 @@
       const act = active(), pickedLink = state.link ? links.get(state.link) : null;
       const rank = t => (t.id === act ? 3e6 : 0) + (pickedLink && (pickedLink.a === t.id || pickedLink.b === t.id) ? 2e6 : 0)
         + (act && near.get(act).has(t.id) ? 1e6 : 0) + holders.get(t.id).length;
-      const placed = occluders();
-      // Stars are obstacles too, so no label runs over one.
-      for (const t of drawn) { const p = at(t.id), r = radius(t.id) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }); }
+      const placed = occluders(), panels = placed.length;
+      // Stars are obstacles too, so no label runs over one; the star in hand (pinned, hovered or a picked link's end)
+      // may cover a neighbour star when nothing else fits, so it is always named.
+      for (const t of drawn) { const p = at(t.id), r = radius(t.id) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r, star: t.id }); }
       for (const t of [...drawn].sort((a, b) => rank(b) - rank(a))) {
         const on = t.id === act, close = act && near.get(act).has(t.id);
         const end = pickedLink && (pickedLink.a === t.id || pickedLink.b === t.id);
@@ -146,7 +169,10 @@
         if (p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) continue;
         const name = placeName(t.id), size = on || end ? 13 : 12, weight = on || end ? 500 : 400, w = tw(name, size, weight);
         const tries = [{ x: p.x + r + 4, y: p.y - size / 2 - 1 }, { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 }, { x: p.x - w / 2, y: p.y - r - size - 3 }, { x: p.x - w / 2, y: p.y + r + 2 }];
-        const box = tries.map(b => ({ ...b, w, h: size + 2 })).find(b => b.x >= 2 && b.x + b.w <= W - 2 && !placed.some(o => hit(o, b)));
+        const fits = (b, ok) => b.x >= 2 && b.x + b.w <= W - 2 && !placed.some((o, i) => hit(o, b) && !ok(o, i));
+        const boxes = tries.map(b => ({ ...b, w, h: size + 2 }));
+        const box = boxes.find(b => fits(b, o => o.star === t.id))
+          || ((on || end) && boxes.find(b => fits(b, (o, i) => i >= panels && o.star)));
         if (!box) continue;
         placed.push(box);
         el('text', { x: box.x, y: box.y + size - 1, 'font-size': size, 'font-weight': weight, 'font-family': FONT,
@@ -216,12 +242,13 @@
     // The first click on a star pins it and dims every zone but it and those sharing a holder with it; a click on the
     // pinned star opens its timeline, as the panel link does. A double click is two clicks, so it opens it too.
     renderer.on('clickNode', ({ node }) => {
+      clearPngFail();
       const id = G.getNodeAttribute(node, 'of');
       if (state.pinned === id) { location.href = timeline(id); return; }
       state.pinned = id; state.link = null; opener = null; refresh();
     });
     renderer.on('doubleClickNode', e => e.preventSigmaDefault?.());
-    renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
+    renderer.on('clickEdge', ({ edge }) => { clearPngFail(); state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
     renderer.on('clickStage', () => { clearPngFail(); state.pinned = null; state.link = null; opener = null; refresh(); });
 
     /** Closes the pinned panel; focus returns to the opener if it was in the panel or nowhere. */
@@ -235,11 +262,10 @@
     panel.addEventListener('click', e => { if (e.target.closest('[data-close]')) shut(); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) shut(); });
 
-    const cam = renderer.getCamera();
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
     // Fit frames every star, as the first frame does; on phone the zoom-out limit may still crop the world's width.
-    $('zoom-fit').addEventListener('click', () => cam.animate(getCameraStateToFitViewportToNodes(renderer, G.nodes()), { duration: 400 }));
+    $('zoom-fit').addEventListener('click', () => cam.animate(starFrame(), { duration: 400 }));
     // The image holds the stars and links: the MapLibre canvas comes out blank (no preserved buffer), and the names
     // (#overlay) sit outside sigma's container.
     if (window.SigmaExport) {
