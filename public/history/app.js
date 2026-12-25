@@ -3,7 +3,8 @@
  * Lanes are the panel's columns; rows run downward in the panel's own order, grouped into its eras.
  * Rows carry no years, so the vertical axis is ordinal: a taller box means more panel rows, not a longer span.
  * Each box is one panel entry, placed exactly where the panel puts it (span, rowspan, stack, split).
- * The panel list comes from /api/panel, and ?panel=<region>/<name> names the one shown.
+ * The panel list comes from /api/panel, and ?panel=<region>/<name> names the one shown: read with readUrlState(),
+ * written with history.pushState so Back and Forward step through panels; other query keys are kept (history.md rule 3).
  * A box is a polity entry only when its polity id has an entry in /api/polity (api.md 2.9).
  * Reads only /api/* routes.
  */
@@ -15,10 +16,12 @@
   const GROUP_OF_REGION = { central_asia: 'Central Asia & Persia', persia_central_asia: 'Central Asia & Persia' };
   const GROUP_OF_PANEL = { 'middle_east/morocco': 'North Africa' };
 
+  // People and label colours come from the galaxy palette in reading-room.css (presentation.md rule 5).
+  const css = name => getComputedStyle(document.body).getPropertyValue(name).trim();
   const KIND = {
     entry:  { stroke: '#8fd3ff', fill: 'rgba(143,211,255,.18)', text: '#eef8ff', glow: true },
-    people: { stroke: '#d8b98a', fill: 'rgba(216,185,138,.13)', text: '#f0dfc4', glow: false },
-    label:  { stroke: 'none', fill: 'rgba(131,150,186,.10)', text: '#a3afc6', glow: false },
+    people: { stroke: css('--people'), fill: css('--people-fill'), text: css('--people-text'), glow: false },
+    label:  { stroke: 'none', fill: css('--label-faint-fill'), text: css('--label-faint'), glow: false },
   };
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
   const NS = 'http://www.w3.org/2000/svg';
@@ -57,7 +60,13 @@
     panels = list;
     polities = new Map(pols.map(p => [p.id, p]));
     picker.innerHTML = pickerHtml(panels);
-    picker.addEventListener('change', () => { history.pushState(null, '', `/history/?panel=${picker.value}`); show(); });
+    picker.addEventListener('change', () => {
+      // Only `panel` changes; any other query key stays. Slashes are left readable in the address.
+      const q = new URLSearchParams(location.search);
+      q.set('panel', picker.value);
+      history.pushState(null, '', `/history/?${q.toString().replace(/%2F/gi, '/')}`);
+      show();
+    });
     addEventListener('popstate', show);
     notesBtn.addEventListener('click', () => { sel.notes = !sel.notes; sel.pinned = null; opener = sel.notes ? notesBtn : null; paintPanel(); draw();
       if (sel.notes) panelBox.querySelector('[data-close]')?.focus({ preventScroll: true });

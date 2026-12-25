@@ -24,12 +24,14 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 500, `index.html` 36, `history.css` 74 (`wc -l`) |
+| Lines | `app.js` 509, `index.html` 36, `history.css` 71 (`wc -l`) |
 | Library | SVG only |
+| Palette | `reading-room.css` `body.galaxy`; `KIND.people` and `KIND.label` read `--people`, `--people-fill`, `--people-text`, `--label-faint`, `--label-faint-fill` (`app.js` `css()`); `KIND.entry` stays literal |
+| Picker write | pushState sets `panel` on the current query, so other keys (for example `year`) stay |
 
 ## Queued
 
-TODO rows: #95 (shared palette: ui-kit first, then this view; checked 2026-12-26, `reading-room.css` has a dark palette but no shared galaxy palette yet, so `history.css` lines 3–6 and `app.js` `KIND` stay). The rows themselves live in [`../../TODO.md`](../../TODO.md).
+None for this view (#95 view part done 2026-12-26). The rows live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
@@ -42,3 +44,4 @@ None recorded yet.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
 - 2026-12-26: rule 3 written down (it records existing behaviour, as presentation.md rule 7 asks); `panel` now read through `readUrlState()`, still written with pushState.
 - 2026-12-26 (#95): palette left in place; no shared galaxy palette exists to use (reading-room.css has only its dark palette). Requested from `ui-kit`.
+- 2026-12-26 (#95 done): `history.css` drops its galaxy variables and uses `reading-room.css` `body.galaxy` (backdrop now `--glow` to `--paper`); `KIND.people` and `KIND.label` read their colours from it. Screenshots at 1440 and 390 are byte-identical before and after. The picker's pushState now keeps other query keys; Back and Forward still step through panels.
