@@ -3,7 +3,8 @@
  * Every polity is a star at its start year; x is time and runs left to right, y only keeps stars apart.
  * Decided claims (/api/claim) are glowing arrows, source → heir, coloured by transfer mode.
  * Computed candidates are added only on request, as faint undirected pencil lines; they never take the claim glyph.
- * A click on a star chooses it and dims all but its 1–2 step decided-claim neighbourhood; the page does not navigate.
+ * A click on a star chooses it and dims all but its 1–2 step decided-claim neighbourhood; with candidates on, its own
+ * candidate pairs also stay lit. The page does not navigate.
  * URL: ?id=<polity> chooses a polity; &evidence=chosen|all adds candidates. Reads only /api/* routes (api.md).
  */
 (function () {
@@ -25,7 +26,7 @@
   const status = $('graph-status'), panel = $('panel'), choice = $('polity-choice');
   const link = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
 
-  let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set();
+  let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set(), decidedIds = new Set();
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
   let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
   let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
@@ -151,7 +152,8 @@
       pairs.get(k).rows.push(r.row);
     }
     for (const [k, pr] of pairs) G.addDirectedEdgeWithKey('k:' + k, pr.a, pr.b, { kind: 'cand', pair: k });
-    open = new Set([...pairs.values()].flatMap(pr => [pr.a, pr.b]).filter(id => !claimIds.has(id)));
+    // Only under `chosen`: under `all` nearly every polity has candidates and no claim, and the ring would mark them all.
+    open = evidence === 'chosen' ? new Set([...pairs.values()].flatMap(pr => [pr.a, pr.b]).filter(id => !decidedIds.has(id))) : new Set();
   }
 
   const neighbours = () => {
@@ -293,7 +295,7 @@
       }
       // An open question: a polity in a drawn candidate pair and in no decided claim. One pencil ring, the same for every such polity,
       // set behind the stars; it ranks nothing and comes only with the candidates.
-      const RING = 10, ringOpacity = evidence === 'all' ? 0.45 : 0.7;   // fainter when every pair is drawn; within one view every ring is alike
+      const RING = 10, ringOpacity = 0.7;
       for (const id of open) {
         const a = G.getNodeAttributes(id), p = vp(a.x, a.y);
         if (p.x < -RING || p.x > W + RING || p.y < -RING || p.y > H + RING) continue;
@@ -364,16 +366,23 @@
 
   /**
    * Hover card for a claim, in the existing panel: sigma 4.0.6 label attachments hang on node labels only, so an edge has none.
-   * What the panel held is put back on leave. Skipped while focus is in the panel, so a keyboard reader never loses it.
+   * On leave the panel is drawn again from the current state, so a polity panel still loading underneath is not lost.
+   * Skipped while focus is in the panel, so a keyboard reader never loses it.
    */
   let held = null;
   function renderCard(c) {
     if (!c) {
-      if (held) { panel.innerHTML = held.html; panel.hidden = held.hidden; panel.dataset.pid = held.pid; held = null; dock(); }
+      if (!held) return;
+      const { hidden, pid } = held;
+      held = null;
+      if (state.claim && claimsById.has(state.claim)) openClaim(claimsById.get(state.claim));
+      else if (state.pair && pairs.has(state.pair)) openPair(state.pair);
+      else if (!hidden && pid && P.has(pid)) polityPanel(pid);
+      else { panel.hidden = true; panel.dataset.pid = ''; dock(); }
       return;
     }
     if (panel.contains(document.activeElement)) return;
-    if (!held) held = { html: panel.innerHTML, hidden: panel.hidden, pid: panel.dataset.pid || '' };
+    if (!held) held = { hidden: panel.hidden, pid: panel.dataset.pid || '' };
     panel.innerHTML = `<h2>Decided claim</h2>${kv('heir', esc(c.heir_name))}${claimCore(c)}`;
     panel.dataset.pid = '';
     panel.hidden = false;
@@ -702,6 +711,8 @@
     // Only claims between two polities are drawn; a claim on an idea or a people has no star to start from.
     drawn = claims.filter(c => c.source_type === 'polity' && P.has(c.source_id) && P.has(c.heir_polity_id));
     claimIds = new Set(drawn.flatMap(c => [c.source_id, c.heir_polity_id]));
+    // Every party to any decided claim, drawn or not: none of them is an open question (#119).
+    decidedIds = new Set(claims.flatMap(c => [c.source_id, c.heir_polity_id]));
     const backward = drawn.filter(c => P.get(c.source_id).start > P.get(c.heir_polity_id).start).length;
     standing = [
       listed > polities.length && `${listed - polities.length} polities not drawn: no start year.`,

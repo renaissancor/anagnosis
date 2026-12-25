@@ -12,8 +12,8 @@ Routes, as defined in [`../../model/api.md`](../../model/api.md): `/api/claim`, 
 
 ## Rules
 
-1. `?id=<polity>` chooses a polity; `&evidence=chosen|all` adds candidates (`public/graph.js:6`).
-2. Candidates appear only on request, as faint undirected pencil lines, one per pair (`public/graph.js:5`, `:134`).
+1. `?id=<polity>` chooses a polity; `&evidence=chosen|all` adds candidates (`public/graph.js:8`).
+2. Candidates appear only on request, as faint undirected pencil lines, one per pair (`public/graph.js:5`, `:145`).
 3. Decided claims are glowing arrows coloured by transfer mode, with a tick at the transfer year (loop, 2026-12-08).
 4. The chosen polity and its claim partners are never covered by the panel or a name (loop round 15).
 
@@ -25,7 +25,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `graph.js` 749, `graph.html` 50, `graph-view.css` 100 (`wc -l`) |
+| Lines | `graph.js` 760, `graph.html` 50, `graph-view.css` 100 (`wc -l`) |
 | Pairs with more than one decided claim | 0 of 14 claims (`/api/claim`), so no arc shows today |
 | sigma instances | 1 (`grep -c "new Sigma" public/graph.js`) |
 
@@ -35,9 +35,6 @@ TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, 
 
 ## Open questions
 
-- Rule 1 and 2 cite `public/graph.js:6`, `:5` and `:134`; the lines moved (URL note is now line 7, `setCandidates` line 144). The rule text is the owner's to change.
-- #117: the lit neighbourhood follows claims two steps out, and candidates one step (the chosen polity's own pairs). Should candidates also go two steps under `all`? Two steps would light most of the map.
-- #119: under `all` almost every polity has candidates and no claim, so nearly every star carries the ring. That is what the data says; the owner may prefer the ring only under `chosen`.
 - On a phone a tapped star is kept clear of the panel, but its claim partners can sit under it (rule 4); the click only pans the least distance for the star itself. Unchanged by #117.
 
 ## Decision log
@@ -50,3 +47,4 @@ TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, 
 - 2026-12-26 (#116): star positions were already placed once, from polities and claims only; what moved on a candidate toggle was the camera reframing. The camera now holds still on a toggle; choosing a polity and Fit still frame it.
 - 2026-12-26 (#119): a polity in a drawn candidate pair and in no decided claim gets one dashed pencil ring behind its star, the same for every such polity (fainter under `all`). It is derived from candidates, so it shows only when candidates are on (rule 2). sigma 4.0.6 core has no border layer, so the ring is SVG. The legend keeps 6 items by dropping "chosen polity" first when the ring item is added.
 - 2026-12-26 (#117 view part): a click on a star chooses it (`id` in the URL, no navigation) and dims every star, claim, ring, name and axis tick outside its decided-claim neighbourhood two steps out; with candidates on, its own candidate pairs stay lit too.
+- 2026-12-26 (audit fix, main session): the #119 ring shows only under `evidence=chosen` (under `all` it marked 475 of 478 non-claim polities); its set excludes every party to any decided claim, drawn or not. #117 candidates light one step only (decided). The claim hover card redraws the panel from state on leave. Rule line references updated to `graph.js:8` and `:145` (numbers only).
