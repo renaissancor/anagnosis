@@ -27,8 +27,16 @@
     return e;
   };
   const f = n => n.toFixed(1);
-  // Transfer modes with their own colour (home.css) and arrowhead (index.html).
-  const MODES = new Set(['handover', 'seizure', 'assertion']);
+  // Transfer-mode colours from the shared kit, the one home of the values /polity/, /graph.html and /strata/ use.
+  const { MODE } = window.SuccessionKit;
+  const modeOf = m => (Object.hasOwn(MODE, m) ? m : '');
+  // One arrowhead per mode, beside #ink-head in the page's defs; the key's three strokes take the same colours.
+  const defs = document.getElementById('ink-head').parentNode;
+  for (const m in MODE) {
+    const head = add(defs, 'marker', { id: `head-${m}`, viewBox: '0 0 6 6', refX: 5, refY: 3, markerWidth: 5, markerHeight: 5, orient: 'auto' });
+    add(head, 'path', { d: 'M0 0L6 3L0 6z', fill: MODE[m] });
+  }
+  document.querySelectorAll('.key [data-mode]').forEach(e => { if (modeOf(e.dataset.mode)) e.style.stroke = MODE[e.dataset.mode]; });
 
   /** Greedy interval packing: each [a, b] goes in the first lane free by then. */
   function lanes(spans, gap) {
@@ -76,8 +84,9 @@
     for (const c of drawn) {
       const a = pos.get(c.source_id), b = pos.get(c.heir_polity_id);
       // Coloured by transfer mode, as on /graph.html; an unknown mode stays plain ink.
-      const mode = MODES.has(c.transfer_mode) ? c.transfer_mode : '';
-      const attrs = { d: `M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}`, class: mode ? `ink m-${mode}` : 'ink' };
+      const mode = modeOf(c.transfer_mode);
+      const attrs = { d: `M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}`, class: 'ink' };
+      if (mode) attrs.style = `stroke:${MODE[mode]}`;
       // As on /graph.html: no arrowhead when the heir starts before its source, so the head never claims a direction in time.
       if (byId.get(c.source_id).start <= byId.get(c.heir_polity_id).start) attrs['marker-end'] = `url(#${mode ? `head-${mode}` : 'ink-head'})`;
       add(svg, 'path', attrs);
