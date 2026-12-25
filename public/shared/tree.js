@@ -307,7 +307,7 @@ async function renderTaxonomyPage(config) {
   $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
   $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
   // api.md 2.11: the image holds sigma's dots and lines, the glow canvas and the names; the key repeats the HTML legend below them.
-  // With a name pinned, 'pinned' and 'dimmed' replace 'more polities' on screen and in the image, so the key stays at 6.
+  // With a name pinned, 'pinned' and 'dimmed' replace 'more polities' on screen and in the image: 5 items unpinned, 6 pinned.
   const legendRows = () => [['dot dim', 'no polity', { label: 'no polity', color: '#56647e', kind: 'dot', size: 2 }],
     ['dot', 'polities here', { label: 'polities here', color: '#8fd3ff', kind: 'dot' }],
     ...(state.pinned
