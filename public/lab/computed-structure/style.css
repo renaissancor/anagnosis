@@ -1,0 +1,37 @@
+/* Night palette as /graph.html and /lab/claim-histogram/ set on body.galaxy; fonts from /shared/reading-room.css. */
+body.galaxy {
+  color-scheme: dark;
+  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
+  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a;
+  height: 100vh; min-height: 0; overflow: hidden; background: var(--paper); color: var(--ink);
+  font: 400 15px/1.35 var(--sans); display: flex; flex-direction: column;
+}
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px var(--gutter); border-bottom: 1px solid var(--rule); }
+header h1 { margin: 0; font: 700 1.35rem/1.2 var(--serif); color: var(--ink); }
+.tag { font: 500 .7rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: #ffcf6e; border: 1px solid #ffcf6e88; border-radius: 3px; padding: 2px 5px; vertical-align: middle; }
+#variants { margin-left: auto; display: flex; gap: 6px; }
+#variants button { font: inherit; font-size: .9rem; background: var(--paper-raised); color: var(--ink-soft); border: 1px solid var(--field-edge); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+#variants button[aria-pressed="true"] { background: var(--pencil); color: var(--paper); border-color: var(--pencil); }
+.stage { position: relative; flex: 1; min-height: 0; background: radial-gradient(ellipse at center, #101828 0%, #070a10 72%); }
+#graph { position: absolute; inset: 0; }
+#panel { position: absolute; top: 10px; right: 12px; max-width: 300px; padding: 6px 10px; background: #0d1320ee; border: 1px solid #2a3547; border-radius: 4px; font-size: 13px; }
+#panel p { margin: 1px 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#panel b { color: var(--pencil); font-weight: 400; }
+#panel button { margin-top: 4px; font: inherit; font-size: .85rem; background: var(--paper-raised); color: var(--ink); border: 1px solid var(--field-edge); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+#legend { position: absolute; left: 12px; bottom: 10px; padding: 6px 10px; background: #0d1320cc; border: 1px solid #2a3547; border-radius: 4px; font-size: 12.5px; color: #aab3c2; }
+#legend > div { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+#legend > div[hidden] { display: none; }
+i.ink { display: inline-block; width: 24px; height: 3px; background: var(--c); box-shadow: 0 0 6px var(--c); position: relative; }
+i.ink::after { content: ""; position: absolute; right: -5px; top: -3px; border-left: 6px solid var(--c); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+i.pencil { display: inline-block; width: 24px; height: 1px; background: #8a99b6; opacity: .8; }
+i.gap { display: inline-block; width: 24px; height: 0; border-top: 2px solid #e8edf7; }
+i.groups { display: inline-block; width: 24px; height: 7px; background: radial-gradient(circle, #e0c068 3px, transparent 3.5px) 0 0 / 8px 7px no-repeat, radial-gradient(circle, #6fb7e8 3px, transparent 3.5px) 8px 0 / 8px 7px no-repeat, radial-gradient(circle, #e58fb8 3px, transparent 3.5px) 16px 0 / 8px 7px no-repeat; }
+i.sizes { display: inline-block; width: 24px; height: 12px; background: radial-gradient(circle, #c9d3e6 2px, transparent 2.5px) 0 50% / 8px 12px no-repeat, radial-gradient(circle, #c9d3e6 5.5px, transparent 6px) 10px 50% / 14px 12px no-repeat; }
+@media (max-width: 40rem) {
+  header h1 { font-size: 1.1rem; }
+  #variants { margin-left: 0; width: 100%; }
+  #variants button { flex: 1; font-size: .82rem; padding: 3px 4px; }
+  #legend { left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 4px 8px; font-size: 12px; }
+  #legend > div { margin: 0; }
+  #panel { top: 6px; right: 6px; max-width: 75%; font-size: 12.5px; }
+}
