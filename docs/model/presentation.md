@@ -31,13 +31,13 @@ Data fixes go to a curator. A need the routes do not meet becomes a change to `a
 | Key | Means | Values | Used by |
 |---|---|---|---|
 | `id` | the entity the page is about | its id: a polity on `/polity/`, `/graph.html`, `/strata/`; a territory on `/territory/`; a row on the taxonomy trees | all of these |
-| `year` | the chosen year | safe integer, BCE negative; anything else reads as none | `/strata/`, `/territory/` |
+| `year` | the chosen year | nonzero safe integer, BCE negative, CE positive; there is no year 0, so `0` reads as none, as does anything else | `/strata/`, `/territory/`; the site nav carries it to every page |
 | `evidence` | which computed candidates are drawn | `chosen`, `all`; absent is none | `/graph.html` |
 | `view` | a named camera or layout | the page's own view names; absent is its default | `/strata/` |
 | `range` | the year range shown | `full`; absent is the default range | `/strata/` |
 | `panel` | the history panel shown | panel id | `/history/` |
 
-The site nav (`site.js`) carries `year` only, never `id`. A link to another view carries choices with `urlWithState(path, keys)`. It carries `id` only between views where `id` names the same kind of entity (the three polity views above); `year` and `evidence` may cross any view that reads them.
+The site nav (`site.js`) carries `year` only, never `id`, and to every page; a page that does not read `year` ignores it. A link to another view carries choices with `urlWithState(path, keys)`. It carries `id` only between views where `id` names the same kind of entity (the three polity views above); `year` and `evidence` may cross any view that reads them.
 
 `/strata/` used `polity` for `id`; `readUrlState()` still reads it on every page, and `writeUrlState` drops it when `id` is written.
 
