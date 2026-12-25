@@ -40,7 +40,7 @@ From [sigmajs.org/examples](https://www.sigmajs.org/examples/) (47 examples) and
 
 ## Opting in to sigma 4.1 and a map layer
 
-For a view-builder. Checked headless on 2026-12-26 at 1440 and 390 wide: 56 `/api/territory` zones drawn on the land, the map following sigma's camera, no console errors, no request off the server.
+For a view-builder. Checked headless on 2026-12-26 at 1440 and 390 wide: 56 `/api/territory` zones drawn; 54 fall on the 110m land (caribbean and okinawa on water); the map following sigma's camera, no console errors, no request off the server.
 
 1. Load sigma 4.1 instead of 4.0.6, never both (both set the global `Sigma`). In `<head>`, in this order:
 
@@ -59,7 +59,7 @@ For a view-builder. Checked headless on 2026-12-26 at 1440 and 390 wide: 56 `/ap
 <script src="/shared/vendor/sigma-4.1/sigma.min.js"></script>
 ```
 
-   The import map must be inline and come before any module script. The shims in `public/shared/esm/` re-export the global and throw if the 4.0.6 file was loaded instead.
+   The import map must be inline and come before any module script. The shims in `public/shared/esm/` re-export the global and throw if the 4.0.6 file was loaded instead (4.0.6 has no `Sigma.prototype.setStyles`). `sigma` exports the same names as 4.1.4's `dist/sigma.esm.js`; `sigma/utils` those of its `utils` entry.
 2. Turn the page script that uses the layer into `<script type="module">` (or load it with `type="module"`), then `import bindMaplibreLayer from '@sigma/layer-maplibre'`. `Sigma` stays a global; `import Sigma from 'sigma'` gives the same class.
 3. Give each node `lat` and `lng` (`/api/territory` has `lon`; copy it) and bind the layer with the local style: `bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false } })`. Without `style` the layer fetches a third-party demo server. `land-style.json` draws `ne_110m_land.geojson` (the same file `/strata/` and `/territory/` draw) in `body.galaxy` colours.
 4. The layer owns the camera frame: it overwrites `x` and `y` with Mercator positions in [0, 1], sets a custom bbox of [0, 1], `stagePadding: 0`, no rotation, pan bounds and `maxCameraRatio`. Set `itemSizesReference: 'screen'`, or node sizes are read in those [0, 1] units and fill the screen. Do not call `setCustomBBox` yourself. `layer.clean()` restores the settings.
