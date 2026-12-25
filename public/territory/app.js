@@ -1,7 +1,9 @@
 /**
- * /territory/ index, drawn as a star map with sigma 4 + graphology.
+ * /territory/ index, drawn as a star map with sigma 4.1 + graphology over a MapLibre layer (@sigma/layer-maplibre,
+ * /shared/land-style.json; graph-libraries.md, "Opting in to sigma 4.1 and a map layer").
  * Each territory is a star at its display anchor (lat, lon: a point, not a border; territory.md) over a faint
- * world map that is only a backdrop. Two stars are linked when one polity holds both zones in polity_territory;
+ * Mercator world map that is only a backdrop. A module, loaded after entry.js; the layer is imported only here.
+ * Two stars are linked when one polity holds both zones in polity_territory;
  * the link says nothing about when, and nothing about succession. Star size counts distinct holders.
  * /territory/?id=<id> is drawn by entry.js. Reads only /api/* routes (api.md).
  */
@@ -13,10 +15,12 @@
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
   const NS = 'http://www.w3.org/2000/svg';
   const STAR = '#8fd3ff', LINK = '#5c86a3', LINK_ON = '#cdeeff';
-  const WORLD = { x: [-170, 180], y: [-50, 76] };
 
   const status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
+  // A failed PNG says so until the next export succeeds or the reader clicks the map; other messages stay.
+  const PNG_FAIL = 'The PNG could not be made.';
+  const clearPngFail = () => { if (status.textContent === PNG_FAIL) say(''); };
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
   const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
   // Built when used, so a year in the address rides along to the timeline.
@@ -34,7 +38,11 @@
     try {
       [territories, polities] = await Promise.all([cachedFetch('/api/territory'), cachedFetch('/api/polity')]);
     } catch { renderLoadError(status, 'The list of territories'); return; }
-    const land = await cachedFetch('/shared/vendor/ne_110m_land.geojson').catch(() => null);
+    // Fetched only on the index, so the timeline page never loads MapLibre or its stylesheet.
+    const css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/shared/vendor/sigma-4.1/maplibre-gl.css' });
+    const cssReady = new Promise(done => { css.onload = css.onerror = done; });
+    document.head.appendChild(css);
+    const [{ default: bindMaplibreLayer, graphToLatlng }] = await Promise.all([import('@sigma/layer-maplibre'), cssReady]);
 
     const P = new Map(polities.map(p => [p.id, p]));
     const nameOf = id => P.get(id)?.name || humanize(id);
@@ -62,10 +70,13 @@
     for (const l of links.values()) { near.get(l.a).add(l.b); near.get(l.b).add(l.a); }
 
     const radius = id => 3 + Math.sqrt(holders.get(id).length);
+    // lat and lng feed the map layer, which overwrites x and y with Mercator positions in [0, 1]; the constructor
+    // needs some x and y first, so they start as lon and lat.
     const G = new graphology.UndirectedGraph();
     for (const t of drawn) {
-      G.addNode('h:' + t.id, { kind: 'halo', of: t.id, x: t.lon, y: t.lat });
-      G.addNode(t.id, { kind: 'star', of: t.id, x: t.lon, y: t.lat });
+      const geo = { lat: t.lat, lng: t.lon, x: t.lon, y: t.lat };
+      G.addNode('h:' + t.id, { kind: 'halo', of: t.id, ...geo });
+      G.addNode(t.id, { kind: 'star', of: t.id, ...geo });
     }
     for (const [k, l] of links) G.addEdgeWithKey(k, l.a, l.b, { kind: 'link', ...l });
 
@@ -97,40 +108,53 @@
         edges: { size: { attribute: 'size', defaultValue: 1 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 } },
       },
       settings: {
-        enableEdgeEvents: true, hideEdgesOnMove: false, renderLabels: false, stagePadding: 24, itemSizesReference: 'screen',
-        minCameraRatio: 0.04, maxCameraRatio: 2, zoomToSizeRatioFunction: () => 1,
+        enableEdgeEvents: true, hideEdgesOnMove: false, renderLabels: false, itemSizesReference: 'screen',
+        minCameraRatio: 0.01, zoomToSizeRatioFunction: () => 1,
       },
       nodeReducer: n => nodeStyle(G.getNodeAttributes(n)),
       edgeReducer: k => edgeStyle(k),
     });
-    renderer.setCustomBBox(WORLD);
-    renderer.refresh();
-    const refresh = () => { renderer.refresh(); paintPanel(); };
-
-    // ── Backdrop and labels: redrawn after every render, settled in the next frame ──
-    const map = $('map'), over = $('overlay');
-    const vp = (x, y) => renderer.graphToViewport({ x, y });
-    function drawLand() {
-      const W = map.clientWidth, H = map.clientHeight, dpr = devicePixelRatio || 1;
-      if (map.width !== Math.round(W * dpr) || map.height !== Math.round(H * dpr)) { map.width = Math.round(W * dpr); map.height = Math.round(H * dpr); }
-      const ctx = map.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      if (!land) return;
-      ctx.beginPath();
-      for (const f of land.features || []) {
-        const polys = f.geometry?.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry?.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-        for (const poly of polys) for (const ring of poly) ring.forEach(([lon, lat], i) => {
-          const p = vp(lon, lat);
-          if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y);
-        });
-      }
-      ctx.fillStyle = 'rgba(120,150,200,.07)';
-      ctx.fill('evenodd');
-      ctx.strokeStyle = 'rgba(143,170,220,.16)';
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
+    // The layer sets Mercator x and y, bbox [0, 1] and no stage padding; the pan and zoom-out limits it sets are
+    // narrowed just below. Local style only; without it the layer fetches a third-party demo server.
+    // One world, no copies: a copy would show land without its stars, read as "no zones here".
+    const layer = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
+    // Without copies MapLibre never shows past the world's edges or zooms out past its width, so sigma's camera keeps
+    // to the same world, or the stars would slide off their land. The layer only limits zooming out to the height.
+    renderer.setSetting('cameraPanBoundaries', { boundaries: { x: [0, 1], y: [0, 1] } });
+    const oneWorld = () => { const { width: W, height: H } = renderer.getDimensions(); renderer.setSetting('maxCameraRatio', Math.min(W, H) / Math.max(W, H)); };
+    oneWorld();
+    // The layer moves the map only when sigma's camera changes after the map has loaded, so a frame set before the load,
+    // or a resize that keeps the camera, would leave the land where it was. This puts the map under sigma's view now.
+    function syncMap() {
+      const { width: W, height: H } = renderer.getDimensions();
+      const sw = graphToLatlng(renderer.viewportToGraph({ x: 0, y: H }, { padding: 0 }));
+      const ne = graphToLatlng(renderer.viewportToGraph({ x: W, y: 0 }, { padding: 0 }));
+      layer.map.resize();
+      layer.map.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], { duration: 0 });
     }
+    layer.map.once('load', () => {
+      syncMap();
+      // After the layer's own resize handler; the next frame, once sigma has its new size.
+      renderer.on('resize', () => { oneWorld(); requestAnimationFrame(syncMap); });
+    });
+    const refresh = () => { renderer.refresh(); paintPanel(); };
+    const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
+
+    // The frame that holds every star with a margin for names; the zoom-out limit may still crop it on phone.
+    const cam = renderer.getCamera();
+    function starFrame() {
+      const { width: W, height: H } = renderer.getDimensions(), mx = 56, my = 28;
+      const ps = drawn.map(t => at(t.id)), xs = ps.map(p => p.x), ys = ps.map(p => p.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const f = Math.min((W - 2 * mx) / Math.max(1, x1 - x0), (H - 2 * my) / Math.max(1, y1 - y0));
+      const c = renderer.viewportToFramedGraph({ x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+      const ratio = Math.min(renderer.getSetting('maxCameraRatio') ?? Infinity, cam.getState().ratio / f);
+      return { x: c.x, y: c.y, ratio };
+    }
+    cam.setState(starFrame());
+
+    // ── Labels: redrawn after every render, settled in the next frame ──
+    const over = $('overlay');
 
     /** Screen boxes labels must stay clear of: legend, panel, zoom buttons, status and the keyboard list. */
     function occluders() {
@@ -146,18 +170,22 @@
       const act = active(), pickedLink = state.link ? links.get(state.link) : null;
       const rank = t => (t.id === act ? 3e6 : 0) + (pickedLink && (pickedLink.a === t.id || pickedLink.b === t.id) ? 2e6 : 0)
         + (act && near.get(act).has(t.id) ? 1e6 : 0) + holders.get(t.id).length;
-      const placed = occluders();
-      // Stars are obstacles too, so no label runs over one.
-      for (const t of drawn) { const p = vp(t.lon, t.lat), r = radius(t.id) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }); }
+      const placed = occluders(), panels = placed.length;
+      // Stars are obstacles too, so no label runs over one; the star in hand (pinned, hovered or a picked link's end)
+      // may cover a neighbour star when nothing else fits, so it is always named.
+      for (const t of drawn) { const p = at(t.id), r = radius(t.id) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r, star: t.id }); }
       for (const t of [...drawn].sort((a, b) => rank(b) - rank(a))) {
         const on = t.id === act, close = act && near.get(act).has(t.id);
         const end = pickedLink && (pickedLink.a === t.id || pickedLink.b === t.id);
         if ((act && !on && !close) || (pickedLink && !end && !act)) continue;
-        const p = vp(t.lon, t.lat), r = radius(t.id);
+        const p = at(t.id), r = radius(t.id);
         if (p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) continue;
         const name = placeName(t.id), size = on || end ? 13 : 12, weight = on || end ? 500 : 400, w = tw(name, size, weight);
         const tries = [{ x: p.x + r + 4, y: p.y - size / 2 - 1 }, { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 }, { x: p.x - w / 2, y: p.y - r - size - 3 }, { x: p.x - w / 2, y: p.y + r + 2 }];
-        const box = tries.map(b => ({ ...b, w, h: size + 2 })).find(b => b.x >= 2 && b.x + b.w <= W - 2 && !placed.some(o => hit(o, b)));
+        const fits = (b, ok) => b.x >= 2 && b.x + b.w <= W - 2 && !placed.some((o, i) => hit(o, b) && !ok(o, i));
+        const boxes = tries.map(b => ({ ...b, w, h: size + 2 }));
+        const box = boxes.find(b => fits(b, o => o.star === t.id))
+          || ((on || end) && boxes.find(b => fits(b, (o, i) => i >= panels && o.star)));
         if (!box) continue;
         placed.push(box);
         el('text', { x: box.x, y: box.y + size - 1, 'font-size': size, 'font-weight': weight, 'font-family': FONT,
@@ -169,7 +197,7 @@
     const overlay = () => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; drawLand(); drawLabels(); });
+      requestAnimationFrame(() => { queued = false; drawLabels(); });
     };
     renderer.on('afterRender', overlay);
     addEventListener('resize', overlay);
@@ -227,13 +255,14 @@
     // The first click on a star pins it and dims every zone but it and those sharing a holder with it; a click on the
     // pinned star opens its timeline, as the panel link does. A double click is two clicks, so it opens it too.
     renderer.on('clickNode', ({ node }) => {
+      clearPngFail();
       const id = G.getNodeAttribute(node, 'of');
       if (state.pinned === id) { location.href = timeline(id); return; }
       state.pinned = id; state.link = null; opener = null; refresh();
     });
     renderer.on('doubleClickNode', e => e.preventSigmaDefault?.());
-    renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
-    renderer.on('clickStage', () => { state.pinned = null; state.link = null; opener = null; refresh(); });
+    renderer.on('clickEdge', ({ edge }) => { clearPngFail(); state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
+    renderer.on('clickStage', () => { clearPngFail(); state.pinned = null; state.link = null; opener = null; refresh(); });
 
     /** Closes the pinned panel; focus returns to the opener if it was in the panel or nowhere. */
     function shut() {
@@ -246,15 +275,16 @@
     panel.addEventListener('click', e => { if (e.target.closest('[data-close]')) shut(); });
     addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) shut(); });
 
-    const cam = renderer.getCamera();
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
-    $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
-    // The image holds sigma's canvas only: the land (#map) and the names (#overlay) sit outside its container.
+    // Fit frames every star, as the first frame does; on phone the zoom-out limit may still crop the world's width.
+    $('zoom-fit').addEventListener('click', () => cam.animate(starFrame(), { duration: 400 }));
+    // The image holds the stars and links: the MapLibre canvas comes out blank (no preserved buffer), and the names
+    // (#overlay) sit outside sigma's container.
     if (window.SigmaExport) {
       $('png').hidden = false;
       $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: 'territories' })
-        .catch(err => { console.error(err); say('The PNG could not be made.'); }));
+        .then(clearPngFail, err => { console.error(err); say(PNG_FAIL); }));
     }
 
     const pick = id => {

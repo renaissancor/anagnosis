@@ -80,7 +80,7 @@
   async function run() {
     // Set the attribute: an SVG element has no hidden property.
     for (const id of ['picker', 'year-form', 'cand', 'plot']) $(id).removeAttribute('hidden');
-    for (const id of ['graph', 'map', 'overlay']) $(id).setAttribute('hidden', '');
+    for (const id of ['graph', 'overlay']) $(id).setAttribute('hidden', '');
     $('stage').setAttribute('aria-label', 'Holders over time');
     let territories, polities;
     try {
