@@ -58,7 +58,8 @@ See `api.md` section 6.
 
 ## Decision log
 
-- 2026-12-26: `SigmaExport.downloadPng` takes `layers` (the page's canvas and SVG overlays) and `background: 'stage'` (TODO #121, shared part), so the PNG holds names, glow, axes, land and the stage's radial gradient, computed from its CSS. Web fonts are embedded in the SVG copy. The old call is unchanged. Each view's call is in `api.md` section 2.4b; views adopt it in their own commits.
+- 2026-12-26: the PNG export draws a key and a credit line when the view passes `key` (TODO #121 audit, main-session decision): the HTML legend is not in the image, so without a key a reader of the file sees ink and pencil but not what they mean. Default credit `Anagnosis · data CC BY-SA 4.0`. The old call is still byte-identical.
+- 2026-12-26: `SigmaExport.downloadPng` takes `layers` (the page's canvas and SVG overlays) and `background: 'stage'` (TODO #121, shared part), so the PNG holds names, glow, axes, land and the stage's radial gradient, computed from its CSS. Web fonts are embedded in the SVG copy. The old call is unchanged. Each view's call is in `api.md` section 2.11; views adopt it in their own commits.
 - 2026-12-26: `/api/graph.json` edges carry `color` and `weight`, which Gephi Lite renders: claims in their `MODE` colour at weight 4, candidates grey at weight 1. `server.js` requires `succession-kit.js` for `MODE` rather than copying it, so that file's top level must stay runnable in Node (rule 6).
 - 2026-12-26: the galaxy palette has one home, `body.galaxy` in `reading-room.css` (TODO #95, shared part), with the history page's people sand and faint label tint. The galaxy pages still repeat the same values in their own stylesheets until each view drops its copy; the values are identical, so nothing looks different meanwhile.
 - 2026-12-26: dagre 3.1.5 vendored in `public/shared/vendor/` (global `dagre`, MIT) for row order on time-axis pages (TODO #122); no page loads it yet.

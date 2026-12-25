@@ -6,14 +6,16 @@
  * nothing but the page's own font files (see Fonts).
  *
  *   SigmaExport.downloadPng(renderer, { fileName: 'succession-graph' });
- *   SigmaExport.downloadPng(renderer, { fileName: 'religion', layers: ['#glow', '#overlay'], background: 'stage' });
+ *   SigmaExport.downloadPng(renderer, { fileName: 'religion', layers: ['#glow', '#overlay'], background: 'stage',
+ *     key: [{ label: 'part of', color: '#33445f', kind: 'line', size: 2 }] });
  *
  * What is in the image: every <canvas> inside the sigma container (sigma 4.0.6 draws nodes,
  * edges and labels on its WebGL stage canvas), plus each `layers` entry, a <canvas> or <svg>
  * laid over or beside the graph (an Element or a selector). They are stacked by z-index, then
  * document order, each at its on-screen place, at device resolution. The image covers the
  * union of their boxes. An SVG is copied with its computed paint and font styles inlined, and
- * its border, if any, is drawn. HTML (legends, panels, buttons) is never in the image.
+ * its own CSS background and border are drawn under it. HTML (legends, panels, buttons) is
+ * never in the image; pass `key` for a legend.
  *
  * `background`: a CSS colour, 'transparent', an Element, or 'stage' (the container's
  * nearest `.stage` ancestor). For an element, its background colour (or the first one up
@@ -23,6 +25,16 @@
  * Fonts: an SVG drawn as an image cannot see the page's web fonts, so the @font-face rules
  * for the families the SVG uses are fetched (same origin) and embedded as data URLs. A face
  * whose file cannot be fetched falls back to the next font in the stack.
+ *
+ * `key`: up to 6 items `{ label, color, kind, size?, glow? }`, kind 'line' | 'dashed' | 'dot' |
+ * 'ring' | 'arrow' (`size` is a dot's radius or a line's width), each label cut to 3 words;
+ * `keyFrom(triples)` builds them from the [colour, legend class, word] triples the graph and
+ * polity pages give their HTML legend. `credit`: one line; default 'Anagnosis · data CC BY-SA 4.0'.
+ * When either is given, a key strip and the credit are drawn along the bottom edge, inside
+ * the image, on a band of the page colour, in the page's sans font. Without them the image
+ * has no strip, as before.
+ *
+ * `pixelRatio`: device pixels per CSS pixel in the image; default `devicePixelRatio`.
  *
  * `toCanvas` is synchronous and takes canvas layers only; `compose` takes both and resolves
  * to the canvas. `toPngBlob` and `downloadPng` use `compose`.
@@ -147,9 +159,12 @@
     ctx.clip();
     ctx.translate(x + cx, y + cy);
     ctx.scale(1, ry / rx);
-    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
-    // Positions past 1 are clamped: the last colour then fills from 1 outwards, as CSS does beyond the last stop.
-    for (const s of stops) g.addColorStop(Math.min(1, Math.max(0, s.at)), s.color);
+    // Canvas offsets run 0..1, CSS positions may run past 1 (72% of the radius is fine, 120% is
+    // not): stretch the canvas radius to the last stop and rescale, so the ramp is CSS's.
+    // A negative position is clamped to 0, which shortens the first ramp.
+    const reach = Math.max(1, stops[stops.length - 1].at);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx * reach);
+    for (const s of stops) g.addColorStop(Math.max(0, s.at / reach), s.color);
     ctx.fillStyle = g;
     ctx.fillRect(-cx, -cy * (rx / ry), w, h * (rx / ry));
     ctx.restore();
@@ -261,12 +276,99 @@
     }
   }
 
+  // ── Key strip and credit ──
+  const DEFAULT_CREDIT = 'Anagnosis · data CC BY-SA 4.0';
+  const KEY_MAX = 6, KEY_WORDS = 3;
+  const sansOf = el => getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()
+    || getComputedStyle(el).fontFamily || 'sans-serif';
+
+  /** One glyph, 22 px wide, centred on (x + 11, y). */
+  function paintGlyph(ctx, { kind = 'line', color = '#8fd3ff', size, glow }, x, y) {
+    ctx.save();
+    ctx.fillStyle = ctx.strokeStyle = color;
+    if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 6; }
+    if (kind === 'dot' || kind === 'ring') {
+      const r = Math.min(7, size ?? (kind === 'ring' ? 4.5 : 4)); // a row is 18 px tall
+      ctx.beginPath(); ctx.arc(x + 11, y, r, 0, Math.PI * 2);
+      if (kind === 'dot') ctx.fill(); else { ctx.lineWidth = 1.5; ctx.stroke(); }
+    } else {
+      const w = size ?? (kind === 'dashed' ? 1.5 : 3), end = kind === 'arrow' ? x + 16 : x + 22;
+      ctx.lineWidth = w;
+      if (kind === 'dashed') ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(end, y); ctx.stroke();
+      if (kind === 'arrow') {
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(x + 22, y); ctx.lineTo(x + 15, y - 4); ctx.lineTo(x + 15, y + 4); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /**
+   * A key strip and a one-line credit along the bottom edge, inside the image, over a band of
+   * the page colour. At most 6 items, each label cut to 3 words; rows wrap on a narrow image.
+   */
+  function paintKey(ctx, container, width, height, key, credit) {
+    const items = key.slice(0, KEY_MAX).map(k => ({ ...k, label: String(k.label ?? '').split(/\s+/).filter(Boolean).slice(0, KEY_WORDS).join(' ') }));
+    const sans = sansOf(container), pad = 10, row = 18, gap = 14;
+    const labelFont = `12px ${sans}`, creditFont = `11px ${sans}`;
+    ctx.save();
+    ctx.font = labelFont;
+    const rows = [[]];
+    let cx = pad;
+    for (const it of items) {
+      const w = 28 + ctx.measureText(it.label).width;
+      if (cx + w > width - pad && rows[rows.length - 1].length) { rows.push([]); cx = pad; }
+      rows[rows.length - 1].push({ ...it, x: cx });
+      cx += w + gap;
+    }
+    ctx.font = creditFont;
+    const cw = credit ? ctx.measureText(credit).width : 0;
+    const creditOwnRow = credit && (cx + cw > width - pad) && items.length;
+    const lines = (items.length ? rows.length : 0) + (creditOwnRow || !items.length ? 1 : 0);
+    const bandH = lines * row + pad;
+    const top = height - bandH;
+    ctx.globalAlpha = 0.8;
+    ctx.fillStyle = backgroundOf(container);
+    ctx.fillRect(0, top, width, bandH);
+    ctx.globalAlpha = 1;
+    const ink = getComputedStyle(container).color;
+    const soft = getComputedStyle(document.body).getPropertyValue('--ink-soft').trim() || ink;
+    ctx.textBaseline = 'middle';
+    ctx.font = labelFont;
+    ctx.fillStyle = ink;
+    if (items.length) rows.forEach((r, i) => {
+      const y = top + pad / 2 + row * i + row / 2;
+      for (const it of r) {
+        paintGlyph(ctx, it, it.x, y);
+        ctx.fillStyle = ink;
+        ctx.fillText(it.label, it.x + 28, y);
+      }
+    });
+    if (credit) {
+      ctx.font = creditFont;
+      ctx.fillStyle = soft;
+      ctx.textAlign = 'right';
+      ctx.fillText(credit, width - pad, top + pad / 2 + row * (lines - 1) + row / 2);
+    }
+    ctx.restore();
+  }
+
+  /** Key items from the [colour, legend class, word] triples the graph and polity pages give their HTML legend. */
+  function keyFrom(triples) {
+    return triples.map(([color, cls = '', label]) => {
+      const has = c => cls.split(/\s+/).includes(c);
+      const kind = has('arrow') ? 'arrow' : has('ring') ? 'ring' : has('dot') ? 'dot' : has('dashed') ? 'dashed' : 'line';
+      return { label, color, kind, glow: has('glow'), ...(has('thin') ? { size: 1 } : {}) };
+    });
+  }
+
   /**
    * The drawing itself, in one task: sigma's WebGL contexts do not preserve the drawing
    * buffer, so render synchronously and copy before the browser clears the buffer.
    * `images` maps each SVG layer to its loaded Image.
    */
-  function draw(renderer, layers, images, { background, pixelRatio } = {}) {
+  function draw(renderer, layers, images, { background, pixelRatio, key, credit } = {}) {
     renderer.refresh();
     const container = renderer.getContainer();
     const ratio = pixelRatio || root.devicePixelRatio || 1;
@@ -280,18 +382,19 @@
     out.width = Math.max(1, Math.round(width * ratio));
     out.height = Math.max(1, Math.round(height * ratio));
     const ctx = out.getContext('2d');
-    ctx.scale(ratio, ratio);
 
+    // The flat colour fills the whole device canvas before scaling, so a fractional ratio
+    // (1.25, 1.5) leaves no half-covered strip at the right or bottom edge.
     const bgEl = background === 'stage' ? container.closest('.stage') : background instanceof Element ? background : null;
+    const flat = bgEl ? backgroundOf(bgEl) : background == null || background === 'stage' ? backgroundOf(container) : background;
+    if (flat !== 'transparent') {
+      ctx.fillStyle = flat;
+      ctx.fillRect(0, 0, out.width, out.height);
+    }
+    ctx.scale(ratio, ratio);
     if (bgEl) {
       const r = bgEl.getBoundingClientRect();
       paintElementBackground(ctx, bgEl, r.left - left, r.top - top);
-    } else if (background === 'stage' || background == null) {
-      ctx.fillStyle = backgroundOf(container);
-      ctx.fillRect(0, 0, width, height);
-    } else if (background !== 'transparent') {
-      ctx.fillStyle = background;
-      ctx.fillRect(0, 0, width, height);
     }
 
     const blit = (src, r) => ctx.drawImage(src, r.left - left, r.top - top, r.width, r.height);
@@ -303,10 +406,14 @@
         continue;
       }
       const r = el.getBoundingClientRect();
+      // The element's own CSS background and border lie under its content, as on screen.
+      const own = getComputedStyle(el).backgroundColor;
+      if (!isClear(own)) { ctx.fillStyle = own; ctx.fillRect(r.left - left, r.top - top, r.width, r.height); }
+      paintBorder(ctx, el, r.left - left, r.top - top, r.width, r.height);
       if (el instanceof HTMLCanvasElement) { if (el.width && el.height) blit(el, r); }
       else if (images.has(el)) blit(images.get(el), r);
-      paintBorder(ctx, el, r.left - left, r.top - top, r.width, r.height);
     }
+    if (key || credit != null) paintKey(ctx, container, width, height, key || [], credit ?? DEFAULT_CREDIT);
     return out;
   }
 
@@ -324,6 +431,7 @@
   async function compose(renderer, { layers, ...options } = {}) {
     const els = resolveLayers(layers);
     const ratio = options.pixelRatio || root.devicePixelRatio || 1;
+    if (options.key || options.credit != null) await document.fonts?.load(`12px ${sansOf(renderer.getContainer())}`).catch(() => {});
     const images = new Map(await Promise.all(els.filter(el => el instanceof SVGSVGElement).map(async el => [el, await svgImage(el, ratio)])));
     return draw(renderer, els, images, options);
   }
@@ -349,5 +457,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 40000); // some browsers start the download late
   }
 
-  root.SigmaExport = Object.freeze({ toCanvas, compose, toPngBlob, downloadPng });
+  root.SigmaExport = Object.freeze({ toCanvas, compose, toPngBlob, downloadPng, keyFrom });
 })(window);
