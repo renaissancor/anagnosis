@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lab — Claims by year</title>
 <link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared/reading-room.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="galaxy">
 <header>
   <h1>Claims by year</h1>
   <button type="button" id="cand" aria-pressed="false">candidates</button>
 </header>
 <section class="stage" aria-label="Polities at their start year, joined by decided claims">
+  <svg id="marks" aria-hidden="true"></svg>
   <div id="graph"></div>
   <svg id="names" aria-hidden="true"></svg>
   <aside id="panel" hidden></aside>

@@ -122,8 +122,9 @@
       return { color: STAR.ink, size: 12, opacity: 0.16, zIndex: 1, label: null };
     }
     if (party) return { color: STAR.ink, size: 4.5, zIndex: 8, label: null };
+    // Alive in the range wins over "has no claim in the range": a claim polity alive then is not drawn as dead.
+    if (r && litAlive.has(id)) return { color: STAR.lit, size: ink ? 3.2 : 2.8, zIndex: ink ? 4 : 3, label: null };
     if (ink) return { color: STAR.ink, size: 3.5, opacity: 0.22, zIndex: 4, label: null };
-    if (r && litAlive.has(id)) return { color: STAR.lit, size: 2.8, zIndex: 3, label: null };
     return { color: STAR.plain, size: 2.2, opacity: r ? 0.16 : 0.8, zIndex: 2, label: null };
   }
 
@@ -159,8 +160,8 @@
     const el = $('graph');
     renderer.on('enterEdge', ({ edge }) => { const a = G.getEdgeAttributes(edge); if (a.claim) { el.style.cursor = 'pointer'; hover(a.claim.id); } });
     renderer.on('leaveEdge', () => { el.style.cursor = ''; hover(null); });
-    renderer.on('afterRender', () => { drawHist(); drawNames(); });
-    window.addEventListener('resize', () => { drawHist(); drawNames(); });
+    renderer.on('afterRender', () => { drawHist(); drawNames(); drawMarks(); });
+    window.addEventListener('resize', () => { drawHist(); drawNames(); drawMarks(); });
   }
 
   function hover(id) {
@@ -243,6 +244,24 @@
     }
   }
 
+
+  // ── Transfer-year marks (as public/graph.js draws for the claim in hand): a lit claim's year gets a dashed line
+  // up the chart, so an arrow that stands left of the brushed years is still tied to its year.
+  const markedClaims = () => drawn.filter((c) => Number.isInteger(c.transfer_year) && (inRange(c) || c.id === state.hoverClaim));
+  function drawMarks() {
+    const svg = $('marks'), W = svg.clientWidth, H = svg.clientHeight;
+    if (!W || !renderer) return;
+    svg.innerHTML = '';
+    for (const c of markedClaims()) {
+      const px = toPx(c.transfer_year);
+      if (px < 0 || px > W) continue;
+      const e = document.createElementNS(NS, 'line');
+      const attrs = { x1: px, x2: px, y1: 0, y2: H, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-dasharray': '3 4', opacity: c.id === state.hoverClaim ? 0.7 : 0.45 };
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      svg.appendChild(e);
+    }
+  }
+
   // ── Histogram strip: follows the graph camera, so a year sits under the same x as on the chart.
   const toPx = (y) => renderer.graphToViewport({ x: Xc(y), y: 0 }).x;
   const toYear = (px) => Math.round(invXc(renderer.viewportToGraph({ x: px, y: 0 }).x));
@@ -276,6 +295,11 @@
       el('line', { x1: t.px, x2: t.px, y1: base, y2: base + 4, stroke: '#3b4a66' });
       const label = yearText(t.y);
       el('text', { x: clamp(t.px + 3, 2, W - 7 * label.length - 2), y: base + 16, 'font-size': 12, fill: '#8a96ab' }).textContent = label;
+    }
+    // Transfer-year ticks for the lit claims, under the baseline, in the claim's colour (as on /graph.html's axis).
+    for (const c of markedClaims()) {
+      const px = toPx(c.transfer_year);
+      if (px >= 0 && px <= W) el('line', { x1: px, x2: px, y1: base, y2: base + 7, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-width': c.id === state.hoverClaim ? 3 : 2 });
     }
     // Brush band, under the blocks.
     if (state.range) {
