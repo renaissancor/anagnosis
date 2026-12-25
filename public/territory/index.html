@@ -7,6 +7,16 @@
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="/shared/reading-room.css" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/shared/vendor/sigma-4.1/maplibre-gl.css" />
+  <script type="importmap">
+  { "imports": {
+    "sigma": "/shared/esm/sigma.mjs",
+    "sigma/utils": "/shared/esm/sigma-utils.mjs",
+    "@sigma/utils": "/shared/vendor/sigma-4.1/sigma-utils.esm.js",
+    "@sigma/layer-maplibre": "/shared/vendor/sigma-4.1/sigma-layer-maplibre.esm.js",
+    "maplibre-gl": "/shared/vendor/sigma-4.1/maplibre-gl.mjs"
+  } }
+  </script>
 </head>
 <body class="galaxy">
 <div id="site-header"></div>
@@ -24,7 +34,6 @@
     <button type="button" class="cand" id="cand" aria-pressed="false" hidden>candidates</button>
   </div>
   <section class="stage" id="stage" aria-label="Territories">
-    <canvas id="map" aria-hidden="true"></canvas>
     <div id="graph"></div>
     <svg id="overlay" aria-hidden="true"></svg>
     <svg id="plot" role="group" aria-label="Holders over time" hidden></svg>
@@ -44,9 +53,9 @@
 <script src="/shared/cache.js"></script>
 <script src="/shared/site.js"></script>
 <script src="/shared/vendor/graphology.umd.min.js"></script>
-<script src="/shared/vendor/sigma.min.js"></script>
+<script src="/shared/vendor/sigma-4.1/sigma.min.js"></script>
 <script src="/shared/sigma-export.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 <script src="entry.js"></script>
 </body>
 </html>

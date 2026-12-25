@@ -1,7 +1,9 @@
 /**
- * /territory/ index, drawn as a star map with sigma 4 + graphology.
+ * /territory/ index, drawn as a star map with sigma 4.1 + graphology over a MapLibre layer (@sigma/layer-maplibre,
+ * /shared/land-style.json; graph-libraries.md, "Opting in to sigma 4.1 and a map layer").
  * Each territory is a star at its display anchor (lat, lon: a point, not a border; territory.md) over a faint
- * world map that is only a backdrop. Two stars are linked when one polity holds both zones in polity_territory;
+ * Mercator world map that is only a backdrop. A module, loaded after entry.js; the layer is imported only here.
+ * Two stars are linked when one polity holds both zones in polity_territory;
  * the link says nothing about when, and nothing about succession. Star size counts distinct holders.
  * /territory/?id=<id> is drawn by entry.js. Reads only /api/* routes (api.md).
  */
@@ -13,7 +15,6 @@
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
   const NS = 'http://www.w3.org/2000/svg';
   const STAR = '#8fd3ff', LINK = '#5c86a3', LINK_ON = '#cdeeff';
-  const WORLD = { x: [-170, 180], y: [-50, 76] };
 
   const status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
@@ -37,7 +38,9 @@
     try {
       [territories, polities] = await Promise.all([cachedFetch('/api/territory'), cachedFetch('/api/polity')]);
     } catch { renderLoadError(status, 'The list of territories'); return; }
-    const land = await cachedFetch('/shared/vendor/ne_110m_land.geojson').catch(() => null);
+    // Fetched only on the index, so the timeline page never loads MapLibre.
+    const [{ default: bindMaplibreLayer }, { getCameraStateToFitViewportToNodes }] =
+      await Promise.all([import('@sigma/layer-maplibre'), import('@sigma/utils')]);
 
     const P = new Map(polities.map(p => [p.id, p]));
     const nameOf = id => P.get(id)?.name || humanize(id);
@@ -65,10 +68,13 @@
     for (const l of links.values()) { near.get(l.a).add(l.b); near.get(l.b).add(l.a); }
 
     const radius = id => 3 + Math.sqrt(holders.get(id).length);
+    // lat and lng feed the map layer, which overwrites x and y with Mercator positions in [0, 1]; the constructor
+    // needs some x and y first, so they start as lon and lat.
     const G = new graphology.UndirectedGraph();
     for (const t of drawn) {
-      G.addNode('h:' + t.id, { kind: 'halo', of: t.id, x: t.lon, y: t.lat });
-      G.addNode(t.id, { kind: 'star', of: t.id, x: t.lon, y: t.lat });
+      const geo = { lat: t.lat, lng: t.lon, x: t.lon, y: t.lat };
+      G.addNode('h:' + t.id, { kind: 'halo', of: t.id, ...geo });
+      G.addNode(t.id, { kind: 'star', of: t.id, ...geo });
     }
     for (const [k, l] of links) G.addEdgeWithKey(k, l.a, l.b, { kind: 'link', ...l });
 
@@ -100,40 +106,20 @@
         edges: { size: { attribute: 'size', defaultValue: 1 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 } },
       },
       settings: {
-        enableEdgeEvents: true, hideEdgesOnMove: false, renderLabels: false, stagePadding: 24, itemSizesReference: 'screen',
-        minCameraRatio: 0.04, maxCameraRatio: 2, zoomToSizeRatioFunction: () => 1,
+        enableEdgeEvents: true, hideEdgesOnMove: false, renderLabels: false, itemSizesReference: 'screen',
+        minCameraRatio: 0.01, zoomToSizeRatioFunction: () => 1,
       },
       nodeReducer: n => nodeStyle(G.getNodeAttributes(n)),
       edgeReducer: k => edgeStyle(k),
     });
-    renderer.setCustomBBox(WORLD);
-    renderer.refresh();
+    // The layer owns the frame: Mercator x and y, bbox [0, 1], no stage padding, pan bounds and the zoom-out limit.
+    // Local style only; without it the layer fetches a third-party demo server.
+    bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false } });
     const refresh = () => { renderer.refresh(); paintPanel(); };
 
-    // ── Backdrop and labels: redrawn after every render, settled in the next frame ──
-    const map = $('map'), over = $('overlay');
-    const vp = (x, y) => renderer.graphToViewport({ x, y });
-    function drawLand() {
-      const W = map.clientWidth, H = map.clientHeight, dpr = devicePixelRatio || 1;
-      if (map.width !== Math.round(W * dpr) || map.height !== Math.round(H * dpr)) { map.width = Math.round(W * dpr); map.height = Math.round(H * dpr); }
-      const ctx = map.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      if (!land) return;
-      ctx.beginPath();
-      for (const f of land.features || []) {
-        const polys = f.geometry?.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry?.type === 'MultiPolygon' ? f.geometry.coordinates : [];
-        for (const poly of polys) for (const ring of poly) ring.forEach(([lon, lat], i) => {
-          const p = vp(lon, lat);
-          if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y);
-        });
-      }
-      ctx.fillStyle = 'rgba(120,150,200,.07)';
-      ctx.fill('evenodd');
-      ctx.strokeStyle = 'rgba(143,170,220,.16)';
-      ctx.lineWidth = 0.7;
-      ctx.stroke();
-    }
+    // ── Labels: redrawn after every render, settled in the next frame ──
+    const over = $('overlay');
+    const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
 
     /** Screen boxes labels must stay clear of: legend, panel, zoom buttons, status and the keyboard list. */
     function occluders() {
@@ -151,12 +137,12 @@
         + (act && near.get(act).has(t.id) ? 1e6 : 0) + holders.get(t.id).length;
       const placed = occluders();
       // Stars are obstacles too, so no label runs over one.
-      for (const t of drawn) { const p = vp(t.lon, t.lat), r = radius(t.id) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }); }
+      for (const t of drawn) { const p = at(t.id), r = radius(t.id) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }); }
       for (const t of [...drawn].sort((a, b) => rank(b) - rank(a))) {
         const on = t.id === act, close = act && near.get(act).has(t.id);
         const end = pickedLink && (pickedLink.a === t.id || pickedLink.b === t.id);
         if ((act && !on && !close) || (pickedLink && !end && !act)) continue;
-        const p = vp(t.lon, t.lat), r = radius(t.id);
+        const p = at(t.id), r = radius(t.id);
         if (p.x < -40 || p.x > W + 40 || p.y < 0 || p.y > H) continue;
         const name = placeName(t.id), size = on || end ? 13 : 12, weight = on || end ? 500 : 400, w = tw(name, size, weight);
         const tries = [{ x: p.x + r + 4, y: p.y - size / 2 - 1 }, { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 }, { x: p.x - w / 2, y: p.y - r - size - 3 }, { x: p.x - w / 2, y: p.y + r + 2 }];
@@ -172,7 +158,7 @@
     const overlay = () => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; drawLand(); drawLabels(); });
+      requestAnimationFrame(() => { queued = false; drawLabels(); });
     };
     renderer.on('afterRender', overlay);
     addEventListener('resize', overlay);
@@ -252,8 +238,10 @@
     const cam = renderer.getCamera();
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
-    $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
-    // The image holds sigma's canvas only: the land (#map) and the names (#overlay) sit outside its container.
+    // Fit frames every star, as the first frame does; on phone the zoom-out limit may still crop the world's width.
+    $('zoom-fit').addEventListener('click', () => cam.animate(getCameraStateToFitViewportToNodes(renderer, G.nodes()), { duration: 400 }));
+    // The image holds the stars and links: the MapLibre canvas comes out blank (no preserved buffer), and the names
+    // (#overlay) sit outside sigma's container.
     if (window.SigmaExport) {
       $('png').hidden = false;
       $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: 'territories' })
