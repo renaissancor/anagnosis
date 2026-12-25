@@ -19,7 +19,7 @@ The viewer is split into views. Each view has one contract here and one row in t
 
 1. **Pick rows.** Take rows from [`../../TODO.md`](../../TODO.md#viewer-ideas) or the defect table. The owner approves any row marked "Yes".
 2. **Shared first.** If a row needs a `ui-kit` file (most of `public/shared/`, `server.js`, `api.md`; the Write sets table decides), send `ui-kit` first and wait for its audit. A need for new data in a route goes to `build-owner` (handoff in `model/build.md`).
-3. **Views in parallel.** Send one `view-builder` per view, each in its own worktree (`git worktree add`), with the brief below. Views have separate write sets, so they never collide. Two tasks on the same view run one after the other.
+3. **Views in parallel.** Send one `view-builder` per view, each in its own worktree (`git worktree add`), with the brief below. Views have separate write sets, so they never collide. Two tasks on the same view run one after the other. An agent worktree may branch from the pushed `origin/main`, not local `main`; the brief tells the builder to `git rebase main` first (found 2026-12-26). Each parallel server takes its own port with `PORT=<n> npm start`.
 4. **Audit each.** A fresh `auditor` gets the diff and before and after screenshots, and checks meaning first (the rules below), then the text budget.
 5. **Fix once** if it fails, audit again; if it still fails, drop the worktree and log the row as failed.
 6. **Merge** each passed worktree into the working branch and log any returned defects in `TODO.md`. The view-builder writes its own contract's decision-log line in its diff; the main session does not edit view contracts. Nothing is pushed.
@@ -30,6 +30,7 @@ A `view-builder` that needs a shared change returns it as a request. The main se
 
 ```
 Role: view-builder. View: <view>. Worktree: <path>. Task: TODO #<n> — <one line>.
+First: `git rebase main`; `ln -s <repo>/node_modules node_modules`; serve with `PORT=<n> npm start`.
 Read your role file first; it lists what to read.
 Data: <the /api/* routes from the view contract you may use>.
 Done when: <what the reader can now see or do, in one line>.
