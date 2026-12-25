@@ -63,6 +63,8 @@ body.galaxy {
 .panel h2 { font: 700 1rem/1.35 var(--serif); margin: 0 0 .3rem; padding-right: 1.4rem; }
 .panel p { margin: 0; }
 .panel .kv.one { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel .kv.note { display: block; width: 100%; padding: 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.panel .kv.note:focus-visible { outline: 2px solid var(--binding); }
 .panel .kv b { font-weight: 400; color: var(--ink-soft); }
 .panel .kv.pn, .panel .kv.pn b, .panel .kv.pn a { color: var(--pencil); }
 .panel a { color: var(--binding); }
@@ -97,10 +99,10 @@ body.galaxy {
   background: rgba(13,19,32,.95); border: 1px solid var(--rule); border-radius: 6px; }
 .reading h2 { margin: .2rem .4rem; font: 500 .8rem/1.4 var(--sans); color: var(--ink-soft); }
 .reading ul { list-style: none; margin: 0 0 .3rem; padding: 0; }
-.reading button { display: block; width: 100%; padding: .1rem .4rem; text-align: left; font: .85rem/1.4 var(--sans); color: var(--ink);
+.reading button, .reading a { display: block; width: 100%; padding: .1rem .4rem; text-align: left; font: .85rem/1.4 var(--sans); color: var(--ink);
   background: none; border: 0; border-radius: 3px; cursor: pointer; }
-.reading button:disabled { color: var(--ink-soft); cursor: default; }
-.reading button:focus-visible { outline: 2px solid var(--binding); }
+.reading a { color: var(--ink-soft); text-decoration: none; }
+.reading button:focus-visible, .reading a:focus-visible { outline: 2px solid var(--binding); }
 .reading .mode { display: inline-block; width: 8px; height: 8px; margin-right: .4rem; border-radius: 50%; background: var(--c); }
 
 @media (max-width: 40rem) {
@@ -113,3 +115,6 @@ body.galaxy {
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i.arc { width: 14px; }
 }
+
+/* The drawing takes focus when a closed panel would otherwise drop it on <body>; it needs no ring. */
+.stage canvas:focus { outline: none; }

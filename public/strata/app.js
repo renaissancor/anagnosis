@@ -25,15 +25,13 @@ const RANGE_MARGIN = 0.05;  // the default year range is the claims' (or the cho
 const MIN_BLOCK_PX = 3;     // a block is never drawn thinner than this on screen
 const MARGIN = 5;           // degrees around the columns when fitting a view
 
-/** Transfer mode colours and words, the same as /graph.html and /polity/. A kind, not a rank. */
-const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
-const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
+/** Transfer mode colours and words, one home for every view (presentation.md rule 6). A kind, not a rank. */
+const { MODE, MODE_WORD } = window.SuccessionKit;
 const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: '#7b8aa6', cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: '#5c86a3', axis: '#a7b0c0', night: '#070a10' };
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), stateEl = $('state'), labelsEl = $('labels'), tip = $('tip'), panel = $('panel');
 const yearInput = $('year'), yearOut = $('year-out'), yearClear = $('year-clear'), candButton = $('cand');
-const params = new URLSearchParams(location.search);
 
 const state = { year: null, selected: null, lineage: null, view: 'overview', openClaim: null, fullRange: false, hoverSeg: null, candidates: false };
 const yOf = year => (year - model.y0) * YEAR_UNITS;
@@ -145,9 +143,12 @@ function buildModel(territories, polities, claims) {
  * Where a link between two polities is drawn: at the given year (a claim's
  * transfer year; for a computed candidate, the later of the two start years),
  * or at the heir's start year when a claim has none (`standIn` says so). Pick the source and heir blocks
- * nearest that year, then prefer the same territory, then the nearest one.
+ * nearest that year, then blocks with years held over lifespan-only ones (TODO #99),
+ * then the same territory, then the nearest one.
  * Each end is clamped into its own block, so a claim with a gap rises from the
  * end of the source to the heir's block at the transfer year.
+ * An end on a lifespan-only block is a stand-in place: the data does not say the polity
+ * held that territory at that year. `hollowEnds` lists such ends so the panel can say so.
  */
 function placeLink(sourceId, heirId, transferYear) {
   const heir = model.polityById.get(heirId);
@@ -160,13 +161,13 @@ function placeLink(sourceId, heirId, transferYear) {
   let best = null;
   for (const s of from) for (const h of to) {
     const geo = Math.hypot(s.col.x - h.col.x, s.col.z - h.col.z);
-    const cost = [off(s) + off(h), s.territory === h.territory ? 0 : 1, geo];
-    if (!best || cost[0] < best.cost[0] || (cost[0] === best.cost[0] && (cost[1] < best.cost[1] || (cost[1] === best.cost[1] && cost[2] < best.cost[2])))) {
-      best = { cost, s, h };
-    }
+    const cost = [off(s) + off(h), s.whole + h.whole, s.territory === h.territory ? 0 : 1, geo];
+    const i = best ? cost.findIndex((v, k) => v !== best.cost[k]) : -1;
+    if (!best || (i >= 0 && cost[i] < best.cost[i])) best = { cost, s, h };
   }
   const clamp = (y, seg) => Math.min(Math.max(y, seg.start), seg.to);
-  return { from: best.s, to: best.h, fromYear: clamp(year, best.s), toYear: clamp(year, best.h), year, standIn };
+  const hollowEnds = [[sourceId, best.s], [heirId, best.h]].filter(([, seg]) => seg.whole).map(([id, seg]) => ({ id, territory: seg.territory }));
+  return { from: best.s, to: best.h, fromYear: clamp(year, best.s), toYear: clamp(year, best.h), year, standIn, hollowEnds };
 }
 
 function lineage(polityId) {
@@ -575,9 +576,9 @@ function start(renderer, land) {
     else if (state.selected) panel.innerHTML = polityPanel(state.selected);
     else { panel.hidden = true; return; }
     panel.hidden = false;
-    panel.querySelector('.close').addEventListener('click', () => {
+    panel.querySelector('.close').addEventListener('click', () => keepFocus(() => {
       if (state.openClaim) closeClaim(); else select(null);
-    });
+    }));
     dock();
   }
   /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
@@ -589,7 +590,7 @@ function start(renderer, land) {
     panel.style.bottom = `${Math.round(panel.offsetParent.getBoundingClientRect().bottom - Math.min(...tops) + 6)}px`;
   }
   addEventListener('resize', dock);
-  function claimPanel({ claim: c, year, standIn, unplaced }) {
+  function claimPanel({ claim: c, year, standIn, unplaced, hollowEnds }) {
     const color = MODE[c.transfer_mode] || '#ffffff';
     const lines = [
       kv('from', claimPartyHtml(c.source_id, c.source_name, c.source_type)),
@@ -601,8 +602,12 @@ function start(renderer, land) {
     ];
     if (c.exclusivity) lines.push(kv('exclusivity', esc(c.exclusivity)));
     lines.push(kv('gap', c.temporal_gap_years > 0 ? `${c.temporal_gap_years} years` : 'none'));
-    // Axis notes stay on one line, cut with an ellipsis; the full note is the line's title.
-    for (const a of c.axes || []) lines.push(`<p class="kv one"${a.note ? ` title="${esc(a.note)}"` : ''}><b>${esc(humanize(a.axis).toLowerCase())}:</b> ${esc(a.stance || 'no stance')}${a.strength ? `, strength ${esc(a.strength)}` : ''}${a.note ? ` — ${esc(a.note)}` : ''}</p>`);
+    // Axis notes stay on one line, cut with an ellipsis; a line with a note is a button that opens it in full,
+    // so the note is reachable by keyboard and touch, not only by a mouse title (TODO #98).
+    for (const a of c.axes || []) {
+      const body = `<b>${esc(humanize(a.axis).toLowerCase())}:</b> ${esc(a.stance || 'no stance')}${a.strength ? `, strength ${esc(a.strength)}` : ''}${a.note ? ` — ${esc(a.note)}` : ''}`;
+      lines.push(a.note ? `<button type="button" class="kv one note" aria-expanded="false" title="${esc(a.note)}">${body}</button>` : `<p class="kv one">${body}</p>`);
+    }
     const rivals = (c.contested_with || []).map(id => { const o = claimsById.get(id); return o ? polityLink(o.heir_polity_id, o.heir_name) : esc(humanize(id)); });
     if (rivals.length) lines.push(kv('contested with (computed)', andList(rivals), 'pn'));
     if (c.contested_with_source) lines.push(kv('contests its source (computed)', 'yes', 'pn'));
@@ -611,6 +616,8 @@ function start(renderer, land) {
     else lines.push(kv('recognition', 'none recorded'));
     if (c.provenance) lines.push(kv('cited', provenanceHtml(c.provenance)));
     if (unplaced) lines.push(kv('on the map', 'not drawn: a party holds none of these territories'));
+    // An end on a lifespan-only block is a stand-in place, not a holding at that year (TODO #99).
+    for (const e of hollowEnds || []) lines.push(kv('stand-in place', `${esc(nameOf(e.id))} on ${esc(placeName(e.territory))}, lifespan only`, 'pn'));
     return `<button type="button" class="close" aria-label="Close the claim">×</button><h2>Decided claim</h2>${lines.join('')}`;
   }
   function polityPanel(id) {
@@ -706,8 +713,24 @@ function start(renderer, land) {
   });
   addEventListener('keydown', ev => {
     if (ev.key !== 'Escape') return;
-    if (state.openClaim) closeClaim(); else if (state.selected) select(null);
+    keepFocus(() => { if (state.openClaim) closeClaim(); else if (state.selected) select(null); });
   });
+  panel.addEventListener('click', ev => {
+    const b = ev.target.closest('button.note');
+    if (!b) return;
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    b.classList.toggle('one', !open);
+  });
+  /** Runs `close`; if focus was in the panel and the panel took it away, it lands on the drawing, not on <body> (TODO #98). */
+  renderer.domElement.tabIndex = -1;
+  function keepFocus(close) {
+    const had = panel.contains(document.activeElement);
+    close();
+    const now = document.activeElement;
+    const lost = !now || now === document.body || (panel.hidden && panel.contains(now)); // a hidden panel loses focus only later
+    if (had && lost) renderer.domElement.focus({ preventScroll: true });
+  }
 
   // ── Keyboard reach: every claim and claim party as a button ───────────────
   function buildReading() {
@@ -731,7 +754,8 @@ function start(renderer, land) {
     nav.innerHTML = `<h2>Decided claims</h2><ul>${order.map(i => [model.claims[i], i]).map(([l, i]) => `<li><button type="button" data-claim="${i}"><span class="mode" style="--c:${MODE[l.claim.transfer_mode] || '#fff'}"></span>${esc(l.claim.source_name)} → ${esc(l.claim.heir_name)}, ${esc(formatYear(l.year))}</button></li>`).join('')}</ul>`
       + `<h2>Their polities</h2><ul>${parties.map(id => `<li><button type="button" data-polity="${esc(id)}">${esc(nameOf(id))}</button></li>`).join('')}</ul>`
       + (model.unplaced.length ? `<h2>Not drawn</h2><ul>${byYearId(model.unplaced).map(i => [model.unplaced[i], i]).map(([c, i]) => `<li><button type="button" data-unplaced="${i}">${esc(c.source_name)} → ${esc(c.heir_name)}${Number.isInteger(c.transfer_year) ? `, ${esc(formatYear(c.transfer_year))}` : ''}</button></li>`).join('')}</ul>` : '')
-      + (model.unmapped.length ? `<h2>No map position</h2><ul>${model.unmapped.map(id => `<li><button type="button" disabled>${esc(placeName(id))}</button></li>`).join('')}</ul>` : '');
+      // A territory with no position is a link to its own page, so the group can take focus and show (TODO #98).
+      + (model.unmapped.length ? `<h2>No map position</h2><ul>${model.unmapped.map(id => `<li><a href="/territory/?id=${encodeURIComponent(id)}">${esc(placeName(id))}</a></li>`).join('')}</ul>` : '');
     nav.addEventListener('click', ev => {
       const b = ev.target.closest('button');
       if (!b) return;
@@ -875,14 +899,14 @@ function start(renderer, land) {
     placeLabels();
   }
 
+  /** The reader's choices in the address (presentation.md rule 7); a default is left out. */
   function syncUrl() {
-    const q = new URLSearchParams();
-    if (state.view !== 'overview') q.set('view', state.view);
-    if (state.year !== null) q.set('year', String(state.year));
-    if (state.selected) q.set('polity', state.selected);
-    if (state.fullRange) q.set('range', 'full');
-    const s = q.toString();
-    history.replaceState(null, '', s ? `?${s}` : location.pathname);
+    writeUrlState({
+      view: state.view === 'overview' ? null : state.view,
+      year: state.year,
+      id: state.selected,
+      range: state.fullRange ? 'full' : null,
+    });
   }
 
   function writeCount() {
@@ -904,11 +928,10 @@ function start(renderer, land) {
 
   // ── Start ─────────────────────────────────────────────────────────────────
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-  state.fullRange = params.get('range') === 'full';
-  const startYear = Number.parseInt(params.get('year'), 10);
-  state.year = Number.isInteger(startYear) && startYear >= model.y0 && startYear <= NOW ? startYear : null;
-  const startPolity = params.get('polity');
-  state.selected = startPolity && model.polityById.has(startPolity) ? startPolity : null;
+  const url = readUrlState(); // `id` also reads the old `polity` key, so earlier links still open
+  state.fullRange = url.range === 'full';
+  state.year = url.year !== null && url.year >= model.y0 && url.year <= NOW ? url.year : null;
+  state.selected = url.id && model.polityById.has(url.id) ? url.id : null;
   state.lineage = state.selected ? lineage(state.selected) : null;
   // Only a year from the URL widens the range: if it falls outside the default, start on the full span.
   if (state.year !== null && !state.fullRange) {
@@ -919,7 +942,7 @@ function start(renderer, land) {
   applyRange(false);
   buildReading();
   setYear(state.year);
-  state.view = VIEWS[params.get('view')] ? params.get('view') : 'overview';
+  state.view = Object.hasOwn(VIEWS, url.view ?? '') ? url.view : 'overview';
   started = true;
   refit();
 }
