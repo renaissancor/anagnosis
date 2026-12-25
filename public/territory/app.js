@@ -14,7 +14,7 @@
   const $ = id => document.getElementById(id);
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
   const NS = 'http://www.w3.org/2000/svg';
-  const STAR = '#8fd3ff', LINK = '#5c86a3', LINK_ON = '#cdeeff';
+  const STAR = '#8fd3ff', LINK = '#5c86a3', LINK_ON = '#cdeeff', PINNED = '#ffffff', DIM = 0.18;
 
   const status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
@@ -90,8 +90,8 @@
       const linkEnd = state.link && (links.get(state.link).a === id || links.get(state.link).b === id);
       const dim = (act && !on && !close) || (state.link && !linkEnd && !act);
       const r = radius(id);
-      if (a.kind === 'halo') return { x: a.x, y: a.y, size: r * 2.6, color: on ? '#ffffff' : STAR, opacity: dim ? 0.03 : on ? 0.25 : 0.1, zIndex: 0 };
-      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? '#ffffff' : STAR, opacity: dim ? 0.18 : 1, zIndex: 2 };
+      if (a.kind === 'halo') return { x: a.x, y: a.y, size: r * 2.6, color: on ? PINNED : STAR, opacity: dim ? 0.03 : on ? 0.25 : 0.1, zIndex: 0 };
+      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? PINNED : STAR, opacity: dim ? DIM : 1, zIndex: 2 };
     }
     function edgeStyle(k) {
       const l = links.get(k), act = active();
@@ -117,7 +117,7 @@
     // The layer sets Mercator x and y, bbox [0, 1] and no stage padding; the pan and zoom-out limits it sets are
     // narrowed just below. Local style only; without it the layer fetches a third-party demo server.
     // One world, no copies: a copy would show land without its stars, read as "no zones here".
-    const layer = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
+    const { map } = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
     // Without copies MapLibre never shows past the world's edges or zooms out past its width, so sigma's camera keeps
     // to the same world, or the stars would slide off their land. The layer only limits zooming out to the height.
     renderer.setSetting('cameraPanBoundaries', { boundaries: { x: [0, 1], y: [0, 1] } });
@@ -129,15 +129,36 @@
       const { width: W, height: H } = renderer.getDimensions();
       const sw = graphToLatlng(renderer.viewportToGraph({ x: 0, y: H }, { padding: 0 }));
       const ne = graphToLatlng(renderer.viewportToGraph({ x: W, y: 0 }, { padding: 0 }));
-      layer.map.resize();
-      layer.map.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], { duration: 0 });
+      map.resize();
+      map.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], { duration: 0 });
     }
-    layer.map.once('load', () => {
+    map.once('load', () => {
       syncMap();
       // After the layer's own resize handler; the next frame, once sigma has its new size.
       renderer.on('resize', () => { oneWorld(); requestAnimationFrame(syncMap); });
     });
-    const refresh = () => { renderer.refresh(); paintPanel(); };
+    // One key for the HTML legend and the PNG: `cls` styles the legend glyph, the rest is the export's key item.
+    // A pinned star or a picked link draws its stars white and the rest dimmed (nodeStyle), so the key then adds the
+    // white item, worded for the state, and the dimmed one. Hover dims too but only previews, so the key stays put.
+    const KEY = [{ cls: 'dot', label: 'territory', color: STAR, kind: 'dot' },
+      { cls: 'dot big', label: 'more holders', color: STAR, kind: 'dot', size: 7 },
+      { cls: 'line', label: 'shared holder', color: LINK, kind: 'line', size: 2 }];
+    const keyState = () => state.pinned ? 'pinned' : state.link ? 'link ends' : '';
+    const keyItems = () => {
+      const k = keyState();
+      return k ? [...KEY, { cls: 'dot pinned', label: k, color: PINNED, kind: 'dot' },
+        { cls: 'dot dimmed', label: 'dimmed', color: STAR, kind: 'dim', opacity: DIM }] : KEY;
+    };
+    // The legend glyphs take the same colour and opacity as the stars (style.css reads these variables).
+    $('legend').style.setProperty('--pinned', PINNED);
+    $('legend').style.setProperty('--dim', String(DIM));
+    let legendState;
+    function paintLegend() {
+      if (legendState === keyState()) return;
+      legendState = keyState();
+      $('legend').innerHTML = keyItems().map(k => `<div><i class="${k.cls}"></i>${esc(k.label)}</div>`).join('');
+    }
+    const refresh = () => { paintLegend(); renderer.refresh(); paintPanel(); };
     const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
 
     // The frame that holds every star with a margin for names; the zoom-out limit may still crop it on phone.
@@ -279,11 +300,12 @@
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
     // Fit frames every star, as the first frame does; on phone the zoom-out limit may still crop the world's width.
     $('zoom-fit').addEventListener('click', () => cam.animate(starFrame(), { duration: 400 }));
-    // The image holds the stars and links: the MapLibre canvas comes out blank (no preserved buffer), and the names
-    // (#overlay) sit outside sigma's container.
+    // The image holds the land (`maps` redraws the MapLibre canvas just before the copy), the stars, links and names
+    // (#overlay), on the stage's colour and glow, with the legend's key and a credit strip below; api.md 2.11.
     if (window.SigmaExport) {
       $('png').hidden = false;
-      $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: 'territories' })
+      $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer,
+        { fileName: 'territories', layers: ['#overlay'], maps: [map], background: 'stage', key: keyItems().map(({ cls, ...k }) => k) })
         .then(clearPngFail, err => { console.error(err); say(PNG_FAIL); }));
     }
 
@@ -325,8 +347,7 @@
     });
 
     $('count').textContent = `${T.length} zones`;
-    $('legend').innerHTML = [['dot', 'territory'], ['dot big', 'more holders'], ['line', 'shared holder']]
-      .map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
+    paintLegend();
     const missing = T.length - drawn.length;
     say(missing ? `${missing} territories not drawn: no map anchor.` : '');
     overlay();
