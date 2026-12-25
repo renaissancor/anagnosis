@@ -30,6 +30,7 @@
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
   let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
   let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
+  let legendItems = [];               // [colour, legend class, word] triples the legend was last drawn from; the PNG key repeats them
   let G, renderer;
   const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null };
 
@@ -506,6 +507,7 @@
     items.push([STAR.plain, 'dot', 'polity start year']);
     // At most 6 legend items (views/README.md); the chosen star also carries its name in gold, so its item gives way first.
     if (chosenId && items.length < 6) items.unshift([STAR.chosen, 'dot glow', 'chosen polity']);
+    legendItems = items;
     $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
     dock();
   }
@@ -757,6 +759,10 @@
     });
     $('zoom-in').addEventListener('click', () => renderer.getCamera().zoomIn({ duration: 300 }));
     $('zoom-out').addEventListener('click', () => renderer.getCamera().zoomOut({ duration: 300 }));
+    // The image holds the stage's canvas and SVG layers, with the legend as its key (api.md 2.11).
+    $('save-png').addEventListener('click', () => SigmaExport.downloadPng(renderer, {
+      fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(legendItems),
+    }));
     $('zoom-fit').addEventListener('click', () => {
       const all = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
       renderer.getCamera().animate(chosenId ? clearOf(chosenId, all) : all, { duration: 400 });
