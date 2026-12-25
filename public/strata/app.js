@@ -25,9 +25,8 @@ const RANGE_MARGIN = 0.05;  // the default year range is the claims' (or the cho
 const MIN_BLOCK_PX = 3;     // a block is never drawn thinner than this on screen
 const MARGIN = 5;           // degrees around the columns when fitting a view
 
-/** Transfer mode colours and words, the same as /graph.html and /polity/. A kind, not a rank. */
-const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
-const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
+/** Transfer mode colours and words, one home for every view (presentation.md rule 6). A kind, not a rank. */
+const { MODE, MODE_WORD } = window.SuccessionKit;
 const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: '#7b8aa6', cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: '#5c86a3', axis: '#a7b0c0', night: '#070a10' };
 
 const $ = id => document.getElementById(id);
