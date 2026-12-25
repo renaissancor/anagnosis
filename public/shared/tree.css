@@ -1,12 +1,6 @@
 /* The taxonomy pages only (/religion/, /language/, /ethnicity/): a dark radial tree over a key: value panel.
-   Palette copied from /territory/style.css. */
-body.galaxy {
-  color-scheme: dark;
-  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
-  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a; --binding: #8fd3ff; --binding-dim: #5c86a3; --seal: #ff8d84;
-  height: 100vh; overflow: hidden;
-  background: var(--paper);
-}
+   Palette: body.galaxy in reading-room.css. */
+body.galaxy { height: 100vh; overflow: hidden; }
 .galaxy .theme-toggle { display: none; }
 /* The footer stays: it holds the coverage caveat. Compact on night. */
 .galaxy .site-footer { padding: .2rem var(--gutter); font-size: .8rem; line-height: 1.4; }
