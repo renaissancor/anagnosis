@@ -99,6 +99,7 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 129 | Low | `docs/frontend/lab.md` (Blocked by data) | Says "with only 13 claims"; `/api/claim` serves 14 (audit 2026-12-26) | view-builder (lab) | No |
 | 130 | Low | `code/generate-successions.js:251`; `derived/polity_succession.csv` | `relation` is computed from the signal territories, not the full sets: `tsardom_russia` and `russian_federation` both list `kievan_rus` with `territorial_direction` same, yet `shared_territories` is empty and the relation is `kin`, which api.md defines as no shared territory. Labels 2 of the 3 lab gaps (audit 2026-12-26) | build-owner | Yes |
 | 131 | Low | `public/graph.js:610-614`, `:381` | Turning candidates off sets `state.pair` to null but leaves a pair panel up; a later claim hover-leave then hides the panel instead of redrawing the chosen polity's (audit 2026-12-26; the stale panel predates it) | view-builder (succession-graph) | No |
+| 132 | Low | `public/lab/computed-structure/app.js:136`, `:189`, `:192-196` | Lab #125 name placement (audit 2026-12-26, third pass): the nudged box is what later names avoid, so star size still moves some names (Tsardom of Russia shifts between group and between); the nudge does not check earlier names; resize keeps the start-up `stagePadding`; the fallback at :189 stacks Soviet Union and Russian Federation into one garbled word at 390. Fix: store the fixed-radius box, recompute padding on resize, offset a fallback name below the taken spot | view-builder (lab) | No |
 
 ## Open curation
 
