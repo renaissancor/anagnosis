@@ -4,7 +4,7 @@
  * records; nothing else is drawn, and no two polities are ever linked. A dot's size counts the polities recorded
  * against that name alone; the glow behind it counts those under it as well. Counts are counts, never a rank.
  * Reads from /api/taxonomy/:type only id, name, parent, description and founded (api.md 2.6), plus /api/polity.
- * ?id=<node id> opens that node's panel.
+ * ?id=<node id> opens that node's panel; it is read and written through readUrlState/writeUrlState (presentation.md rule 7).
  */
 /** Names arrive in display case; this title-cases only a name with no lowercase letter, and none has one today. */
 function readableName(name) {
@@ -264,7 +264,7 @@ async function renderTaxonomyPage(config) {
   function pin(id, { focus = false, fly = false } = {}) {
     state.pinned = id;
     state.hover = null;
-    history.replaceState(null, '', id ? `?id=${encodeURIComponent(id)}` : location.pathname);
+    writeUrlState({ id });
     refresh();
     if (id && fly) {
       const d = renderer.getNodeDisplayData(id);
@@ -338,7 +338,7 @@ async function renderTaxonomyPage(config) {
     .map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
   say('');
 
-  const asked = new URLSearchParams(location.search).get('id');
+  const asked = readUrlState().id;
   if (asked && nodes.has(asked)) pin(asked, { fly: true });
   else if (asked) say(`No name has the id “${asked}”.`);
   overlay();
