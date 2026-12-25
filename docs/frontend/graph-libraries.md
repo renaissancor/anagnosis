@@ -4,7 +4,7 @@ What other graph viewers do, and which of their ideas fit Anagnosis. Researched 
 
 ## Our stack
 
-sigma 4.0.6, graphology 0.26.0 and graphology-library 0.8.0, vendored without a bundler (`public/shared/vendor/ORIGIN.txt`); three.js for `/strata/`; d3-style SVG for charts that are not networks. sigma 4.1.4 with `@sigma/layer-maplibre` and maplibre-gl 6.23.1 sits beside 4.0.6 in `public/shared/vendor/sigma-4.1/` (2026-12-26, TODO #123) for a view that opts in (below); no page loads it yet.
+sigma 4.0.6, graphology 0.26.0 and graphology-library 0.8.0, vendored without a bundler (`public/shared/vendor/ORIGIN.txt`); three.js for `/strata/`; d3-style SVG for charts that are not networks. sigma 4.1.4 with `@sigma/layer-maplibre` and maplibre-gl 6.23.1 sits beside 4.0.6 in `public/shared/vendor/sigma-4.1/` (2026-12-26) for a view that opts in (below); the `/territory/` index loads it and draws its zones on the map layer, and every other sigma page loads 4.0.6.
 
 ## Licence rule
 
@@ -29,7 +29,7 @@ Common ground: six of seven use sigma with graphology, and none draws a graph on
 From [sigmajs.org/examples](https://www.sigmajs.org/examples/) (47 examples) and the changelog:
 
 - **In core, no package needed:** curved and parallel edges, edge styles (dashed, gradient), label attachments (hover cards; not yet checked on 4.0.6), cluster labels.
-- **`@sigma/export-image`:** PNG or JPEG of the WebGL layer; our SVG axes and labels would not be in it (inferred). Not vendored (2026-12-26, TODO #121): 4.0.1 ships ESM and CommonJS builds (`dist/*.esm.js`, `dist/*.cjs.js`) but no browser global build, and imports `sigma` and `file-saver` (package file list checked with `npm pack --dry-run`, 2026-12-26). `public/shared/sigma-export.js` (`SigmaExport`) does the same job without a bundler: it renders synchronously and copies every canvas in the sigma container into one PNG. Checked headless on sigma 4.0.6: nodes, edges and labels are in the image, since 4.0.6 draws labels on the WebGL stage.
+- **`@sigma/export-image`:** PNG or JPEG of the WebGL layer; our SVG axes and labels would not be in it (inferred). Not vendored (2026-12-26): 4.0.1 ships ESM and CommonJS builds (`dist/*.esm.js`, `dist/*.cjs.js`) but no browser global build, and imports `sigma` and `file-saver` (package file list checked with `npm pack --dry-run`, 2026-12-26). `public/shared/sigma-export.js` (`SigmaExport`) does the job without a bundler and holds more: sigma's canvases, the page's canvas and SVG overlays (names, axes, glow), the stage background, a MapLibre map's land, and a key and credit strip below the stage. Every sigma page's PNG button calls it; the options and each page's call are in `../model/api.md` section 2.11.
 - **`@sigma/layer-webgl`:** contours and heatmaps behind nodes.
 - **`@sigma/layer-maplibre`, `@sigma/layer-leaflet`:** a map under the graph; need sigma 4.1 or later. The maplibre layer is vendored with a local style (below); leaflet is not.
 - **`@sigma/node-border`, `@sigma/node-piechart`, `@sigma/node-image`:** status rings, mixed-share nodes, pictures.
