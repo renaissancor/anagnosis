@@ -71,6 +71,8 @@ body.galaxy { height: 100vh; overflow: hidden; }
 .legend i.arc { height: 9px; border: 1px dashed #7b8aa6; border-left: 0; border-radius: 0 8px 8px 0; width: 14px; margin-right: 10px; }
 .legend i.dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 8px; background: #8fd3ff; }
 .legend i.dot.big { width: 14px; height: 14px; margin: 0 5px; }
+.legend i.dot.pinned { background: #ffffff; }
+.legend i.dot.dimmed { opacity: .18; }
 .legend i.line { height: 2px; background: #5c86a3; border-radius: 0; }
 
 /* Every territory (index) or computed candidate (?id=) as a button, for keyboard use: hidden until one has focus. */

@@ -14,7 +14,7 @@
   const $ = id => document.getElementById(id);
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
   const NS = 'http://www.w3.org/2000/svg';
-  const STAR = '#8fd3ff', LINK = '#5c86a3', LINK_ON = '#cdeeff';
+  const STAR = '#8fd3ff', LINK = '#5c86a3', LINK_ON = '#cdeeff', PINNED = '#ffffff', DIM = 0.18;
 
   const status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
@@ -90,8 +90,8 @@
       const linkEnd = state.link && (links.get(state.link).a === id || links.get(state.link).b === id);
       const dim = (act && !on && !close) || (state.link && !linkEnd && !act);
       const r = radius(id);
-      if (a.kind === 'halo') return { x: a.x, y: a.y, size: r * 2.6, color: on ? '#ffffff' : STAR, opacity: dim ? 0.03 : on ? 0.25 : 0.1, zIndex: 0 };
-      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? '#ffffff' : STAR, opacity: dim ? 0.18 : 1, zIndex: 2 };
+      if (a.kind === 'halo') return { x: a.x, y: a.y, size: r * 2.6, color: on ? PINNED : STAR, opacity: dim ? 0.03 : on ? 0.25 : 0.1, zIndex: 0 };
+      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? PINNED : STAR, opacity: dim ? DIM : 1, zIndex: 2 };
     }
     function edgeStyle(k) {
       const l = links.get(k), act = active();
@@ -137,7 +137,21 @@
       // After the layer's own resize handler; the next frame, once sigma has its new size.
       renderer.on('resize', () => { oneWorld(); requestAnimationFrame(syncMap); });
     });
-    const refresh = () => { renderer.refresh(); paintPanel(); };
+    // One key for the HTML legend and the PNG: `cls` styles the legend glyph, the rest is the export's key item.
+    // While a star is pinned the rest dims (nodeStyle), so the key adds the pinned colour and the dimmed opacity.
+    const KEY = [{ cls: 'dot', label: 'territory', color: STAR, kind: 'dot' },
+      { cls: 'dot big', label: 'more holders', color: STAR, kind: 'dot', size: 7 },
+      { cls: 'line', label: 'shared holder', color: LINK, kind: 'line', size: 2 }];
+    const PIN_KEY = [{ cls: 'dot pinned', label: 'pinned', color: PINNED, kind: 'dot' },
+      { cls: 'dot dimmed', label: 'dimmed', color: STAR, kind: 'dim', opacity: DIM }];
+    const keyItems = () => state.pinned ? [...KEY, ...PIN_KEY] : KEY;
+    let legendPinned;
+    function paintLegend() {
+      if (legendPinned === !!state.pinned) return;
+      legendPinned = !!state.pinned;
+      $('legend').innerHTML = keyItems().map(k => `<div><i class="${k.cls}"></i>${esc(k.label)}</div>`).join('');
+    }
+    const refresh = () => { paintLegend(); renderer.refresh(); paintPanel(); };
     const at = id => renderer.graphToViewport({ x: G.getNodeAttribute(id, 'x'), y: G.getNodeAttribute(id, 'y') });
 
     // The frame that holds every star with a margin for names; the zoom-out limit may still crop it on phone.
@@ -280,13 +294,11 @@
     // Fit frames every star, as the first frame does; on phone the zoom-out limit may still crop the world's width.
     $('zoom-fit').addEventListener('click', () => cam.animate(starFrame(), { duration: 400 }));
     // The image holds the land (`maps` redraws the MapLibre canvas just before the copy), the stars, links and names
-    // (#overlay), on the stage's colour and glow, with a key and credit strip below; api.md 2.11.
-    const PNG_KEY = [{ label: 'territory', color: STAR, kind: 'dot' }, { label: 'more holders', color: STAR, kind: 'dot', size: 7 },
-      { label: 'shared holder', color: LINK, kind: 'line', size: 2 }];
+    // (#overlay), on the stage's colour and glow, with the legend's key and a credit strip below; api.md 2.11.
     if (window.SigmaExport) {
       $('png').hidden = false;
       $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer,
-        { fileName: 'territories', layers: ['#overlay'], maps: [map], background: 'stage', key: PNG_KEY })
+        { fileName: 'territories', layers: ['#overlay'], maps: [map], background: 'stage', key: keyItems().map(({ cls, ...k }) => k) })
         .then(clearPngFail, err => { console.error(err); say(PNG_FAIL); }));
     }
 
@@ -328,8 +340,7 @@
     });
 
     $('count').textContent = `${T.length} zones`;
-    $('legend').innerHTML = [['dot', 'territory'], ['dot big', 'more holders'], ['line', 'shared holder']]
-      .map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
+    paintLegend();
     const missing = T.length - drawn.length;
     say(missing ? `${missing} territories not drawn: no map anchor.` : '');
     overlay();
