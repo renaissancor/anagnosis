@@ -29,6 +29,7 @@
 | `arc-diagram/` | Same, one time line; claims above, candidates below | 3 | testing |
 | `radial-ego/` | One polity's neighbours, walked hop by hop | 3 | testing |
 | `hive-plot/` | Cross-region flows over time, axis per approx. region | 3 | testing |
+| `claim-histogram/` | Which decided claims fall in a chosen year range, and which polities do they join? Histogram brush under the `/graph.html` star chart (TODO #114) | — | testing (built 2026-12-26; not yet audited) |
 
 ## Where the lab stopped (2026-12-07)
 
