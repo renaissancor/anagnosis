@@ -562,6 +562,7 @@ function start(renderer, land) {
     if (!state.selected) returnFocus();
   }
   function setYear(y) {
+    if (y === 0) y = 1; // never shown as "0 CE", never written as year=0
     state.year = y;
     yearOut.textContent = y === null ? 'All years' : formatYear(y);
     yearClear.hidden = y === null;
@@ -772,8 +773,19 @@ function start(renderer, land) {
   }
 
   // ── Year slider ───────────────────────────────────────────────────────────
+  // There is no year 0 (BCE negative, CE positive): the slider steps from 1 BCE straight to 1 CE and back.
   yearInput.value = String(Math.round((model.y0 + NOW) / 2));
-  yearInput.addEventListener('input', () => setYear(Number(yearInput.value)));
+  let lastThumb = 1;
+  yearInput.addEventListener('focus', () => { lastThumb = Number(yearInput.value) || 1; });
+  yearInput.addEventListener('input', () => {
+    let y = Number(yearInput.value);
+    if (y === 0) {
+      y = lastThumb > 0 ? -1 : 1; // the side the thumb came from decides
+      if (y < Number(yearInput.min)) y = 1; // a range starting at 0 has no 1 BCE
+    }
+    setYear(y);
+    lastThumb = y;
+  });
   yearClear.addEventListener('click', () => setYear(null));
 
   // ── Year range ────────────────────────────────────────────────────────────
@@ -940,6 +952,7 @@ function start(renderer, land) {
   }
   writeLegend();
   applyRange(false);
+  if (yearInput.value === '0') yearInput.value = '1'; // the thumb never rests on the missing year 0
   buildReading();
   setYear(state.year);
   state.view = Object.hasOwn(VIEWS, url.view ?? '') ? url.view : 'overview';
