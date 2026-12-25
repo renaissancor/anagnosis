@@ -34,6 +34,11 @@
  * below the stage, in the page's sans font; the image grows taller by the strip and nothing
  * in the stage is covered. Without them the image has no strip, as before.
  *
+ * `maps`: MapLibre maps whose canvas is in the image, e.g. `[bindMaplibreLayer(...).map]`
+ * from `@sigma/layer-maplibre`. Their WebGL buffer is cleared after each frame, so the
+ * export calls `map.redraw()` (synchronous) and copies the canvas in the same task; without
+ * it the land comes out blank.
+ *
  * `pixelRatio`: device pixels per CSS pixel in the image; default `devicePixelRatio`.
  *
  * `toCanvas` is synchronous and takes canvas layers only; `compose` takes both and resolves
@@ -370,14 +375,17 @@
   }
 
   /**
-   * The drawing itself, in one task: sigma's WebGL contexts do not preserve
+   * The drawing itself, in one task: sigma's WebGL contexts (and MapLibre's) do not preserve
    * the drawing buffer, so render synchronously and copy before the browser clears the buffer.
    * `images` maps each SVG layer to its loaded Image. Canvases are copied in device pixels
    * with no transform, as the first version of this file did, so a call with no options gives
    * the same bytes as it did; the painted background, borders and key are drawn in CSS pixels.
    */
-  function draw(renderer, layers, images, { background, pixelRatio, key, credit } = {}) {
+  function draw(renderer, layers, images, { background, pixelRatio, key, credit, maps } = {}) {
     renderer.refresh();
+    // A MapLibre map (`@sigma/layer-maplibre` puts its canvas in the sigma container) draws
+    // synchronously on redraw(), so its canvas holds the current frame in this task.
+    for (const m of maps || []) if (m && typeof m.redraw === 'function') m.redraw();
     const container = renderer.getContainer();
     const ratio = pixelRatio || root.devicePixelRatio || 1;
     const items = [container, ...layers].sort(stackOrder);
