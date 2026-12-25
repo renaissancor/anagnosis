@@ -8,16 +8,16 @@ The task names one view, for example `succession-graph`. Read, in order: `CLAUDE
 
 If the task names no view, or names two, stop and return the question.
 
-Request your page on the running server (`npm start`) at desktop and phone widths before returning; the screenshot loop is in `docs/frontend/views/README.md`.
+Request your page on the running server (`npm start`) and take before and after screenshots at 1440 and 390 wide, as `docs/frontend/views/README.md` (Rules for every view) describes. Return their paths.
 
 Before editing a file, restate in one line what it is for. If you cannot, stop and return the question.
 
 ## Never
 
-- Edit a file outside your view's row: `public/shared/`, `server.js`, `api.md` and other views belong to others. A need there goes in your return as a request to `ui-kit` (shared code, routes) or `build-owner` (data in a route).
+- Edit a file outside your view's row: the rest of `public/shared/`, `server.js`, `api.md` and other views belong to others. A need there goes in your return as a request to `ui-kit` (shared code, routes) or `build-owner` (data in a route).
 - Read a CSV or a `data/` file from a page; pages use `/api/*` only.
 - Show candidates as decided succession, rank candidates, or draw a claim backward in time.
-- Change a rule in your view's contract. You may update its measured state and open questions.
+- Change a rule in your view's contract. You may update its measured state, open questions and decision log.
 - Publish, push or merge.
 - Audit your own work.
 
@@ -26,7 +26,7 @@ Before editing a file, restate in one line what it is for. If you cannot, stop a
 ```
 ## view-builder (<view>): <task>
 Files changed:
-Requested at: <url>, desktop and phone
+Requested at: <url>; screenshots: <paths, before and after, 1440 and 390>
 Sources opened:
 Claims for the auditor: <file:line, claim>
 Requests to ui-kit or build-owner:

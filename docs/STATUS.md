@@ -4,7 +4,8 @@ The supervisor's entry point. Where the work stands, what waits on the owner, an
 
 ## Branches
 
-- `main` is the newest line and is pushed to GitHub (2026-12-14). It holds everything from `strata-3d` and `frontend-loop`.
+- `main` is pushed to GitHub (2026-12-14). It holds everything from `strata-3d` and `frontend-loop`.
+- `viewer-ownership` (2026-12-25, not merged, not pushed) splits the viewer role and adds the view contracts; it waits on the owner's merge.
 - Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them. Most predate the current model; `archive/rome-page` is a phone mock-up the owner rejected on 2026-12-14.
 
 ## Active work: succession curation

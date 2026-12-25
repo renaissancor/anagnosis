@@ -28,7 +28,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 ## Queued
 
-TODO rows: none yet; the shared palette defect #95 is ui-kit's. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+TODO rows: #95 (shared palette: ui-kit first, then this view). The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 

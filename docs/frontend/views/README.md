@@ -13,7 +13,7 @@ The viewer is split into views. Each view has one contract here and one row in t
 | taxonomy-tree | `/religion/`, `/language/`, `/ethnicity/` | [taxonomy-tree.md](taxonomy-tree.md) | sigma |
 | strata | `/strata/` | [strata.md](strata.md) | three.js |
 | history | `/history/` | [history.md](history.md) | SVG, not a network |
-| lab | `/lab/` | [`../lab.md`](../lab.md) | varies |
+| lab | `/lab/` | [`../lab.md`](../lab.md) (also the lab's contract) | varies |
 
 ## Running a batch
 
@@ -22,7 +22,7 @@ The viewer is split into views. Each view has one contract here and one row in t
 3. **Views in parallel.** Send one `view-builder` per view, each in its own worktree (`git worktree add`), with the brief below. Views have separate write sets, so they never collide. Two tasks on the same view run one after the other.
 4. **Audit each.** A fresh `auditor` gets the diff and before and after screenshots, and checks meaning first (the rules below), then the text budget.
 5. **Fix once** if it fails, audit again; if it still fails, drop the worktree and log the row as failed.
-6. **Merge** each passed worktree into the working branch, log any returned defects in `TODO.md`, and update the view's contract decision log. Nothing is pushed.
+6. **Merge** each passed worktree into the working branch and log any returned defects in `TODO.md`. The view-builder writes its own contract's decision-log line in its diff; the main session does not edit view contracts. Nothing is pushed.
 
 A `view-builder` that needs a shared change returns it as a request. The main session sends that request to `ui-kit` and then sends the view task again.
 
@@ -40,7 +40,7 @@ Return in the format of your role file.
 ## Rules for every view
 
 - **Meaning first.** Claims are ink and candidates pencil, never mixed (`model/presentation.md` rules 2 and 5). No ranking the data does not hold, no arrow running backward in time, nothing the model docs do not say. Past failures are listed in [`../lab.md`](../lab.md#where-the-lab-stopped-2026-12-07).
-- **A diagram carries the meaning.** Text budget: header one line; legend at most 6 items of at most 3 words; no tables or paragraphs; panels as key: value lines.
+- **A diagram carries the meaning.** Text budget (the one home of this rule): header one line; legend at most 6 items, each a glyph and at most 3 words; no tables or paragraphs; panels as key: value lines.
 - **Look.** The owner likes the dark, glowing, free-zoom galaxy look.
 - **sigma.js** wherever the data is a network, using the vendored files in `public/shared/vendor/`. Library choices and ideas: [`../graph-libraries.md`](../graph-libraries.md).
-- **Screenshots:** headless playwright at 1440 and 390 wide; setup notes in [`../lab.md`](../lab.md#where-the-lab-stopped-2026-12-07).
+- **Screenshots:** the builder takes before and after screenshots with headless playwright at 1440 and 390 wide and returns their paths; the auditor compares them. Setup notes are in [`../lab.md`](../lab.md#where-the-lab-stopped-2026-12-07).

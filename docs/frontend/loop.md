@@ -18,11 +18,7 @@ Started 2026-12-08 at the owner's request, on branch `frontend-loop`. It runs ba
 ## Rules
 
 - Every page stays a diagram, and the diagram carries the meaning.
-- **Text budget** (from lab.md):
-  - Header: one line.
-  - Legend: 6 items or fewer, each at most 3 words.
-  - No tables or paragraphs.
-  - Panels: key: value lines.
+- **Text budget:** see [`views/README.md`](views/README.md#rules-for-every-view).
 - Data defects go to `docs/TODO.md`. This loop never touches `csvs/`, `panels/`, `derived/` or `data/`.
 
 ## Rotation

@@ -191,7 +191,7 @@ The main session runs librarians, since role agents cannot start them, and passe
 | `docs/migration/` | role-owned | `curator` |
 | `code/`, `scripts/`, `derived/`, `data/index.js`, `data/README.md`, `package.json`, `package-lock.json` | role-owned | `build-owner` |
 | `docs/model/build.md`, `docs/model/erd.md`, `docs/model/erd.sql`, `docs/model/erd_nofk.sql` | role-owned | `build-owner` |
-| `server.js`, `public/404.html`, `public/shared/` except the view files below, `docs/model/api.md`, `docs/model/presentation.md`, `docs/frontend/` except `views/` | role-owned | `ui-kit` |
+| `server.js`, `public/404.html`, `public/shared/` except the view files below, `docs/model/api.md`, `docs/model/presentation.md`, `docs/frontend/graph-libraries.md` | role-owned | `ui-kit` |
 | View `home`: `public/index.html`, `public/home.js`, `public/home.css` | role-owned | `view-builder` for `home` |
 | View `succession-graph`: `public/graph.html`, `public/graph.js`, `public/graph-view.css` | role-owned | `view-builder` for `succession-graph` |
 | View `polity`: `public/polity/` | role-owned | `view-builder` for `polity` |
@@ -199,9 +199,9 @@ The main session runs librarians, since role agents cannot start them, and passe
 | View `taxonomy-tree`: `public/ethnicity/`, `public/language/`, `public/religion/`, `public/shared/tree.js`, `public/shared/tree.css` | role-owned | `view-builder` for `taxonomy-tree` |
 | View `strata`: `public/strata/` | role-owned | `view-builder` for `strata` |
 | View `history`: `public/history/`, `public/shared/history.css` | role-owned | `view-builder` for `history` |
-| View `lab`: `public/lab/` (paused) | role-owned | `view-builder` for `lab`, one lab folder per run |
-| `docs/frontend/views/<view>.md` | role-owned; rule changes are the project owner's | `view-builder` for that view |
-| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/frontend/views/README.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
+| View `lab`: `public/lab/` (paused), `docs/frontend/lab.md` | role-owned | `view-builder` for `lab`: one lab folder per run, plus the lab index page and its row in `lab.md` |
+| `docs/frontend/views/<view>.md` | role-owned: measured state, open questions and the decision log; rule changes are the project owner's | `view-builder` for that view |
+| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/frontend/views/README.md`, `docs/frontend/loop.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
 | No path | read-only | `auditor`, `source-*` librarians |
 | `data/` output, `anagnosis.db`, `sources/` | built, untracked | `build-owner`'s scripts; never by hand |
 
