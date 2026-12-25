@@ -23,7 +23,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `tree.js` 345, `tree.css` 81; each `app.js` 9 and `index.html` 22 (`wc -l`) |
+| Lines | `tree.js` 345, `tree.css` 75; each `app.js` 9 and `index.html` 22 (`wc -l`) |
 | sigma instances | 1, in `tree.js` (`grep -c "new Sigma"`) |
 | URL state | `id` read with `readUrlState()`, written with `writeUrlState({ id })`; no own query parsing (`grep -n "UrlState\|URLSearchParams\|history\." tree.js`) |
 | Click dims to lineage | yes: a pinned or hovered name keeps its ancestors and descendants lit (`lineageOf` in `tree.js`) |
@@ -41,3 +41,4 @@ None recorded yet.
 - 2026-12-08 (loop): radial taxonomy trees through one shared `tree.js`.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
 - 2026-12-26: `tree.js` adopts `readUrlState`/`writeUrlState` for `id` (presentation.md rule 7). Other keys such as `year` now stay in the address when a name is chosen or closed; before, they were dropped.
+- 2026-12-26 (TODO #95): `tree.css` drops its copy of the galaxy palette; `body.galaxy` in `reading-room.css` holds it. Screenshots pixel-identical on all three pages.
