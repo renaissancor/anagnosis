@@ -124,7 +124,7 @@ From the graph library research of 2026-12-25; the evidence is in [`frontend/gra
 
 | # | View | Idea | Owner role | Approval |
 |---|---|---|---|---|
-| 114 | succession-graph (prototype in lab) | Year histogram of decided claims under the graph; dragging a range lights the polities and claims of that range and dims the rest. Build in the view first; lift into `public/shared/` only when a second view takes it | view-builder (lab), reading the succession-graph contract | Approved 2026-12-25 (D7): the first role task |
+| 114 | succession-graph (prototype in lab) | Year histogram with a range brush: built and audited 2026-12-26 as `/lab/claim-histogram/`. Open: promote into `/graph.html`; transfer-year ticks show only for lit claims there | owner (promote), then view-builder (succession-graph) | Yes |
 | 115 | succession-graph | Several decided claims on one pair drawn as curved parallel edges; hover card with transfer year, mode and one "because" line from a single vocabulary. Check label attachments on sigma 4.0.6 first | view-builder (succession-graph) | Yes |
 | 116 | succession-graph | Positions computed once and kept when candidates are toggled on and off, so the map does not reshuffle | view-builder (succession-graph) | Yes |
 | 117 | succession-graph, polity, territory | A click dims everything but the chosen polity and its 1–2 step neighbours instead of opening a page; chosen polity, year and toggles live in the URL and survive a switch between views | ui-kit (URL helper in `site.js`), then each view-builder | Yes |
