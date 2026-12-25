@@ -25,18 +25,18 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `graph.js` 774, `graph.html` 52, `graph-view.css` 94 (`wc -l`) |
+| Lines | `graph.js` 776, `graph.html` 52, `graph-view.css` 94 (`wc -l`) |
 | Pairs with more than one decided claim | 0 of 14 claims (`/api/claim`), so no arc shows today |
+| sigma stage height against `#graph` | 750 vs 749.9 at 1440; 554 vs 553.7 at 390 (canvas CSS height, set from sigma's dimensions; was 583 at 390 before #140) |
 | sigma instances | 1 (`grep -c "new Sigma" public/graph.js`) |
 
 ## Queued
 
-TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, #55. Done 2026-12-26 on this view: #115, #116, #117 (view part), #119, #121 (view part), #126, #131. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, #55. Done 2026-12-26 on this view: #115, #116, #117 (view part), #119, #121 (view part), #126, #131, #140. The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
 - On a phone a tapped star is kept clear of the panel, but its claim partners can sit under it (rule 4); the click only pans the least distance for the star itself. Unchanged by #117.
-- At 390 wide (DPR 2) the exported PNG puts sigma's stars and arrows about 10 CSS pixels above the SVG names and rings; at 1440 (DPR 1) they line up. The image is composed by the shared `sigma-export.js` (a `ui-kit` file), so this view only reports it.
 
 ## Decision log
 
@@ -49,5 +49,6 @@ TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, 
 - 2026-12-26 (#119): a polity in a drawn candidate pair and in no decided claim gets one dashed pencil ring behind its star, the same for every such polity (fainter under `all`). It is derived from candidates, so it shows only when candidates are on (rule 2). sigma 4.0.6 core has no border layer, so the ring is SVG. The legend keeps 6 items by dropping "chosen polity" first when the ring item is added.
 - 2026-12-26 (#117 view part): a click on a star chooses it (`id` in the URL, no navigation) and dims every star, claim, ring, name and axis tick outside its decided-claim neighbourhood two steps out; with candidates on, its own candidate pairs stay lit too.
 - 2026-12-26 (audit fix, main session): the #119 ring shows only under `evidence=chosen` (under `all` it marked 475 of 478 non-claim polities); its set excludes every party to any decided claim, drawn or not. #117 candidates light one step only (decided). The claim hover card redraws the panel from state on leave. Rule line references updated to `graph.js:8` and `:145` (numbers only).
-- 2026-12-26 (#121 view part): a PNG button at the end of the zoom group (`aria-label` "Zoom and export") calls `SigmaExport.downloadPng` exactly as `model/api.md` 2.11 gives it; `legendItems` keeps the triples the legend was last drawn from, so the image's key matches the legend. The tooltip says what the image holds. The group grows from 108 to 158 pixels; at 390 wide `fronts()` then frames `?id=ottoman_empire&evidence=chosen` further right and lower (every partner still named), and the bare and `all` 390 views keep their framing. No Gephi Lite link (held for the owner).
+- 2026-12-26 (#121 view part): a PNG button at the end of the zoom group (`aria-label` "Zoom and export") calls `SigmaExport.downloadPng` exactly as `model/api.md` 2.11 gives it; `legendItems` keeps the triples the legend was last drawn from, so the image's key matches the legend. The tooltip says what the image holds. The group grows from 108 to 158 pixels; after #140 the 390 framing of `?id=ottoman_empire&evidence=chosen` is close to the framing before the button (every claim partner named), and the bare and `all` 390 views keep theirs. No Gephi Lite link (held for the owner).
 - 2026-12-26 (#131 re-check, unaudited merge): at 1440 and 390, a pair panel turns into the chosen polity's panel when candidates go off; a claim hover card gives way on leave to the polity panel, or to nothing when none was open; a pair panel with no chosen polity could not be opened to test: candidate lines never take a hover or a click (none found at 1440 under `all`, nor under `chosen` across 64 Ottoman lines), and the reading list gives pairs only for a chosen polity. That branch (`closePanel()`) was read, not run.
+- 2026-12-26 (#140): sigma measured `#graph` once, before the header, legend and zoom group settled, so at 390 its stage stayed 583 pixels tall in a 553.7 pixel container and stars sat about 15 pixels low until the next render (the same cause put them off their names in the PNG). A `ResizeObserver` on `#graph` now calls `renderer.resize()` and `refresh()` on every size change. The six exports at 1440 and 390 put stars beside their names.

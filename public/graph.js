@@ -237,6 +237,8 @@
       nodeReducer: n => nodeStyle(G.getNodeAttributes(n), near),
       edgeReducer: k => edgeStyle(G.getEdgeAttributes(k), arrow.name),
     });
+    // sigma measures its container once, before the header, legend and zoom group settle; follow every later size change (#140).
+    new ResizeObserver(() => { renderer.resize(); renderer.refresh(); }).observe($('graph'));
     renderer.restyle = () => { near = neighbours(); around = aroundChosen(); renderer.refresh(); };
     renderer.near = () => near;
 
