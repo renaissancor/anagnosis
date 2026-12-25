@@ -29,3 +29,14 @@ shares the graphology MIT licence and author). sigma and graphology drive /polit
 /graph.html, /territory/ and the taxonomy pages (/religion/, /language/, /ethnicity/),
 through public/shared/tree.js for the last three, and the /lab/ prototypes;
 graphology-library is loaded by /lab/ pages only.
+
+dagre.min.js is @dagrejs/dagre 3.1.5 (dist/dagre.min.js, IIFE, global `dagre`), from
+https://registry.npmjs.org/@dagrejs/dagre/-/dagre-3.1.5.tgz, copied unmodified on 2026-12-26.
+sha256 29084a30f9d1d5824566d24bdf78f7ae6ab46aa617af9be01401330ddd293809
+MIT, see LICENSE-dagre.txt. It bundles @dagrejs/graphlib 4.1.0 (exposed as dagre.graphlib),
+which carries the same MIT licence and author. Its last line names dagre.min.js.map, which
+is not vendored; a browser asks for it only with developer tools open. Needs structuredClone
+(every current browser). Layered layout for row order with fewer crossings on time-axis pages
+(TODO #122); no page loads it yet. Chosen over d3-dag 2.0.0, whose IIFE bundles
+javascript-lp-solver (Unlicense), quadprog and stringify-object (BSD-2-Clause) alongside its
+own MIT code and merges into the global `d3`.

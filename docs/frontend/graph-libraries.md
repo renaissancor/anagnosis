@@ -42,7 +42,7 @@ From [sigmajs.org/examples](https://www.sigmajs.org/examples/) (47 examples) and
 
 | Library | Fit | Licence | Note |
 |---|---|---|---|
-| d3-dag, dagre | Row order with fewer crossings for time-axis pages; we set x = year ourselves | MIT | Fit unverified |
+| d3-dag, dagre | Row order with fewer crossings for time-axis pages; we set x = year ourselves | MIT | dagre 3.1.5 vendored 2026-12-26 (`vendor/ORIGIN.txt`), unused yet. With `rankdir: 'LR'` and each edge's `minlen` set to the year-bucket gap, a five-node test kept rank order equal to year order; dagre has no fixed rank per node, so slack edges can stretch. d3-dag's rank accessor fits better but bundles more licences |
 | ELK.js layered | Strong layered layout; the bundled file loads without a build | EPL-2.0 | Licence check needed |
 | Storyline layouts (PNNL Sven, iStoryline.js) | A region's polities as strands that split and merge | Unverified | Large effort |
 | `@cosmograph/cosmos` | Very large graphs | CC BY-NC | Blocked by our licence policy |
