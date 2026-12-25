@@ -123,6 +123,14 @@ app.get('/api/succession', (req, res) => {
 // (api.md section 2.4b). A claim is a directed edge source → heir; a candidate is undirected,
 // one edge per polity pair, because its from/to is ordering, not flow (graph.md).
 
+// Edge colour and weight are attributes Gephi Lite renders on import (it colours edges by a `color`
+// field and sizes them by a `weight` field), so a candidate never looks like a claim there.
+// Claim colours come from MODE in public/shared/succession-kit.js, the one home (presentation.md rule 6).
+const { MODE } = require('./public/shared/succession-kit.js');
+const EXPORT_CANDIDATE_COLOR = '#9a9a9a'; // grey: computed, pencil
+const EXPORT_CLAIM_NO_MODE = '#2b2118';   // reading-room ink, for a claim whose mode is not recorded
+const EXPORT_WEIGHT = { claim: 4, candidate: 1 };
+
 function buildGraphExport() {
   const nodes = (db.polities || []).map(p => ({
     key: p.id,
@@ -139,7 +147,10 @@ function buildGraphExport() {
       key: `claim:${c.id}`,
       source: c.source_id,
       target: c.heir_polity_id,
-      attributes: { kind: 'claim', transfer_year: c.transfer_year ?? null, transfer_mode: c.transfer_mode || null },
+      attributes: {
+        kind: 'claim', transfer_year: c.transfer_year ?? null, transfer_mode: c.transfer_mode || null,
+        color: MODE[c.transfer_mode] || EXPORT_CLAIM_NO_MODE, weight: EXPORT_WEIGHT.claim,
+      },
     });
   }
   const pairs = new Set();
@@ -149,7 +160,7 @@ function buildGraphExport() {
     const key = `candidate:${a}|${b}`;
     if (pairs.has(key)) continue;
     pairs.add(key);
-    edges.push({ key, source: a, target: b, undirected: true, attributes: { kind: 'candidate' } });
+    edges.push({ key, source: a, target: b, undirected: true, attributes: { kind: 'candidate', color: EXPORT_CANDIDATE_COLOR, weight: EXPORT_WEIGHT.candidate } });
   }
   return {
     attributes: {

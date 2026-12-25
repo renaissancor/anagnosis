@@ -135,14 +135,16 @@ Source: `data/inheritance/` through `db.inheritanceClaims` and `db.inheritanceTe
 
 ### 2.4b `GET /api/graph.json`: graph export for Gephi Lite
 
-Added 2026-12-26 (TODO #120). A read-only export of claims and candidates in [graphology's serialization format](https://graphology.github.io/serialization.html), so a reader can open the graph in [Gephi Lite](https://lite.gephi.org). Built once at start-up in `server.js` from `db.polities`, `db.inheritanceClaims` and `db.successions`; adds no data. About 660 KB (496 nodes, 14 claim edges, 3808 candidate edges, measured 2026-12-26).
+Added 2026-12-26 (TODO #120). A read-only export of claims and candidates in [graphology's serialization format](https://graphology.github.io/serialization.html), so a reader can open the graph in [Gephi Lite](https://lite.gephi.org). Built once at start-up in `server.js` from `db.polities`, `db.inheritanceClaims` and `db.successions`; adds no data. About 770 KB (496 nodes, 14 claim edges, 3808 candidate edges, measured 2026-12-26 after `color` and `weight` were added).
 
 - `attributes`: `{name, kinds, claims_not_drawn}`. `kinds` says in words what the two edge kinds mean; `claims_not_drawn` lists the ids of claims whose source is not a polity (or whose ends are not polities), which have no node to attach to. Empty today.
 - `options`: `{type: "mixed", multi: true, allowSelfLoops: false}`, so `graphology.Graph.from(data)` builds the right graph.
 - `nodes[]`: `{key: <polity id>, attributes: {label, start, end}}`, every polity; `end` is `null` when ongoing. No positions: the viewer lays the graph out.
 - `edges[]`, two kinds, told apart by `attributes.kind`:
-  - `kind: "claim"`: decided succession. `key` is `claim:<claim id>`; directed, `source` = the claim's `source_id`, `target` = `heir_polity_id`; attributes `transfer_year` (integer \| null) and `transfer_mode` (section 2.4a vocabulary \| null).
-  - `kind: "candidate"`: computed by a script, never decided (`graph.md`). `undirected: true`, one edge per polity pair (`key` is `candidate:<a>|<b>`, ids sorted), because a candidate's `from`/`to` is ordering, not flow; the 31 pairs that `/api/succession` holds in both directions become one edge. No other attributes.
+  - `kind: "claim"`: decided succession. `key` is `claim:<claim id>`; directed, `source` = the claim's `source_id`, `target` = `heir_polity_id`; attributes `transfer_year` (integer \| null), `transfer_mode` (section 2.4a vocabulary \| null), `color` (the mode's colour from `MODE` in `public/shared/succession-kit.js`, which `server.js` requires, so there is one home; `#2b2118` ink if the mode is not recorded) and `weight` 4.
+  - `kind: "candidate"`: computed by a script, never decided (`graph.md`). `undirected: true`, one edge per polity pair (`key` is `candidate:<a>|<b>`, ids sorted), because a candidate's `from`/`to` is ordering, not flow; the 31 pairs that `/api/succession` holds in both directions become one edge. Attributes `color` `#9a9a9a` (grey) and `weight` 1.
+
+`color` and `weight` are there for Gephi Lite (added 2026-12-26): on import it colours edges by a field named `color` whose values are all colours, and sizes them by a numeric field named `weight` (gephi-lite 1.1.2 source, `core/appearance/utils.ts` and `core/graph/fieldModel.ts`), so a candidate opens thin and grey and never looks like a claim. Not yet checked in a browser.
 
 Headers: `Access-Control-Allow-Origin: https://lite.gephi.org` on this route only; no other route sends a CORS header.
 

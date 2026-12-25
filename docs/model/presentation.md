@@ -58,6 +58,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: `/api/graph.json` edges carry `color` and `weight`, which Gephi Lite renders: claims in their `MODE` colour at weight 4, candidates grey at weight 1. `server.js` requires `succession-kit.js` for `MODE` rather than copying it, so that file's top level must stay runnable in Node (rule 6).
 - 2026-12-26: the galaxy palette has one home, `body.galaxy` in `reading-room.css` (TODO #95, shared part), with the history page's people sand and faint label tint. The galaxy pages still repeat the same values in their own stylesheets until each view drops its copy; the values are identical, so nothing looks different meanwhile.
 - 2026-12-26: dagre 3.1.5 vendored in `public/shared/vendor/` (global `dagre`, MIT) for row order on time-axis pages (TODO #122); no page loads it yet.
 - 2026-12-26: `public/shared/sigma-export.js` (`SigmaExport.downloadPng(renderer, {fileName})`) is the shared PNG export for sigma pages, in place of `@sigma/export-image` (`../frontend/graph-libraries.md`). The image holds the sigma canvases only: SVG axes, legends and HTML panels are left out. No page loads it yet; a view adds the script tag and its own button.
