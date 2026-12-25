@@ -18,7 +18,7 @@ The viewer is split into views. Each view has one contract here and one row in t
 ## Running a batch
 
 1. **Pick rows.** Take rows from [`../../TODO.md`](../../TODO.md#viewer-ideas) or the defect table. The owner approves any row marked "Yes".
-2. **Shared first.** If a row needs `public/shared/`, `server.js` or `api.md`, send `ui-kit` first and wait for its audit. A need for new data in a route goes to `build-owner` (handoff in `model/build.md`).
+2. **Shared first.** If a row needs a `ui-kit` file (most of `public/shared/`, `server.js`, `api.md`; the Write sets table decides), send `ui-kit` first and wait for its audit. A need for new data in a route goes to `build-owner` (handoff in `model/build.md`).
 3. **Views in parallel.** Send one `view-builder` per view, each in its own worktree (`git worktree add`), with the brief below. Views have separate write sets, so they never collide. Two tasks on the same view run one after the other.
 4. **Audit each.** A fresh `auditor` gets the diff and before and after screenshots, and checks meaning first (the rules below), then the text budget.
 5. **Fix once** if it fails, audit again; if it still fails, drop the worktree and log the row as failed.
