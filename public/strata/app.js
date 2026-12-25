@@ -26,7 +26,7 @@ const MIN_BLOCK_PX = 3;     // a block is never drawn thinner than this on scree
 const MARGIN = 5;           // degrees around the columns when fitting a view
 
 /** Transfer mode colours and words, one home for every view (presentation.md rule 6). A kind, not a rank. */
-const { MODE, MODE_WORD } = window.SuccessionKit;
+const { MODE, MODE_WORD, PHONE, kv } = window.SuccessionKit;
 /** WebGL colours. Those shared with the page come from the galaxy palette in reading-room.css (body.galaxy). */
 const cssVar = (name, fallback) => getComputedStyle(document.body).getPropertyValue(name).trim() || fallback;
 const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: cssVar('--pencil', '#7b8aa6'), cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: cssVar('--binding-dim', '#5c86a3'), axis: cssVar('--ink-soft', '#a7b0c0'), night: cssVar('--paper', '#070a10') };
@@ -187,7 +187,6 @@ function lineage(polityId) {
 }
 
 const nameOf = id => model.polityById.get(id)?.name || id;
-const kv = (k, v, cls = '') => `<p class="kv${cls ? ` ${cls}` : ''}"><b>${esc(k)}:</b> ${v}</p>`;
 const polityLink = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
 
 // ── Scene ───────────────────────────────────────────────────────────────────
@@ -585,7 +584,6 @@ function start(renderer, land) {
     dock();
   }
   /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
-  const PHONE = matchMedia('(max-width: 40rem)');
   function dock() {
     if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
     const tops = [$('legend'), document.querySelector('.zoom')].filter(n => n && n.offsetParent && (n.childElementCount || n.textContent.trim())).map(n => n.getBoundingClientRect().top);

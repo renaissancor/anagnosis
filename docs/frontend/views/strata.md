@@ -24,8 +24,8 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 1066, `index.html` 53, `style.css` 120 (`wc -l`) |
-| Shared code | `MODE`, `MODE_WORD` from `SuccessionKit`; URL state through `readUrlState` and `writeUrlState` (keys `view`, `year`, `id`, `range`) |
+| Lines | `app.js` 1079, `index.html` 53, `style.css` 114 (`wc -l`) |
+| Shared code | `MODE`, `MODE_WORD`, `PHONE`, `kv` from `SuccessionKit`; galaxy palette from `reading-room.css` `body.galaxy`; URL state through `readUrlState` and `writeUrlState` (keys `view`, `year`, `id`, `range`) |
 | Arc ends on lifespan-only blocks | 15 of 20 (10 drawn claims); 16 before dated blocks were preferred. Each is named in the claim panel as a stand-in place (clicking every claim in the keyboard list) |
 | Library | three.js, vendored (`public/shared/vendor/three.module.min.js`) |
 
@@ -46,3 +46,4 @@ TODO rows: #122; defect #98 (the `api.md` and `presentation.md` parts, for `ui-k
 - 2026-12-26 (audit note): the placeLink tie-break also moves 41 of 1492 computed-candidate anchors to another territory; their style, default (hidden) and direction (undirected) are unchanged. `writeUrlState` keeps keys from other views such as `evidence`, and a non-integer year such as `1500abc` now reads as no year.
 - 2026-12-26: no year 0. The slider steps from 1 BCE to 1 CE and back, its thumb never rests on 0, and the page never shows "0 CE" or writes `year=0`; `year=0` in a link reads as no year (`readUrlState`).
 - 2026-12-26 (TODO #95): the page keeps no copy of the galaxy palette; `style.css` and the WebGL colours shared with the page (`pencil`, `rim`, `axis`, `night`) read `reading-room.css` `body.galaxy`. Screenshots are pixel-identical at 1440 and 390.
+- 2026-12-26: `PHONE` and `kv` come from `SuccessionKit`; the local copies were identical and are gone.
