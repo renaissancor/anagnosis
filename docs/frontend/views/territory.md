@@ -1,6 +1,6 @@
 # View: territory
 
-Writer: `view-builder` for `territory`. Its files are the `View territory` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-25. Shared rules and the way work is sent out: [`README.md`](README.md).
+Writer: `view-builder` for `territory`. Its files are the `View territory` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-26. Shared rules and the way work is sent out: [`README.md`](README.md).
 
 ## Question
 
@@ -20,16 +20,17 @@ Routes, as defined in [`../../model/api.md`](../../model/api.md): `/api/polity`,
 
 Run `npm start`, open the URL at 1440 and 390 wide, take before and after screenshots, and check the rules above and those in `README.md`. Done means a fresh auditor passes the change.
 
-## Current state (measured 2026-12-25)
+## Current state (measured 2026-12-26)
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 294, `entry.js` 639, `index.html` 50, `style.css` 102 (`wc -l`) |
+| Lines | `app.js` 301, `entry.js` 639, `index.html` 50, `style.css` 102 (`wc -l`) |
 | sigma instances | 1, in `app.js`; `entry.js` draws SVG (`grep -c "new Sigma"`) |
+| Own `history` calls | 0; URL state goes through `readUrlState` and `writeUrlState` (`grep -c "history.replaceState\|history.pushState"`) |
 
 ## Queued
 
-TODO rows: #117, #123; defect #96; data defect #13 (curator). The rows themselves live in [`../../TODO.md`](../../TODO.md).
+TODO rows: #123; defect #96 (waits on the curator's call on `roman_empire`'s 380 split); data defect #13 (curator). The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
@@ -40,3 +41,5 @@ None recorded yet.
 - 2026-12-08 (loop): star map index; dark time chart entry.
 - 2026-12-12 (loop round 16): chosen-year row always free.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
+- 2026-12-26 (TODO #117): `id` and `year` read with `readUrlState`, `year` written with `writeUrlState`, so the site nav carries it. The typed year box still takes "300 BCE"; the address holds the integer, and an older text year in it is rewritten. The picker and timeline links carry `year`.
+- 2026-12-26 (TODO #117): on the index, the first click on a star pins it and dims all but it and zones sharing a holder; a second click on it, or the panel link, opens the timeline.
