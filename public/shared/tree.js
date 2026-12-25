@@ -186,7 +186,11 @@ async function renderTaxonomyPage(config) {
     const act = active();
     const onScreen = [...nodes.values()].map(n => ({ n, p: vp(n) })).filter(({ p }) => p.x > -60 && p.x < W + 60 && p.y > -20 && p.y < H + 20);
     const placed = occluders();
-    for (const { n, p } of onScreen) { const r = shown(n) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }); }
+    // Dimmed dots do not block names: only the lit lineage is labelled then, and it may sit over the faded rest.
+    for (const { n, p } of onScreen) {
+      if (lineage && !lineage.has(n.id)) continue;
+      const r = shown(n) + 1; placed.push({ x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r });
+    }
     const rank = n => (n.id === act ? 4e9 : 0) + (lineage?.has(n.id) ? 2e9 : 0) + (n.depth === 0 ? 1e9 : 0) + total(n) * 1e3 - n.depth;
     onScreen.sort((a, b) => rank(b.n) - rank(a.n));
     for (const { n, p } of onScreen) {
@@ -197,7 +201,14 @@ async function renderTaxonomyPage(config) {
       const side = right ? { x: p.x + r + 4, y: p.y - size / 2 - 1 } : { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 };
       const other = right ? { x: p.x - r - 4 - w, y: p.y - size / 2 - 1 } : { x: p.x + r + 4, y: p.y - size / 2 - 1 };
       const tries = [side, other, { x: p.x - w / 2, y: p.y - r - size - 3 }, { x: p.x - w / 2, y: p.y + r + 2 }];
-      const box = tries.map(b => ({ ...b, w, h: size + 2 })).find(b => b.x >= 2 && b.x + b.w <= W - 2 && b.y >= 0 && b.y + b.h <= H && !placed.some(o => hit(o, b)));
+      const inView = b => b.x >= 2 && b.x + b.w <= W - 2 && b.y >= 0 && b.y + b.h <= H;
+      const boxes = tries.map(b => ({ ...b, w, h: size + 2 }));
+      let box = boxes.find(b => inView(b) && !placed.some(o => hit(o, b)));
+      // The pinned name is always labelled: with no free spot it takes its first in-view spot, else its first spot held inside the view.
+      if (!box && n.id === state.pinned) {
+        const b0 = boxes.find(inView) || boxes[0];
+        box = { ...b0, x: Math.max(2, Math.min(b0.x, W - 2 - w)), y: Math.max(0, Math.min(b0.y, H - b0.h)) };
+      }
       if (!box) continue;
       placed.push(box);
       const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -296,7 +307,7 @@ async function renderTaxonomyPage(config) {
   $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
   $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
   // api.md 2.11: the image holds sigma's dots and lines, the glow canvas and the names; the key repeats the HTML legend below them.
-  // With a name pinned, 'pinned' and 'dimmed' replace 'more polities' on screen and in the image, so the key stays at 5.
+  // With a name pinned, 'pinned' and 'dimmed' replace 'more polities' on screen and in the image, so the key stays at 6.
   const legendRows = () => [['dot dim', 'no polity', { label: 'no polity', color: '#56647e', kind: 'dot', size: 2 }],
     ['dot', 'polities here', { label: 'polities here', color: '#8fd3ff', kind: 'dot' }],
     ...(state.pinned

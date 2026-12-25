@@ -23,11 +23,11 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `tree.js` 358, `tree.css` 77; each `app.js` 9 and `index.html` 23 (`wc -l`) |
+| Lines | `tree.js` 369, `tree.css` 77; each `app.js` 9 and `index.html` 23 (`wc -l`) |
 | sigma instances | 1, in `tree.js` (`grep -c "new Sigma"`) |
 | URL state | `id` read with `readUrlState()`, written with `writeUrlState({ id })`; no own query parsing (`grep -n "UrlState\|URLSearchParams\|history\." tree.js`) |
 | Click dims to lineage | yes: a pinned or hovered name keeps its ancestors and descendants lit (`lineageOf` in `tree.js`) |
-| PNG export | `#png` in the zoom group calls the api.md 2.11 tree call (`grep -n "downloadPng" tree.js`); exported at 1440 (DPR 1) and 390 (DPR 2) on all three pages: names, glow, key and credit present; with a name pinned (`?id=`), the key and the HTML legend both show `pinned` and `dimmed` in place of `more polities`; 0 console errors |
+| PNG export | `#png` in the zoom group calls the api.md 2.11 tree call (`grep -n "downloadPng" tree.js`); exported at 1440 (DPR 1) and 390 (DPR 2) on all three pages, pinned (`?id=`) or not: names (the pinned name always among them), glow, key and credit present; pinned, the key and the HTML legend both show `pinned` and `dimmed` in place of `more polities`; 0 console errors |
 
 ## Queued
 
@@ -45,3 +45,4 @@ None recorded yet.
 - 2026-12-26 (TODO #95): `tree.css` drops its copy of the galaxy palette; `body.galaxy` in `reading-room.css` holds it. Screenshots pixel-identical on all three pages.
 - 2026-12-26 (TODO #121): PNG button through `SigmaExport.downloadPng` with the api.md 2.11 call (`#glow`, `#overlay`, `'stage'`, `TREE_KEY`). Tooltip names what the image holds and that the panel is left out; on touch the label says only `PNG`, and the image carries its own key and credit. Phone legend max-width now leaves room for four buttons (it overlapped the zoom group by 27px).
 - 2026-12-26 (TODO #121, fix round after audit): with a name pinned, the on-screen legend and the export key both list `pinned` (white dot) and `dimmed` (`dim` kind) in place of `more polities`, so the two say the same thing. One `legendRows()` feeds both. ui-kit's soft glow swatch (main 146da0f) keeps the glow item apart from the dimmed dots. This answers the open question about pinned exports.
+- 2026-12-26 (TODO #121, second fix round): when a name is pinned, dimmed dots no longer block labels, and the pinned name is always labelled (if no spot is free, it takes its first in-view spot). Unpinned labelling is unchanged.
