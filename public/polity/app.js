@@ -28,7 +28,9 @@
   const say = text => { status.textContent = text; status.hidden = !text; };
   const openLink = id => `<a class="go" href="/polity/?id=${encodeURIComponent(id)}">Open entry →</a>`;
 
+  let keyTriples = []; // what the HTML legend was last drawn from; the PNG key repeats it
   function legend(items) {
+    keyTriples = items;
     $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
   }
 
@@ -194,6 +196,13 @@
     // A face loads only once text asks for it, after the first paint: names are measured again then.
     document.fonts?.addEventListener('loadingdone', overlay);
     overlay();
+
+    // The PNG button shows only once a renderer exists, so a failed load leaves no dead button (api.md 2.11).
+    const png = $('png');
+    png.onclick = () => SigmaExport.downloadPng(renderer, {
+      fileName: `polity-${polityId || 'all'}`, layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(keyTriples),
+    }).catch(err => console.error(err));
+    png.hidden = !window.SigmaExport;
 
     const cam = renderer.getCamera();
     $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
