@@ -33,7 +33,7 @@ Each item lives in one place. Follow the link and do not copy it here.
 - **Polity and territory rules:**
   - TODO #22, #28, #33, #37, #39, #45, #64
   - item 12 (vassal or overlord holdings) in [`brainstorm/2026-12-03-owner-decisions.md`](brainstorm/2026-12-03-owner-decisions.md)
-- **Tooling approvals:** TODO rows marked "Yes" whose owner role is `build-owner` or `ui-designer`.
+- **Tooling approvals:** TODO rows marked "Yes" whose owner role is `build-owner`, `ui-kit` or `view-builder`.
 
 ## Work that needs no owner decision
 

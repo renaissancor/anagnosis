@@ -1,6 +1,6 @@
 # Contract: Presentation
 
-Owner role: `ui-designer`. Last re-measured: 2026-11-22 (the two Current state rows, on the running server). Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
+Owner role: `ui-kit`; each page's own contract is in `../frontend/views/` and its writer is that view's `view-builder`. Last re-measured: 2026-11-22 (the two Current state rows, on the running server). Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ## Purpose
 

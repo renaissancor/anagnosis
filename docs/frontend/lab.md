@@ -4,7 +4,7 @@
 
 ## Rules
 
-- **Write set.** Lab pages are layer 4 and belong to ui-designer. They read `/api/*` only and never touch `csvs/`, `panels/`, `derived/` or `data/`.
+- **Write set.** Lab pages are layer 4 and belong to `view-builder` for the `lab` view, one folder per run. They read `/api/*` only and never touch `csvs/`, `panels/`, `derived/` or `data/`.
 - **One question per round.** A round starts from one succession question, builds 2–3 variants, and has a fresh reviewer compare them. The winning parts are merged into one page, a fresh reviewer verifies that page, and the owner looks at it and decides.
 - **Meaning before looks.** Reviews check first that the page states nothing about the data that the model docs do not say. Typical failures: wording that contradicts `model/inheritance.md`, ranking candidates the data never ranked, arrows that run backward in time, and decided claims mixed with candidates.
 - **Defects found by the lab go to [`../TODO.md`](../TODO.md).** The lab does not fix them.

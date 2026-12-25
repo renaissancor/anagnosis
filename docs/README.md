@@ -34,8 +34,8 @@ The index of repository documents. **Read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 | [model/graph.md](model/graph.md) | Candidates vs claims; open succession questions | succession-curator |
 | [model/build.md](model/build.md) | Generators, validator, handoffs | build-owner |
 | [model/erd.md](model/erd.md) | ERD and example queries; DDL in `erd.sql` and `erd_nofk.sql` | build-owner |
-| [model/presentation.md](model/presentation.md) | Pages and routes | ui-designer |
-| [model/api.md](model/api.md) | The JSON contract | ui-designer, build-owner |
+| [model/presentation.md](model/presentation.md) | Pages and routes | ui-kit, view-builder |
+| [model/api.md](model/api.md) | The JSON contract | ui-kit, view-builder, build-owner |
 
 ## Reference
 
@@ -46,9 +46,9 @@ The index of repository documents. **Read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 | [model/ideology.md](model/ideology.md) | Ideology vs policy | curator |
 | [model/naming.md](model/naming.md) | Id naming and collisions | curator |
 | [migration/merge_map.md](migration/merge_map.md) | Panel label to entity id | curator |
-| [frontend/loop.md](frontend/loop.md) | Log of the stopped viewer improvement loop (sigma.js + Impeccable detector) | ui-designer |
-| [frontend/graph-libraries.md](frontend/graph-libraries.md) | Which graph libraries and reference viewers we studied, and which ideas fit | ui-designer, main session |
-| [frontend/lab.md](frontend/lab.md) | Prototype rounds in `public/lab/` and their status | ui-designer |
+| [frontend/loop.md](frontend/loop.md) | Log of the stopped viewer improvement loop (sigma.js + Impeccable detector) | main session |
+| [frontend/graph-libraries.md](frontend/graph-libraries.md) | Which graph libraries and reference viewers we studied, and which ideas fit | ui-kit, view-builder, main session |
+| [frontend/lab.md](frontend/lab.md) | Prototype rounds in `public/lab/` and their status | view-builder (lab) |
 | [brainstorm/succession/README.md](brainstorm/succession/README.md) | Archived succession design reasoning | succession-curator |
 
 Outside `docs/`: [`../README.md`](../README.md) for people, [`../CLAUDE.md`](../CLAUDE.md) for agents, [`../code/README.md`](../code/README.md) for generators, [`../data/README.md`](../data/README.md) for built files.

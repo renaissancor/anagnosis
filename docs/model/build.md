@@ -12,7 +12,7 @@ Generators, tools, the validator, the database schema and the data loader.
 
 ## What does not
 
-Authored rows belong to the curators. Routes and pages belong to `ui-designer`.
+Authored rows belong to the curators. Routes belong to `ui-kit` and each page to its `view-builder`.
 
 ## Rules
 
@@ -32,7 +32,7 @@ A polity named in an inheritance table is not retired this way: the curator stop
 
 **Warning ratchet.** A correct row can raise a metric. The curator returns the growth with the reason, and after the owner agrees, `build-owner` refreshes the baseline in a commit that explains it.
 
-**New route.** `build-owner` adds the loader in `data/index.js`. Then `ui-designer` adds the route and updates `api.md`.
+**New route.** `build-owner` adds the loader in `data/index.js`. Then `ui-kit` adds the route and updates `api.md`.
 
 ## How to validate
 

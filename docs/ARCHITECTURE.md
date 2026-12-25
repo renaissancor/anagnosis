@@ -168,10 +168,10 @@ what evidence says     what we assert          how people read it
 |---|---|---|---|---|
 | **Sources** | One librarian per source (`source-*`) | `sources/` | `model/source.md` | Cited answers |
 | **Content** | `curator`, given one task per run; `succession-curator`; `build-owner` | Table contracts, librarian answers, `csvs/`, `derived/` | `model/<table>.md`, `model/inheritance.md`, `model/graph.md`, `model/build.md` | Validated CSVs, built into JSON |
-| **Presentation** | `ui-designer` | Routes in `model/api.md` only | `model/presentation.md`, `model/api.md` | The app |
+| **Presentation** | `ui-kit` for what pages share; `view-builder`, given one view per run | Routes in `model/api.md` only | `model/presentation.md`, `model/api.md`, `frontend/views/<view>.md` | The app |
 | **Across all** | `auditor`, always a fresh reviewer and never the author | Diffs and contracts | This file | Findings at each handoff |
 
-Role files are in `.claude/agents/`. One `curator` role serves every table, one task at a time.
+Role files are in `.claude/agents/`. One `curator` role serves every table, and one `view-builder` role serves every page, each one task at a time.
 
 ### Write sets
 
@@ -191,8 +191,17 @@ The main session runs librarians, since role agents cannot start them, and passe
 | `docs/migration/` | role-owned | `curator` |
 | `code/`, `scripts/`, `derived/`, `data/index.js`, `data/README.md`, `package.json`, `package-lock.json` | role-owned | `build-owner` |
 | `docs/model/build.md`, `docs/model/erd.md`, `docs/model/erd.sql`, `docs/model/erd_nofk.sql` | role-owned | `build-owner` |
-| `public/` (including the paused `public/lab/`), `server.js`, `docs/model/api.md`, `docs/model/presentation.md`, `docs/frontend/` | role-owned | `ui-designer` |
-| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
+| `server.js`, `public/404.html`, `public/shared/` except the view files below, `docs/model/api.md`, `docs/model/presentation.md`, `docs/frontend/` except `views/` | role-owned | `ui-kit` |
+| View `home`: `public/index.html`, `public/home.js`, `public/home.css` | role-owned | `view-builder` for `home` |
+| View `succession-graph`: `public/graph.html`, `public/graph.js`, `public/graph-view.css` | role-owned | `view-builder` for `succession-graph` |
+| View `polity`: `public/polity/` | role-owned | `view-builder` for `polity` |
+| View `territory`: `public/territory/` | role-owned | `view-builder` for `territory` |
+| View `taxonomy-tree`: `public/ethnicity/`, `public/language/`, `public/religion/`, `public/shared/tree.js`, `public/shared/tree.css` | role-owned | `view-builder` for `taxonomy-tree` |
+| View `strata`: `public/strata/` | role-owned | `view-builder` for `strata` |
+| View `history`: `public/history/`, `public/shared/history.css` | role-owned | `view-builder` for `history` |
+| View `lab`: `public/lab/` (paused) | role-owned | `view-builder` for `lab`, one lab folder per run |
+| `docs/frontend/views/<view>.md` | role-owned; rule changes are the project owner's | `view-builder` for that view |
+| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/frontend/views/README.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
 | No path | read-only | `auditor`, `source-*` librarians |
 | `data/` output, `anagnosis.db`, `sources/` | built, untracked | `build-owner`'s scripts; never by hand |
 
