@@ -6,7 +6,7 @@ Started 2026-12-08 at the owner's request, on branch `frontend-loop`. It runs ba
 
 1. **Pick.** Choose the page at the top of the rotation with the oldest entry in the log.
 2. **Baseline.** Make sure `npm start` is serving on :3000. Take a headless screenshot (see the lab.md screenshot notes) and run `npx impeccable detect http://localhost:3000/<page>/`.
-3. **Build.** A ui-designer agent works on that page.
+3. **Build.** The page's `view-builder` works on it (before 2026-12-25 this role was `ui-designer`).
    - **Write set:** the page's own files (`public/<page>/`, or `public/graph.*` for the graph page) and `public/shared/`. If a shared file has other users, the page gets its own copy instead.
    - **sigma.js:** use the vendored sigma 4 and graphology wherever the data is a network: succession, trees, families, links.
    - **Fix:** the detector findings.
@@ -18,11 +18,7 @@ Started 2026-12-08 at the owner's request, on branch `frontend-loop`. It runs ba
 ## Rules
 
 - Every page stays a diagram, and the diagram carries the meaning.
-- **Text budget** (from lab.md):
-  - Header: one line.
-  - Legend: 6 items or fewer, each at most 3 words.
-  - No tables or paragraphs.
-  - Panels: key: value lines.
+- **Text budget:** see [`views/README.md`](views/README.md#rules-for-every-view).
 - Data defects go to `docs/TODO.md`. This loop never touches `csvs/`, `panels/`, `derived/` or `data/`.
 
 ## Rotation

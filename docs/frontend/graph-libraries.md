@@ -1,0 +1,60 @@
+# Graph libraries and reference viewers
+
+What other graph viewers do, and which of their ideas fit Anagnosis. Researched 2026-12-25 by eight read-only agents that read source code and docs; nothing was run or prototyped. Ideas to act on are rows in [`../TODO.md`](../TODO.md#viewer-ideas); this file keeps the evidence behind them.
+
+## Our stack
+
+sigma 4.0.6, graphology 0.26.0 and graphology-library 0.8.0, vendored without a bundler (`public/shared/vendor/ORIGIN.txt`); three.js for `/strata/`; d3-style SVG for charts that are not networks. The newest sigma at research time was 4.1.4.
+
+## Licence rule
+
+Our code is ISC and our data CC BY-SA 4.0. GPL, AGPL, NC and proprietary sources give ideas only, never code.
+
+## Reference viewers
+
+| Viewer | Renderer (evidence) | Licence | Ideas taken |
+|---|---|---|---|
+| [Gephi Lite](https://github.com/gephi/gephi-lite) | sigma 3.0.2, graphology 0.26, `@sigma/node-image` (lockfile) | GPL-3.0 | Histogram range filter; ego filter; one "colour by" switch with a clickable legend; loads a graph from `?file=<url>` (GEXF, graphology JSON) |
+| [MARVEL graphs](https://github.com/boogheta/marvel) | sigma 3 alpha, graphology 0.25; layout precomputed offline (package.json, scripts) | AGPL-3.0 | Selection dims the map instead of opening a page; year histogram lights nodes on hover; state in the URL hash; positions aligned across graph variants |
+| [InfraNodus](https://github.com/noduslabs/infranodus) | sigma, ForceAtlas2 (repo README, live bundle) | Non-commercial personal licence | Community colours with share bars; "structural gap" spotlight; hide a node and see what disconnects |
+| [Polinode](https://docs.polinode.com/guide/networks.html) | sigma + graphology (bundle error strings); version inferred | Proprietary | Named views saved as layer stacks; "plot" switch from force layout to attribute axes; roll-up of nodes by category |
+| [ipysigma](https://github.com/medialab/ipysigma) | sigma 3 alpha, graphology 0.25 | MIT | Halo and border as visual variables; synchronised small multiples (`SigmaGrid`); standalone HTML export |
+| [repowise](https://github.com/repowise-dev/repowise) | sigma 3, graphology 0.26, FA2 and ELK layered in workers (package.json, `src/graph/`) | AGPL-3.0 | One vocabulary file turns each edge into a "because" line; path finder marks guessed steps; doc drift check |
+| [VolWeb](https://github.com/k1nd0ne/VolWeb) | sigma 3, `@react-sigma/core`, FA2 (package.json) | GPL-3.0 | Click to expand children, label shows hidden count; event histogram that filters |
+
+Common ground: six of seven use sigma with graphology, and none draws a graph on a time axis. Year-on-x succession layouts are ours to build.
+
+## sigma 4 itself
+
+From [sigmajs.org/examples](https://www.sigmajs.org/examples/) (47 examples) and the changelog:
+
+- **In core, no package needed:** curved and parallel edges, edge styles (dashed, gradient), label attachments (hover cards; not yet checked on 4.0.6), cluster labels.
+- **`@sigma/export-image`:** PNG or JPEG of the WebGL layer; our SVG axes and labels would not be in it (inferred).
+- **`@sigma/layer-webgl`:** contours and heatmaps behind nodes.
+- **`@sigma/layer-maplibre`, `@sigma/layer-leaflet`:** a map under the graph; need sigma 4.1 or later.
+- **`@sigma/node-border`, `@sigma/node-piechart`, `@sigma/node-image`:** status rings, mixed-share nodes, pictures.
+- **`@sigma/utils`:** camera fit helpers; needs 4.1 or later.
+- **`@sigma/edge-curve`:** obsolete in 4, where curves are core.
+- **Loading:** the `@sigma/*` packages ship ESM or CJS and import `sigma/*`. Without a bundler that needs an import map and shims over our UMD files (untested).
+- **Upgrading to 4.1:** changing `styles` after construction stops working; use `setStyles`.
+
+## Outside sigma
+
+| Library | Fit | Licence | Note |
+|---|---|---|---|
+| d3-dag, dagre | Row order with fewer crossings for time-axis pages; we set x = year ourselves | MIT | Fit unverified |
+| ELK.js layered | Strong layered layout; the bundled file loads without a build | EPL-2.0 | Licence check needed |
+| Storyline layouts (PNNL Sven, iStoryline.js) | A region's polities as strands that split and merge | Unverified | Large effort |
+| `@cosmograph/cosmos` | Very large graphs | CC BY-NC | Blocked by our licence policy |
+| `@cosmos.gl/graph` | Same | MIT | Too big for our graph size |
+| family-chart, Topola | Person genealogy | — | Poor fit for polities |
+
+No library for Histomap-style succession charts turned up in two searches.
+
+## Ideas that touch meaning
+
+These may imply a ranking or a decided grouping the data does not hold (`frontend/lab.md`: `sigma-anchored` was retired for ranking candidates). They are PROPOSED rows in the ledger and need the owner before any build:
+
+- colouring lineages by computed communities (Louvain);
+- a "next gap" button over candidate-only links;
+- sizing polities by betweenness.

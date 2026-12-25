@@ -4,7 +4,7 @@
 
 ## Rules
 
-- **Write set.** Lab pages are layer 4 and belong to ui-designer. They read `/api/*` only and never touch `csvs/`, `panels/`, `derived/` or `data/`.
+- **Write set.** Lab pages are layer 4 and belong to `view-builder` for the `lab` view, one folder per run. They read `/api/*` only and never touch `csvs/`, `panels/`, `derived/` or `data/`.
 - **One question per round.** A round starts from one succession question, builds 2–3 variants, and has a fresh reviewer compare them. The winning parts are merged into one page, a fresh reviewer verifies that page, and the owner looks at it and decides.
 - **Meaning before looks.** Reviews check first that the page states nothing about the data that the model docs do not say. Typical failures: wording that contradicts `model/inheritance.md`, ranking candidates the data never ranked, arrows that run backward in time, and decided claims mixed with candidates.
 - **Defects found by the lab go to [`../TODO.md`](../TODO.md).** The lab does not fix them.
@@ -41,11 +41,7 @@ The lab is paused while succession curation resumes. Three rounds ran on 2026-12
 - **Lessons:**
   - Almost every review failure was about meaning, not looks. Examples: wrong contest wording, candidates ranked by an invented score, arrows that ran backward in time, claims and candidates mixed together, and time tilted or seeded to look real.
   - Fix a meaning error by changing the drawing or by deleting the sentence. Adding caveats makes the pages wordy.
-- **Text budget:**
-  - Header: one line.
-  - Legend: 6 items or fewer, each a glyph and at most 3 words.
-  - No tables or paragraphs.
-  - Panels: key: value lines.
+- **Text budget:** now kept in [`views/README.md`](views/README.md#rules-for-every-view).
 - **Brief template:** the round-3 brief that every builder read is the model to reuse. It holds the data endpoints, the meaning rules, the text budget, the sigma 4 notes and a screenshot loop.
 - **To resume:** run `npm start`, open `/lab/`, pick a question, and run a round of build → fresh audit → fix → owner picks.
 - **Screenshot helper:** build pages were checked headless with playwright. Its install lived in a session scratch folder, so reinstall it when resuming (`npm i playwright` in a temp folder). Launch it with the cached chromium headless shell and `--use-gl=angle --use-angle=swiftshader` so WebGL works.

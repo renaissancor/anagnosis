@@ -1,0 +1,43 @@
+# View: succession-graph
+
+Writer: `view-builder` for `succession-graph`. Its files are the `View succession-graph` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-25. Shared rules and the way work is sent out: [`README.md`](README.md).
+
+## Question
+
+Which polity succeeded which by decided claim, and what computed candidates sit around one chosen polity? Served at `/graph.html`.
+
+## Data
+
+Routes, as defined in [`../../model/api.md`](../../model/api.md): `/api/claim`, `/api/polity`, `/api/polity/:id`, `/api/succession`. A need they do not meet is a request to `ui-kit` or `build-owner`.
+
+## Rules
+
+1. `?id=<polity>` chooses a polity; `&evidence=chosen|all` adds candidates (`public/graph.js:6`).
+2. Candidates appear only on request, as faint undirected pencil lines, one per pair (`public/graph.js:5`, `:134`).
+3. Decided claims are glowing arrows coloured by transfer mode, with a tick at the transfer year (loop, 2026-12-08).
+4. The chosen polity and its claim partners are never covered by the panel or a name (loop round 15).
+
+## How to validate
+
+Run `npm start`, open the URL at 1440 and 390 wide, take before and after screenshots, and check the rules above and those in `README.md`. Done means a fresh auditor passes the change.
+
+## Current state (measured 2026-12-25)
+
+| Measure | Value (command) |
+|---|---|
+| Lines | `graph.js` 682, `graph.html` 49, `graph-view.css` 98 (`wc -l`) |
+| sigma instances | 1 (`grep -c "new Sigma" public/graph.js`) |
+
+## Queued
+
+TODO rows: #114 (as a lab prototype first), #115, #116, #117, #119, #122, #125 (PROPOSED); defects #53, #55, #126. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+
+## Open questions
+
+None recorded yet.
+
+## Decision log
+
+- 2026-12-08 (loop): sigma star chart at start year; claims as glowing arrows; candidates off, chosen or all.
+- 2026-12-12 (loop round 16): chosen and partner stars stay clear of the panel.
+- 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.

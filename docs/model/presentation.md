@@ -1,6 +1,6 @@
 # Contract: Presentation
 
-Owner role: `ui-designer`. Last re-measured: 2026-11-22 (the two Current state rows, on the running server). Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
+Owner role: `ui-kit`; each page's own contract is in `../frontend/views/` and its writer is that view's `view-builder`. Last re-measured: 2026-11-22 (the two Current state rows, on the running server). Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ## Purpose
 
@@ -26,7 +26,7 @@ Data fixes go to a curator. A need the routes do not meet becomes a change to `a
 
 ## How to validate
 
-Run `npm start` and request each changed page and route. The main session runs browser reviews. Target, not yet true: a Playwright review at desktop and phone widths. Done means the page works and `api.md` matches the route.
+Run `npm start` and request each changed page and route. Builders take before and after screenshots (`../frontend/views/README.md`), and a fresh auditor compares them. Target, not yet true: a Playwright review at desktop and phone widths. Done means the page works and `api.md` matches the route.
 
 ## Current state (measured 2026-11-22)
 

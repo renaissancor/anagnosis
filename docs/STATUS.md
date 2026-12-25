@@ -1,10 +1,11 @@
 # Status — read this first
 
-The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-14.
+The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-25.
 
 ## Branches
 
-- `main` is the newest line and is pushed to GitHub (2026-12-14). It holds everything from `strata-3d` and `frontend-loop`.
+- `main` is pushed to GitHub (2026-12-14). It holds everything from `strata-3d` and `frontend-loop`.
+- `viewer-ownership` (2026-12-25, not merged, not pushed) splits the viewer role and adds the view contracts; it waits on the owner's merge.
 - Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them. Most predate the current model; `archive/rome-page` is a phone mock-up the owner rejected on 2026-12-14.
 
 ## Active work: succession curation
@@ -23,6 +24,12 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
 - **Role:** `succession-curator` drafts each claim, and the owner decides it.
 
+## Next viewer work: sigma graphs from the library research
+
+- **Plan:** build several graphs from the ideas in [`frontend/graph-libraries.md`](frontend/graph-libraries.md), sent out from the main session as described in [`frontend/views/README.md`](frontend/views/README.md).
+- **Queue:** [TODO "Viewer ideas"](TODO.md#viewer-ideas), #114–#125. Roles: `ui-kit` for shared code, one `view-builder` per view.
+- **First role task (approved 2026-12-25):** #114, run by `view-builder` for `lab` in its own worktree, in a session the owner starts. What it has to ask or guess is the next doc fix.
+
 ## Waiting on the owner
 
 Each item lives in one place. Follow the link and do not copy it here.
@@ -33,7 +40,7 @@ Each item lives in one place. Follow the link and do not copy it here.
 - **Polity and territory rules:**
   - TODO #22, #28, #33, #37, #39, #45, #64
   - item 12 (vassal or overlord holdings) in [`brainstorm/2026-12-03-owner-decisions.md`](brainstorm/2026-12-03-owner-decisions.md)
-- **Tooling approvals:** TODO rows marked "Yes" whose owner role is `build-owner` or `ui-designer`.
+- **Tooling approvals:** TODO rows marked "Yes" whose owner role is `build-owner`, `ui-kit` or `view-builder`.
 
 ## Work that needs no owner decision
 
