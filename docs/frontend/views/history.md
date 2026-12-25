@@ -29,7 +29,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 ## Queued
 
-TODO rows: #95 (shared palette: ui-kit first, then this view; checked 2026-12-26, `reading-room.css` has no night palette yet, so `history.css` lines 3–6 and `app.js` `KIND` stay). The rows themselves live in [`../../TODO.md`](../../TODO.md).
+TODO rows: #95 (shared palette: ui-kit first, then this view; checked 2026-12-26, `reading-room.css` has a dark palette but no shared galaxy palette yet, so `history.css` lines 3–6 and `app.js` `KIND` stay). The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
@@ -41,4 +41,4 @@ None recorded yet.
 - 2026-12-08 (loop pass 2): keyboard pinning and focus return.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
 - 2026-12-26: rule 3 written down (it records existing behaviour, as presentation.md rule 7 asks); `panel` now read through `readUrlState()`, still written with pushState.
-- 2026-12-26 (#95): palette left in place; no shared night variables exist to use. Requested from `ui-kit`.
+- 2026-12-26 (#95): palette left in place; no shared galaxy palette exists to use (reading-room.css has only its dark palette). Requested from `ui-kit`.
