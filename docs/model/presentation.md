@@ -58,6 +58,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: with layers, the PNG export lets sigma resize its stage and the page redraw its overlays before copying, so names no longer sit under their stars on `/graph.html` at 390 wide (`api.md` section 2.11). The no-option call is unchanged.
 - 2026-12-26: in the PNG key, `glow: true` on a dot is a soft radial fade, as the tree legend's `i.glow`, not a solid disc, which looked like a dimmed dot in a pinned tree; `keyFrom` gives the graph and polity legends' box-shadow as `glow: 'shadow'`. A `dim` kind draws a dimmed dot, and a view adds `pinned` and `dimmed` items when a name is pinned (`api.md` section 2.11).
 - 2026-12-26: `SigmaExport` takes `maps`, the MapLibre maps of `@sigma/layer-maplibre`, and redraws each synchronously so its land is in the PNG instead of blank; no `preserveDrawingBuffer` needed (`api.md` section 2.11).
 - 2026-12-26: the PNG export's key and credit sit in a strip below the stage, which makes the image taller, so they never cover a name (TODO #135). Canvases are copied in device pixels with no transform, so the old call's bytes equal the first version's at every ratio; the ring glyph is dashed, as on the page.

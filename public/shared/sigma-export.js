@@ -44,7 +44,8 @@
  * `pixelRatio`: device pixels per CSS pixel in the image; default `devicePixelRatio`.
  *
  * `toCanvas` is synchronous and takes canvas layers only; `compose` takes both and resolves
- * to the canvas. `toPngBlob` and `downloadPng` use `compose`.
+ * to the canvas. `toPngBlob` and `downloadPng` use `compose`. With layers, `compose` lets
+ * sigma resize its stage and the page redraw its overlays before copying (see compose).
  */
 (function (root) {
   'use strict';
@@ -468,7 +469,8 @@
 
   /**
    * A new canvas holding what the renderer shows now, at device resolution, synchronously.
-   * Takes canvas layers only; an SVG layer needs `compose`.
+   * Takes canvas layers only; an SVG layer needs `compose`. It cannot wait for the page to
+   * redraw a layer, so if sigma's stage changed size since its last render, use `compose`.
    */
   function toCanvas(renderer, { layers, ...options } = {}) {
     const els = resolveLayers(layers);
@@ -476,9 +478,22 @@
     return draw(renderer, els, new Map(), options);
   }
 
-  /** Resolves to a new canvas with the graph, every layer and the background. */
+  /** One animation frame, or 100 ms where frames do not run (a background tab). */
+  const frame = () => new Promise(resolve => {
+    const t = setTimeout(resolve, 100);
+    requestAnimationFrame(() => { clearTimeout(t); resolve(); });
+  });
+
+  /**
+   * Resolves to a new canvas with the graph, every layer and the background.
+   * sigma's refresh() first resizes the stage to its container. If the container changed
+   * size since sigma last looked (no window resize, e.g. the page above it reflowed), the
+   * stars move, and the pages redraw their overlays only on the next frame. So with layers,
+   * refresh first and wait two frames, then copy the layers: they match the stars.
+   */
   async function compose(renderer, { layers, ...options } = {}) {
     const els = resolveLayers(layers);
+    if (els.length) { renderer.refresh(); await frame(); await frame(); }
     const ratio = options.pixelRatio || root.devicePixelRatio || 1;
     if (options.key || options.credit != null) await document.fonts?.load(`12px ${sansOf(renderer.getContainer())}`).catch(() => {});
     const images = new Map(await Promise.all(els.filter(el => el instanceof SVGSVGElement).map(async el => [el, await svgImage(el, ratio)])));
