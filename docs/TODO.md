@@ -97,6 +97,7 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 127 | Low | `docs/model/presentation.md` Current state | Measured 2026-11-22; the page list and route counts predate the frontend loop | ui-kit | No |
 | 128 | Low | `docs/TODO.md` #88, #91, #94, #97, #98, #101, #103 | These rows name `build-owner` for `docs/model/api.md` (and #98 and #101 for `presentation.md`), but the Write sets table gives both to `ui-kit`; #91 also cites `docs/model/graph.md`, which is `succession-curator`'s; #97 and #98 also name `public/shared/graph.css`, `timeline.css` and `strata.css`, deleted in a6b02a5, so they are partly done. Re-own and trim each row (audit 2026-12-25) | main session | No |
 | 129 | Low | `docs/frontend/lab.md` (Blocked by data) | Says "with only 13 claims"; `/api/claim` serves 14 (audit 2026-12-26) | view-builder (lab) | No |
+| 130 | Low | `code/generate-successions.js:251`; `derived/polity_succession.csv` | `relation` is computed from the signal territories, not the full sets: `tsardom_russia` and `russian_federation` both list `kievan_rus` with `territorial_direction` same, yet `shared_territories` is empty and the relation is `kin`, which api.md defines as no shared territory. Labels 2 of the 3 lab gaps (audit 2026-12-26) | build-owner | Yes |
 
 ## Open curation
 
