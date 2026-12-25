@@ -1,6 +1,6 @@
 # View: polity
 
-Writer: `view-builder` for `polity`. Its files are the `View polity` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-25. Shared rules and the way work is sent out: [`README.md`](README.md).
+Writer: `view-builder` for `polity`. Its files are the `View polity` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-26. Shared rules and the way work is sent out: [`README.md`](README.md).
 
 ## Question
 
@@ -19,23 +19,27 @@ Routes, as defined in [`../../model/api.md`](../../model/api.md): `/api/claim`, 
 
 Run `npm start`, open the URL at 1440 and 390 wide, take before and after screenshots, and check the rules above and those in `README.md`. Done means a fresh auditor passes the change.
 
-## Current state (measured 2026-12-25)
+## Current state (measured 2026-12-26)
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 676, `index.html` 43, `style.css` 85 (`wc -l`) |
+| Lines | `app.js` 697, `index.html` 44, `style.css` 85 (`wc -l`) |
 | sigma instances | 1 (`grep -c "new Sigma" public/polity/app.js`) |
+| Local `MODE` copies | 0 (`grep -c "const MODE =" public/polity/app.js`); read from `SuccessionKit` |
 
 ## Queued
 
-TODO rows: #117; defect #126. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+None. #117 (this view's part) and #126 (this view's copy) were done 2026-12-26. The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
-None recorded yet.
+- The facts panel's strata link carries `id`, but `/strata/` reads only `polity` until the strata view adopts `readUrlState()`; until then it opens strata without the polity chosen.
+- Reach for the dimming is computed over every decided claim, so a lit polity can be two claims away through a claim this entry does not draw. Whether reach should use only the drawn claims is open.
 
 ## Decision log
 
 - 2026-12-08 (loop): sigma time-axis star chart; claims band and candidates band.
 - 2026-12-12 (loop round 16): load and Fit share one view.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
+- 2026-12-26 (#126, #117): `MODE`, `MODE_WORD` and the drawing helpers come from `SuccessionKit`; the id is read with `readUrlState()` and an old `?polity=` address is rewritten to `?id=` with `writeUrlState()`. Screenshots unchanged pixel for pixel.
+- 2026-12-26 (#117): choosing a polity in a claim dims everything outside its reach of one or two decided claims, direction ignored; the panel's "Open entry" link still opens it. On an entry, this polity's bar stays lit and the pencil band stays dim. The facts panel links to the graph and to strata with `urlWithState`.

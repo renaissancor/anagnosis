@@ -21,6 +21,7 @@
     cand:  { color: '#58698a', size: 3, opacity: 0.9 },
   };
   const PENCIL_LINE = '#4b5b78';
+  const DIM = 0.12; // opacity of whatever lies outside a chosen polity's two-claim reach
   const WIDE = 800; // a stage wider than this keeps the whole drawing beside the panel; a narrower one is fitted by room()
 
   const status = $('status');
@@ -54,6 +55,28 @@
     }
     return ends.length;
   }
+
+  /**
+   * A chosen polity's reach through decided claims (TODO #117): the polities one or two claims away, and the claims
+   * that get there. Reach ignores direction: it says who is linked, not who came first, so nothing is drawn backward.
+   * A non-polity source is lit with a claim whose heir is the chosen polity or one step from it.
+   */
+  function reach(pid, claims) {
+    const adj = new Map(), add = (a, b) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a).add(b); };
+    for (const c of claims) if (c.source_type === 'polity') { add(c.heir_polity_id, c.source_id); add(c.source_id, c.heir_polity_id); }
+    const dist = new Map([[pid, 0]]);
+    let ring = [pid];
+    for (let d = 1; d <= 2; d++) {
+      const next = [];
+      for (const x of ring) for (const y of adj.get(x) || []) if (!dist.has(y)) { dist.set(y, d); next.push(y); }
+      ring = next;
+    }
+    const near = id => dist.get(id) <= 1;
+    const lit = c => (c.source_type === 'polity' ? (near(c.heir_polity_id) && dist.has(c.source_id)) || (near(c.source_id) && dist.has(c.heir_polity_id)) : near(c.heir_polity_id));
+    return { pids: new Set(dist.keys()), claims: new Set(claims.filter(lit).map(c => c.id)) };
+  }
+  const dimPid = (state, pid) => !!state.lit && !state.lit.pids.has(pid);
+  const dimClaim = (state, id) => !!state.lit && !state.lit.claims.has(id);
 
   // ── Shared sigma stage ─────────────────────────────────────────────────────
 
@@ -133,9 +156,10 @@
       const rowPx = Math.abs(vp(0, 0).y - vp(0, state.rowH).y);
       const active = state.pinned || state.hover;
       const order = [...lives].sort((a, b) => prio(b) - prio(a));
-      function prio(l) { return (l.pid === active ? 1e6 : 0) + (l.tier === 'focus' ? 1e5 : l.tier === 'ink' ? 1e4 : 0) + (l.x1 - l.x0); }
+      function prio(l) { return (l.pid === active ? 1e6 : 0) + (dimPid(state, l.pid) ? 0 : 5e5) + (l.tier === 'focus' ? 1e5 : l.tier === 'ink' ? 1e4 : 0) + (l.x1 - l.x0); }
       for (const l of order) {
-        const strong = l.pid === active || l.tier === 'focus' || l.tier === 'ink';
+        const faint = dimPid(state, l.pid);
+        const strong = !faint && (l.pid === active || l.tier === 'focus' || l.tier === 'ink');
         if (!strong && rowPx < 11) continue;
         const a = vp(l.x0, l.y), b = vp(l.x1, l.y);
         if (b.x < 0 || a.x > W || a.y < 10 || a.y > H + 4) continue;
@@ -147,7 +171,7 @@
         if (placed.some(p => hit(p, r))) continue;
         placed.push(r);
         const fill = l.pid === active ? '#ffffff' : l.tier === 'focus' ? TIER.focus.color : l.tier === 'ink' ? '#dfe6f3' : l.tier === 'cand' ? '#8a99b6' : '#a9b6cf';
-        el('text', { x, y, 'font-size': size, 'font-family': FONT, 'font-weight': bold ? 500 : 400, fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = l.name;
+        el('text', { x, y, 'font-size': size, 'font-family': FONT, 'font-weight': bold ? 500 : 400, fill, stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke', opacity: faint ? 0.3 : 1 }, over).textContent = l.name;
       }
       for (const m of marks || []) {
         const p = vp(m.x, m.y);
@@ -155,7 +179,7 @@
         const r = { x: p.x + 6, y: p.y - 15, w: tw(m.name, 12), h: 12 };
         if (placed.some(o => hit(o, r))) continue;
         placed.push(r);
-        el('text', { x: p.x + 6, y: p.y - 5, 'font-size': 12, 'font-family': FONT, fill: '#dfe6f3', stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke' }, over).textContent = m.name;
+        el('text', { x: p.x + 6, y: p.y - 5, 'font-size': 12, 'font-family': FONT, fill: '#dfe6f3', stroke: 'rgba(7,10,16,.85)', 'stroke-width': 3, 'paint-order': 'stroke', opacity: dimClaim(state, m.claim) ? 0.3 : 1 }, over).textContent = m.name;
       }
     }
     // Overlay and phone dock: measured in the frame after a render, once layout has settled.
@@ -246,26 +270,29 @@
   function nodeStyle(a, state) {
     if (a.kind === 'cap') {
       const t = TIER[a.tier], on = a.pid === state.pinned || a.pid === state.hover;
-      return { x: a.x, y: a.y, color: on ? '#ffffff' : t.color, size: t.size / 2 + (on ? 1 : 0), opacity: t.opacity ?? 1, zIndex: a.tier === 'focus' ? 6 : 2 };
+      return { x: a.x, y: a.y, color: on ? '#ffffff' : t.color, size: t.size / 2 + (on ? 1 : 0), opacity: dimPid(state, a.pid) ? DIM : t.opacity ?? 1, zIndex: a.tier === 'focus' ? 6 : 2 };
     }
-    if (a.kind === 'anchor') return { x: a.x, y: a.y, color: MODE[a.claim.transfer_mode] || '#ffffff', size: a.dim ? 2 : 3, zIndex: 8 };
-    if (a.kind === 'idea') return { x: a.x, y: a.y, color: '#e4ebf8', size: 5, zIndex: 8 };
+    const out = dimClaim(state, a.claim?.id) ? DIM : 1;
+    if (a.kind === 'anchor') return { x: a.x, y: a.y, color: MODE[a.claim.transfer_mode] || '#ffffff', size: a.dim ? 2 : 3, opacity: out, zIndex: 8 };
+    if (a.kind === 'idea') return { x: a.x, y: a.y, color: '#e4ebf8', size: 5, opacity: out, zIndex: 8 };
     return { x: a.x, y: a.y, size: 0.1, color: 'rgba(0,0,0,0)', opacity: 0 };
   }
 
   function edgeStyle(a, state, head) {
     const on = a.pid && (a.pid === state.pinned || a.pid === state.hover);
+    const out = a.claim ? dimClaim(state, a.claim.id) : a.pid ? dimPid(state, a.pid) : false;
+    const fade = v => (out ? v * DIM : v);
     if (a.kind === 'life') {
       const t = TIER[a.tier];
-      return { color: on ? '#ffffff' : t.color, size: t.size + (on ? 1.5 : 0), opacity: t.opacity ?? 1, head: 'none', zIndex: a.tier === 'focus' ? 5 : 2 };
+      return { color: on ? '#ffffff' : t.color, size: t.size + (on ? 1.5 : 0), opacity: fade(t.opacity ?? 1), head: 'none', zIndex: a.tier === 'focus' ? 5 : 2 };
     }
-    if (a.kind === 'lifeglow') { const t = TIER[a.tier]; return { color: t.color, size: t.glow, opacity: t.glowOp, head: 'none', zIndex: 1 }; }
+    if (a.kind === 'lifeglow') { const t = TIER[a.tier]; return { color: t.color, size: t.glow, opacity: fade(t.glowOp), head: 'none', zIndex: 1 }; }
     if (a.kind === 'claim') {
       const pick = state.claim === a.claim.id || state.claimLit === a.claim.id;
-      return { color: MODE[a.claim.transfer_mode] || '#ffffff', size: pick ? 6 : 4.5, opacity: a.dim && !pick ? 0.55 : 1, head, zIndex: 9 };
+      return { color: MODE[a.claim.transfer_mode] || '#ffffff', size: pick ? 6 : 4.5, opacity: fade(a.dim && !pick ? 0.55 : 1), head, zIndex: 9 };
     }
-    if (a.kind === 'claimglow') return { color: MODE[a.claim.transfer_mode] || '#ffffff', size: 20, opacity: a.dim ? 0.12 : 0.32, head: 'none', zIndex: 7 };
-    if (a.kind === 'link') return { color: on ? '#9fb0cf' : PENCIL_LINE, size: on ? 1.2 : 0.7, opacity: on ? 0.9 : 0.45, head: 'none', zIndex: 0 };
+    if (a.kind === 'claimglow') return { color: MODE[a.claim.transfer_mode] || '#ffffff', size: 20, opacity: fade(a.dim ? 0.12 : 0.32), head: 'none', zIndex: 7 };
+    if (a.kind === 'link') return { color: on ? '#9fb0cf' : PENCIL_LINE, size: on ? 1.2 : 0.7, opacity: fade(on ? 0.9 : 0.45), head: 'none', zIndex: 0 };
     return { visibility: 'hidden' };
   }
 
@@ -374,7 +401,7 @@
     for (const c of usable) {
       const { sx, hx } = claimAnchors(c, P), h = lifeOf.get(c.heir_polity_id);
       const from = c.source_type === 'polity' ? { x: Xc(sx), y: lifeOf.get(c.source_id).y } : { x: Xc(hx), y: h.y + rowH * 0.9, kind: 'idea' };
-      if (from.kind) marks.push({ x: from.x, y: from.y, name: humanize(c.source_name) });
+      if (from.kind) marks.push({ x: from.x, y: from.y, name: humanize(c.source_name), claim: c.id });
       addClaim(G, c, from, { x: Xc(hx), y: h.y }, false);
     }
 
@@ -387,7 +414,7 @@
       }
     }
 
-    const state = { hover: null, pinned: null, claim: null, claimLit: null, rowH };
+    const state = { hover: null, pinned: null, claim: null, claimLit: null, lit: null, rowH };
     const bands = [
       { y: rowH * 0.9, text: 'DECIDED CLAIMS', color: '#c9d4e8' },
       { y: yOf(0, 'plain') + rowH * 0.9, text: 'NO CLAIM DECIDED YET', color: '#7b8aa6' },
@@ -403,18 +430,21 @@
       panel.hidden = false;
     };
     const refresh = () => renderer.refresh();
+    // Choosing a polity in a claim dims all but its two-claim reach; the panel's link opens its entry.
+    const pin = pid => { state.pinned = pid; state.claim = null; state.lit = roles.has(pid) ? reach(pid, usable) : null; showPolity(pid); refresh(); };
+    const unpin = () => { state.pinned = null; state.claim = null; state.lit = null; panel.hidden = true; refresh(); };
     renderer = stage({
       G, X: Xc, invX: invXc, yearLo: -3000, yearHi: NOW, lives, marks, bands, state,
       onHover: pid => { state.hover = pid; refresh(); },
       onClick: a => {
         if (a.claim) openClaim(a.claim);
-        else if (a.pid) { state.pinned = a.pid; state.claim = null; showPolity(a.pid); refresh(); }
+        else if (a.pid) pin(a.pid);
       },
-      onStage: () => { state.pinned = null; state.claim = null; panel.hidden = true; refresh(); },
+      onStage: unpin,
     });
 
     fillSearch(polities, p => {
-      state.pinned = p.id; state.claim = null; showPolity(p.id); refresh();
+      pin(p.id);
       const d = renderer.getNodeDisplayData('s:' + p.id);
       if (d) renderer.getCamera().animate({ x: d.x, y: d.y, ratio: 0.18 }, { duration: 600 });
     });
@@ -425,15 +455,15 @@
       [MODE.seizure, 'glow arrow', MODE_WORD.seizure],
       [MODE.assertion, 'glow arrow', MODE_WORD.assertion],
     ]);
-    const openClaim = c => { state.claim = c.id; state.pinned = null; panel.innerHTML = claimPanel(c, claimsById, P); panel.hidden = false; refresh(); };
+    const openClaim = c => { state.claim = c.id; state.pinned = null; state.lit = null; panel.innerHTML = claimPanel(c, claimsById, P); panel.hidden = false; refresh(); };
     keyboard([
       // Claims by transfer year, then id; a claim with no year goes last.
       ...[...usable].sort((a, b) => (a.transfer_year ?? Infinity) - (b.transfer_year ?? Infinity) || a.id.localeCompare(b.id)).map(c => ({ key: 'c:' + c.id, label: `Decided claim: ${c.source_name} to ${c.heir_name}, ${transferYearText(c)}` })),
       ...[...polities].sort((a, b) => a.start - b.start || a.name.localeCompare(b.name)).map(p => ({ key: 'p:' + p.id, label: `${p.name}, ${formatDateRange(p.start, p.end)}` })),
     ], {
       light: k => { state.hover = k?.startsWith('p:') ? k.slice(2) : null; state.claimLit = k?.startsWith('c:') ? k.slice(2) : null; refresh(); },
-      open: k => { if (k.startsWith('c:')) openClaim(claimsById.get(k.slice(2))); else { state.pinned = k.slice(2); state.claim = null; showPolity(state.pinned); refresh(); } },
-      close: () => { state.pinned = null; state.claim = null; panel.hidden = true; refresh(); },
+      open: k => { if (k.startsWith('c:')) openClaim(claimsById.get(k.slice(2))); else pin(k.slice(2)); },
+      close: unpin,
     });
     $('dates').textContent = `${polities.length} lifespans`;
     say('');
@@ -523,7 +553,8 @@
       lines.push(kv('candidates (computed)', String(candCount), 'pn'));
       if (polity.note) lines.push(kv('note', esc(polity.note), 'one'));
       return `${closeBtn}<h2>${esc(polity.name)}</h2>${lines.join('')}`
-        + `<a class="go" href="/graph.html?id=${encodeURIComponent(polity.id)}&amp;evidence=chosen">On the graph →</a>`;
+        + `<a class="go" href="${esc(urlWithState('/graph.html?evidence=chosen', ['id', 'year']))}">On the graph →</a> `
+        + `<a class="go" href="${esc(urlWithState('/strata/', ['id', 'year']))}">On strata →</a>`;
     };
     const showFacts = () => { panel.innerHTML = facts(); panel.hidden = false; };
     showFacts();
@@ -560,7 +591,7 @@
       const { sx, hx } = claimAnchors(c, P), h = lifeOf.get(c.heir_polity_id);
       let from;
       if (c.source_type === 'polity') from = { x: sx, y: lifeOf.get(c.source_id).y };
-      else { const it = inkItems.find(i => i.idea === c); from = { x: hx, y: yInk(it.row), kind: 'idea' }; marks.push({ x: hx, y: from.y, name: humanize(c.source_name) }); }
+      else { const it = inkItems.find(i => i.idea === c); from = { x: hx, y: yInk(it.row), kind: 'idea' }; marks.push({ x: hx, y: from.y, name: humanize(c.source_name), claim: c.id }); }
       addClaim(G, c, from, { x: hx, y: h.y }, !ownIds.has(c.id));
     }
     for (const it of candItems) {
@@ -593,19 +624,19 @@
     };
     const inkPanel = pid => { const p = P.get(pid); return `${closeBtn}<h2>${esc(p.name)}</h2>${kv('years', esc(spanText(p)))}${openLink(pid)}`; };
 
-    const state = { hover: null, pinned: null, claim: null, claimLit: null, rowH };
+    const state = { hover: null, pinned: null, claim: null, claimLit: null, lit: null, rowH };
     let renderer;
     const refresh = () => renderer.refresh();
     renderer = stage({
       G, X, invX, yearLo: -3000, yearHi: NOW, lives, marks, bands, state,
       onHover: pid => { state.hover = pid; refresh(); },
       onClick: a => {
-        if (a.claim) { state.claim = a.claim.id; state.pinned = null; panel.innerHTML = claimPanel(a.claim, claimsById, P); }
-        else if (a.pid === polity.id) { state.pinned = null; state.claim = null; showFacts(); }
+        if (a.claim) { state.claim = a.claim.id; state.pinned = null; state.lit = null; panel.innerHTML = claimPanel(a.claim, claimsById, P); }
+        else if (a.pid === polity.id) { state.pinned = null; state.claim = null; state.lit = null; showFacts(); }
         else if (a.pid) { pick(a.pid); return; }
         panel.hidden = false; refresh();
       },
-      onStage: () => { state.pinned = null; state.claim = null; showFacts(); refresh(); },
+      onStage: () => { state.pinned = null; state.claim = null; state.lit = null; showFacts(); refresh(); },
     });
     // The view on load and after Fit. Wide: the whole drawing, moved clear of the facts panel. Narrow: every year, this
     // polity's bar and its claims inside the free room, then as many candidate rows as follow.
@@ -629,7 +660,11 @@
     document.fonts?.addEventListener('loadingdone', settle);
 
     fillSearch(list, p => { location.href = `/polity/?id=${encodeURIComponent(p.id)}`; });
-    const pick = pid => { state.pinned = pid; state.claim = null; panel.innerHTML = candMap.has(pid) ? candPanel(pid) : inkPanel(pid); panel.hidden = false; refresh(); };
+    // A claim partner dims all but its two-claim reach over every decided claim (some of which are not drawn here);
+    // this polity's own bar always stays lit, and the pencil band stays dim so ink and pencil never mix. A candidate only lights itself.
+    const reachable = (all || shown).filter(ok);
+    const lightPartner = pid => { const r = reach(pid, reachable); for (const c of candMap.keys()) r.pids.delete(c); r.pids.add(polity.id); return r; };
+    const pick = pid => { state.pinned = pid; state.claim = null; state.lit = inkIds.has(pid) ? lightPartner(pid) : null; panel.innerHTML = candMap.has(pid) ? candPanel(pid) : inkPanel(pid); panel.hidden = false; refresh(); };
     keyboard([
       { key: 'f:', label: `${polity.name}, ${formatDateRange(polity.start, polity.end)}` },
       ...shown.map(c => ({ key: 'c:' + c.id, label: `Decided claim: ${c.source_name} to ${c.heir_name}, ${transferYearText(c)}` })),
@@ -638,12 +673,12 @@
     ], {
       light: k => { state.hover = k === 'f:' ? polity.id : k?.startsWith('p:') ? k.slice(2) : null; state.claimLit = k?.startsWith('c:') ? k.slice(2) : null; refresh(); },
       open: k => {
-        if (k === 'f:') { state.pinned = null; state.claim = null; showFacts(); refresh(); }
-        else if (k.startsWith('c:')) { const c = shown.find(x => x.id === k.slice(2)); state.claim = c.id; state.pinned = null; panel.innerHTML = claimPanel(c, claimsById, P); panel.hidden = false; refresh(); }
+        if (k === 'f:') { state.pinned = null; state.claim = null; state.lit = null; showFacts(); refresh(); }
+        else if (k.startsWith('c:')) { const c = shown.find(x => x.id === k.slice(2)); state.claim = c.id; state.pinned = null; state.lit = null; panel.innerHTML = claimPanel(c, claimsById, P); panel.hidden = false; refresh(); }
         else pick(k.slice(2));
       },
       // Closing a claim or neighbour returns to this polity's facts; closing the facts hides the panel.
-      close: () => { if (state.pinned || state.claim) { state.pinned = null; state.claim = null; showFacts(); } else panel.hidden = true; refresh(); },
+      close: () => { if (state.pinned || state.claim) { state.pinned = null; state.claim = null; state.lit = null; showFacts(); } else panel.hidden = true; refresh(); },
     });
     say('');
   }
