@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  if (new URLSearchParams(location.search).get('id')) return;
+  if (readUrlState().id) return;
 
   const $ = id => document.getElementById(id);
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
@@ -19,7 +19,8 @@
   const say = text => { status.textContent = text; status.hidden = !text; };
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
   const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
-  const timeline = id => `/territory/?id=${encodeURIComponent(id)}`;
+  // Built when used, so a year in the address rides along to the timeline.
+  const timeline = id => urlWithState(`/territory/?id=${encodeURIComponent(id)}`, ['year']);
   const mctx = document.createElement('canvas').getContext('2d');
   const tw = (t, size, weight) => { mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width; };
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -224,7 +225,7 @@
     renderer.on('enterEdge', ({ edge }) => { graphEl.style.cursor = 'pointer'; state.linkHover = edge; refresh(); });
     renderer.on('leaveEdge', () => { graphEl.style.cursor = ''; state.linkHover = null; refresh(); });
     renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'of'); state.pinned = state.pinned === id ? null : id; state.link = null; opener = null; refresh(); });
-    renderer.on('doubleClickNode', e => { e.preventSigmaDefault?.(); location.href = `/territory/?id=${encodeURIComponent(G.getNodeAttribute(e.node, 'of'))}`; });
+    renderer.on('doubleClickNode', e => { e.preventSigmaDefault?.(); location.href = timeline(G.getNodeAttribute(e.node, 'of')); });
     renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
     renderer.on('clickStage', () => { state.pinned = null; state.link = null; opener = null; refresh(); });
 

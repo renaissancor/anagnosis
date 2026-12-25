@@ -4,14 +4,14 @@
  * Spans come from polity_territory, so a bar shows the holding, not the polity's life. Adjoining spans of one
  * polity are drawn as one bar. A span that only repeats the polity's whole lifespan (polity_territory.md, TODO #13)
  * is drawn hollow and dashed: the polity was here at some point, the years are not known.
- * ?year=<year> (BCE negative) draws a year cursor and lists who is recorded then, curated apart from lifespan only.
+ * ?year=<integer> (BCE negative; read and written with readUrlState and writeUrlState) draws a year cursor and lists who is recorded then, curated apart from lifespan only.
  * Computed candidates stay hidden until asked for, then sit in their own pencil gutter, outside the time axis,
  * as undirected arcs between rows. No decided claim is drawn here. Reads only /api/* routes (api.md).
  */
 (function () {
   'use strict';
-  const params = new URLSearchParams(location.search);
-  const territoryId = params.get('id');
+  const urlState = readUrlState();
+  const territoryId = urlState.id;
   if (!territoryId) return;
 
   const $ = id => document.getElementById(id);
@@ -90,7 +90,7 @@
     const sorted = [...territories].sort((a, b) => placeName(a.id).localeCompare(placeName(b.id)));
     const picker = $('picker');
     picker.innerHTML = sorted.map(t => `<option value="${esc(t.id)}"${t.id === territoryId ? ' selected' : ''}>${esc(placeName(t.id))}</option>`).join('');
-    picker.addEventListener('change', () => { location.href = `/territory/?id=${encodeURIComponent(picker.value)}`; });
+    picker.addEventListener('change', () => { location.href = urlWithState(`/territory/?id=${encodeURIComponent(picker.value)}`, ['year']); });
 
     const territory = territories.find(t => t.id === territoryId);
     if (!territory) {
@@ -130,12 +130,14 @@
     wireCamera();
     build();
     legend();
-    const fromUrl = params.get('year');
-    if (fromUrl !== null && fromUrl !== '') {
-      const value = parseYear(fromUrl);
-      if (value === null) say(`“${fromUrl}” in the address is not a year: try 1500, 300 BCE or -300.`);
-      else { year = value; $('year').value = formatYear(year); }
-    }
+    // The address holds an integer year (BCE negative). An older link with text such as "300 BCE" is parsed
+    // here and rewritten as the integer; anything else is reported and left alone.
+    const raw = new URLSearchParams(location.search).get('year');
+    const value = urlState.year !== null ? parseYear(String(urlState.year)) : raw ? parseYear(raw) : null;
+    if (value !== null) {
+      year = value; $('year').value = formatYear(year);
+      if (value !== urlState.year) writeUrlState({ year });
+    } else if (raw) say(`“${raw}” in the address is not a year: try 1500, 300 BCE or -300.`);
     showYearState();
     fit();
   }
@@ -290,9 +292,7 @@
   function setYear(value) {
     year = value;
     $('year').value = year === null ? '' : formatYear(year);
-    const url = new URL(location.href);
-    if (year === null) url.searchParams.delete('year'); else url.searchParams.set('year', year);
-    history.replaceState(null, '', url);
+    writeUrlState({ year });
     say('');
     showYearState();
     if (year !== null) revealYear(); else clampCam(geom());
