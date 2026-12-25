@@ -144,40 +144,58 @@
     renderer.on('enterNode', ({ node }) => { state.hover = node; renderer.refresh(); panel(); });
     renderer.on('leaveNode', () => { state.hover = null; renderer.refresh(); panel(); });
     renderer.on('afterRender', drawNames);
-    window.addEventListener('resize', drawNames);
+    // On resize, place() runs again for the new stage shape; the render that follows redraws the names.
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const el = $('graph'), pos = place(el.clientWidth || 1200, el.clientHeight || 700);
+        G.updateEachNodeAttributes((n, a) => Object.assign(a, pos.get(n)), { attributes: ['x', 'y'] });
+        renderer.refresh(); drawNames();
+      }, 120);
+    });
   }
 
-  // ── Names in an SVG over the canvas. Order is fixed: hovered polity, gap ends, then by start year.
-  // Node size (betweenness) never decides which name shows: other stars block names with a fixed 12px box;
-  // only a star's own name steps out by that star's radius. A name never leaves the view or covers another name,
-  // a star, the panel or the legend; one that cannot fit is skipped.
+  // ── Names in an SVG over the canvas, placed in two steps so node size (betweenness) never decides which names show.
+  // 1. Placement: every star counts as the same fixed radius R0; order is the hovered polity, the gap pair, then start
+  //    year. The legend and a fixed panel zone (top right, reserved in every variant) are kept clear. A name that has
+  //    no free spot takes its first in-view spot anyway, so no name is ever dropped: the set is the same in every variant.
+  // 2. Nudge: a name steps out to its star's drawn circle only if that spot hits no other drawn circle; else it stays.
+  const R0 = 6;
   function drawNames() {
     const svg = $('names'), box = svg.getBoundingClientRect(), W = box.width, H = box.height;
     if (!W || !renderer) return;
     svg.innerHTML = '';
     const g = gapNow(), size = W < 600 ? 11 : 13;
     const vp = (id) => renderer.graphToViewport(G.getNodeAttributes(id));
+    const radius = (id) => { const d = renderer.getNodeDisplayData(id); return d ? d.size : R0; };
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-    const placed = ['legend', 'panel'].map($).filter((n) => !n.hidden && n.offsetWidth)
-      .map((n) => { const r = n.getBoundingClientRect(); return { x: r.left - box.left - 4, y: r.top - box.top - 4, w: r.width + 8, h: r.height + 8 }; });
-    const stars = ids.map((id) => { const p = vp(id); return { id, x: p.x - 6, y: p.y - 6, w: 12, h: 12 }; });
-    const first = [state.hover, ...(g || [])].filter(Boolean);
-    const order = [...new Set([...first, ...ids])];
+    const lg = $('legend').getBoundingClientRect(), pw = Math.min(310, W * 0.78);
+    const placed = [
+      { x: lg.left - box.left - 4, y: lg.top - box.top - 4, w: lg.width + 8, h: lg.height + 8 },
+      { x: W - pw - 14, y: 0, w: pw + 14, h: 118 },
+    ];
+    const at = new Map(ids.map((id) => [id, vp(id)]));
+    const fixedStars = ids.map((id) => { const p = at.get(id); return { id, x: p.x - R0, y: p.y - R0, w: 2 * R0, h: 2 * R0 }; });
+    const drawnStars = ids.map((id) => { const p = at.get(id), r = radius(id); return { id, x: p.x - r, y: p.y - r, w: 2 * r, h: 2 * r }; });
+    // Spot k for radius r: above, right, left, below the star.
+    const spot = (k, p, w, r) => [[p.x - w / 2, p.y - r - 3], [p.x + r + 4, p.y + size / 2 - 1], [p.x - r - 4 - w, p.y + size / 2 - 1], [p.x - w / 2, p.y + r + 2 + size]][k];
+    const boxOf = ([x, y], w) => ({ x: x - 2, y: y - size, w: w + 4, h: size + 3 });
+    const inView = (b) => b.x >= 2 && b.x + b.w <= W - 2 && b.y >= 2 && b.y + b.h <= H - 2;
+    const order = [...new Set([state.hover, ...(g || []), ...ids].filter(Boolean))];
     for (const id of order) {
-      const p = vp(id), name = P.get(id).name, w = textWidth(name, size, true);
-      const d = renderer.getNodeDisplayData(id), r = (d ? d.size : 5) + 3;
-      const spots = [[p.x - w / 2, p.y - r], [p.x + r + 2, p.y + size / 2 - 1], [p.x - r - 2 - w, p.y + size / 2 - 1], [p.x - w / 2, p.y + r + size]];
-      let best = null;
-      for (const [x, y] of spots) {
-        const b = { x: x - 2, y: y - size, w: w + 4, h: size + 3 };
-        if (b.x < 2 || b.x + b.w > W - 2 || b.y < 2 || b.y + b.h > H - 2) continue;
-        if (placed.some((q) => hit(q, b)) || stars.some((s) => s.id !== id && hit(s, b))) continue;
-        best = { x, y, b }; break;
+      const p = at.get(id), name = P.get(id).name, w = textWidth(name, size, true);
+      let k = [0, 1, 2, 3].find((i) => { const b = boxOf(spot(i, p, w, R0), w); return inView(b) && !placed.some((q) => hit(q, b)) && !fixedStars.some((s) => s.id !== id && hit(s, b)); });
+      if (k === undefined) k = Math.max(0, [0, 1, 2, 3].findIndex((i) => inView(boxOf(spot(i, p, w, R0), w))));
+      let xy = spot(k, p, w, R0);
+      const r = radius(id);
+      if (r > R0) {
+        const out = spot(k, p, w, r), b = boxOf(out, w);
+        if (inView(b) && !drawnStars.some((s) => s.id !== id && hit(s, b))) xy = out;
       }
-      if (!best) continue;
-      placed.push(best.b);
+      placed.push(boxOf(xy, w));
       const faint = g && !g.includes(id) && comp.get(id) !== comp.get(g[0]) && comp.get(id) !== comp.get(g[1]);
-      svgEl('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': 500, fill: faint ? '#5d6b84' : '#dfe6f3', stroke: 'rgba(7,10,16,.88)', 'stroke-width': 3, 'paint-order': 'stroke' }, svg).textContent = name;
+      svgEl('text', { x: xy[0], y: xy[1], 'font-family': FONT, 'font-size': size, 'font-weight': 500, fill: faint ? '#5d6b84' : '#dfe6f3', stroke: 'rgba(7,10,16,.88)', 'stroke-width': 3, 'paint-order': 'stroke', 'data-id': id }, svg).textContent = name;
     }
   }
 
