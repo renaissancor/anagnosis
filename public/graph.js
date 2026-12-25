@@ -33,6 +33,23 @@
   const say = text => { status.textContent = text; };
   const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   const touches = (c, id) => c.heir_polity_id === id || c.source_id === id;
+  /** The claim's `mechanism`, the one word the hover card and the claim panel both give as "because". */
+  const becauseText = c => (c.mechanism ? humanize(c.mechanism).toLowerCase() : 'not recorded');
+
+  /**
+   * Several decided claims on one pair are drawn as parallel arcs, ordered by transfer year then id (an order, not a rank).
+   * The bend is set on one side of the pair whichever way each claim runs, so two claims never cross. A lone claim is straight.
+   */
+  const ARC = 0.18;
+  function bendOf(list) {
+    const groups = new Map(), out = new Map();
+    for (const c of list) { const k = pairKey(c.source_id, c.heir_polity_id); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(c); }
+    for (const g of groups.values()) {
+      g.sort((a, b) => (a.transfer_year ?? Infinity) - (b.transfer_year ?? Infinity) || a.id.localeCompare(b.id));
+      g.forEach((c, i) => { const v = (i - (g.length - 1) / 2) * ARC; out.set(c.id, c.source_id < c.heir_polity_id ? v : -v); });
+    }
+    return out;
+  }
 
   // ── Layout ─────────────────────────────────────────────────────────────────
 
@@ -112,8 +129,9 @@
       G.addNode('h:' + p.id, { kind: 'halo', pid: p.id, x: q.x, y: q.y });
       G.addNode(p.id, { kind: 'star', pid: p.id, x: q.x, y: q.y });
     }
+    const bend = bendOf(drawn);
     for (const c of drawn) {
-      const base = { claim: c, forward: P.get(c.source_id).start <= P.get(c.heir_polity_id).start };
+      const base = { claim: c, forward: P.get(c.source_id).start <= P.get(c.heir_polity_id).start, curvature: bend.get(c.id) || 0 };
       G.addDirectedEdgeWithKey('cg:' + c.id, c.source_id, c.heir_polity_id, { ...base, kind: 'claimglow' });
       G.addDirectedEdgeWithKey('c:' + c.id, c.source_id, c.heir_polity_id, { ...base, kind: 'claim' });
     }
@@ -153,8 +171,9 @@
     if (a.kind === 'claim' || a.kind === 'claimglow') {
       const c = a.claim, pick = state.claim === c.id || state.hoverClaim === c.id;
       const dim = chosenId && !touches(c, chosenId) && !pick;
-      if (a.kind === 'claimglow') return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
-      return { color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
+      const path = a.curvature ? { path: 'curved', curvature: a.curvature } : { path: 'straight' };
+      if (a.kind === 'claimglow') return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
+      return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
     }
     if (a.kind === 'cand') {
       const pr = pairs.get(a.pair), pick = state.pair === a.pair || state.pairLit === a.pair;
@@ -169,9 +188,11 @@
   function stage() {
     const R = Sigma.rendering, Pr = Sigma.primitives;
     const arrow = R.extremityArrow({ lengthRatio: 3.6, widthRatio: 3 });
+    // sigma's own parallel spread would also split a claim from its glow; the bend is set per claim instead (bendOf).
+    const curved = R.pathCurved(); delete curved.spread;
     let near = neighbours();
     renderer = new Sigma(G, $('graph'), {
-      primitives: { edges: Object.assign({}, Pr.DEFAULT_EDGE_PRIMITIVES, { extremities: [arrow], layers: [R.layerPlain()], defaultHead: 'none' }) },
+      primitives: { edges: Object.assign({}, Pr.DEFAULT_EDGE_PRIMITIVES, { paths: [...Pr.DEFAULT_EDGE_PRIMITIVES.paths, curved], extremities: [arrow], layers: [R.layerPlain()], defaultHead: 'none' }) },
       styles: {
         nodes: { x: { attribute: 'x' }, y: { attribute: 'y' }, size: { attribute: 'size', defaultValue: 2 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, visibility: { attribute: 'visibility', defaultValue: 'visible' }, labelVisibility: 'hidden' },
         edges: { size: { attribute: 'size', defaultValue: 1 }, color: { attribute: 'color' }, opacity: { attribute: 'opacity', defaultValue: 1 }, head: { attribute: 'head', defaultValue: 'none' }, zIndex: { attribute: 'zIndex', defaultValue: 0 }, visibility: { attribute: 'visibility', defaultValue: 'visible' } },
@@ -190,9 +211,9 @@
     const over = e => {
       const a = e.node ? G.getNodeAttributes(e.node) : G.getEdgeAttributes(e.edge);
       el.style.cursor = 'pointer';
-      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; renderer.refresh(); }
+      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; renderCard(a.claim); renderer.refresh(); }
     };
-    const out = () => { el.style.cursor = ''; if (state.hover || state.hoverClaim) { state.hover = null; state.hoverClaim = null; renderer.refresh(); } };
+    const out = () => { el.style.cursor = ''; renderCard(null); if (state.hover || state.hoverClaim) { state.hover = null; state.hoverClaim = null; renderer.refresh(); } };
     renderer.on('enterNode', over); renderer.on('leaveNode', out);
     renderer.on('enterEdge', over); renderer.on('leaveEdge', out);
     renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'pid'); choice.value = P.get(id).name; choose(id, false); });
@@ -303,11 +324,36 @@
 
   // ── Panels: key: value lines ───────────────────────────────────────────────
 
+  /**
+   * Hover card for a claim, in the existing panel: sigma 4.0.6 label attachments hang on node labels only, so an edge has none.
+   * What the panel held is put back on leave. Skipped while focus is in the panel, so a keyboard reader never loses it.
+   */
+  let held = null;
+  function renderCard(c) {
+    if (!c) {
+      if (held) { panel.innerHTML = held.html; panel.hidden = held.hidden; panel.dataset.pid = held.pid; held = null; dock(); }
+      return;
+    }
+    if (panel.contains(document.activeElement)) return;
+    if (!held) held = { html: panel.innerHTML, hidden: panel.hidden, pid: panel.dataset.pid || '' };
+    panel.innerHTML = `<h2>Decided claim</h2>${kv('heir', esc(c.heir_name))}${claimCore(c)}`;
+    panel.dataset.pid = '';
+    panel.hidden = false;
+    dock();
+  }
+
+  /** Year, mode and "because": the hover card and the first lines of the claim panel, one vocabulary. */
+  function claimCore(c) {
+    return kv('year', Number.isInteger(c.transfer_year) ? esc(formatYear(c.transfer_year)) : 'not recorded')
+      + kv('mode', `<span style="color:${MODE[c.transfer_mode] || 'inherit'}">${esc(transferModeText(c))}</span>`)
+      + kv('because', esc(becauseText(c)));
+  }
+
   function openClaim(c) { state.claim = c.id; state.pair = null; show(claimPanel(c)); panel.dataset.pid = ''; renderer.refresh(); }
 
-  function show(html) { panel.innerHTML = closeBtn + html; panel.hidden = false; dock(); }
+  function show(html) { held = null; panel.innerHTML = closeBtn + html; panel.hidden = false; dock(); }
 
-  function closePanel() { state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); }
+  function closePanel() { held = null; state.claim = null; state.pair = null; panel.hidden = true; renderer.refresh(); }
 
   /** On phone the panel docks just above the legend, which keeps the mode colours keyed. */
   function dock() {
@@ -321,10 +367,8 @@
     const lines = [
       kv('from', link(c.source_id, c.source_name)),
       kv('to', link(c.heir_polity_id, c.heir_name)),
-      kv('year', Number.isInteger(c.transfer_year) ? esc(formatYear(c.transfer_year)) : 'not recorded'),
-      kv('mode', `<span style="color:${MODE[c.transfer_mode] || 'inherit'}">${esc(MODE_WORD[c.transfer_mode] || transferModeText(c))}</span>`),
+      claimCore(c),
       kv('kind', esc(humanize(c.topology || '').toLowerCase())),
-      kv('by', esc(humanize(c.mechanism || '').toLowerCase())),
     ];
     if (c.exclusivity) lines.push(kv('exclusivity', esc(c.exclusivity)));
     if (c.temporal_gap_years > 0) lines.push(kv('gap', `${c.temporal_gap_years} years`));
