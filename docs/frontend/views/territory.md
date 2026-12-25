@@ -24,7 +24,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 301, `entry.js` 639, `index.html` 50, `style.css` 102 (`wc -l`) |
+| Lines | `app.js` 301, `entry.js` 639, `index.html` 50, `style.css` 96 (`wc -l`) |
 | sigma instances | 1, in `app.js`; `entry.js` draws SVG (`grep -c "new Sigma"`) |
 | Own `history` calls | 0; URL state goes through `readUrlState` and `writeUrlState` (`grep -c "history.replaceState\|history.pushState"`) |
 
@@ -43,3 +43,4 @@ None recorded yet.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
 - 2026-12-26 (TODO #117): `id` and `year` read with `readUrlState`, `year` written with `writeUrlState`, so the site nav carries it. The typed year box still takes "300 BCE"; the address holds the integer, and an older text year in it is rewritten. The picker and timeline links carry `year`.
 - 2026-12-26 (TODO #117): on the index, the first click on a star pins it and dims all but it and zones sharing a holder; a second click on it, or the panel link, opens the timeline. It lights 1-step (shared-holder) zones only, a deliberate reading of #117's "1–2 step" for the zone graph, where two steps already reach most zones.
+- 2026-12-26 (TODO #95): `style.css` drops its copy of the galaxy palette and takes it from `body.galaxy` in `reading-room.css`. Screenshots of index and entry at 1440 and 390 match pixel for pixel.
