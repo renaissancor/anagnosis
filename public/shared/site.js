@@ -24,10 +24,11 @@ function renderFrame() {
       <header class="site-header">
         <a class="site-name" href="/">Anagnosis</a>
         <nav class="site-nav" aria-label="Sections">
-          ${NAV.map(([href, label]) => `<a href="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+          ${NAV.map(([href, label]) => `<a href="${href}" data-base="${href}"${here === href ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
         </nav>
         <button type="button" class="theme-toggle" id="theme-toggle"></button>
       </header>`;
+    refreshNavLinks();
     const button = document.getElementById('theme-toggle');
     const label = () => { button.textContent = currentTheme() === 'dark' ? 'Light theme' : 'Dark theme'; };
     label();
@@ -140,4 +141,70 @@ function renderLoadError(el, what) {
   el.innerHTML = `<p class="state state-error" role="alert">${esc(what)} could not be loaded from the server.</p>
     <button type="button" class="retry">Try again</button>`;
   el.querySelector('.retry').addEventListener('click', () => location.reload());
+}
+
+/**
+ * URL state: the reader's choices kept in the query string, so a link reopens the same view.
+ * Every view uses the same key for the same thing (presentation.md rule 7 and URL state).
+ * Writes use history.replaceState, so choosing does not fill the back button.
+ */
+const URL_KEYS = Object.freeze(['id', 'year', 'evidence', 'view', 'range', 'panel']);
+const URL_KEY_ALIASES = Object.freeze({ id: ['polity'] }); // read on every page, so old /strata/?polity= links still open
+
+/**
+ * { id, year, evidence, view, range, panel } from the address. A missing or empty key is null.
+ * `year` is a safe integer (BCE negative; -0 read as 0) or null; anything else is returned as
+ * the raw string, and each view checks it against its own allowed values.
+ */
+function readUrlState() {
+  const q = new URLSearchParams(location.search);
+  const state = {};
+  for (const key of URL_KEYS) {
+    let value = q.get(key);
+    for (const alias of URL_KEY_ALIASES[key] || []) if (!value) value = q.get(alias);
+    state[key] = value === null || value === '' ? null : value;
+  }
+  const year = state.year !== null && /^-?\d+$/.test(state.year) ? Number(state.year) : NaN;
+  state.year = Number.isSafeInteger(year) ? (year === 0 ? 0 : year) : null;
+  return state;
+}
+
+/**
+ * Merges `patch` into the address and replaces the history entry. Only keys in URL_KEYS are accepted.
+ * null, undefined, false, '' and a non-finite number remove a key (pass null for a view's default,
+ * so default links stay short); other values are written as strings. Boolean true throws: a toggle
+ * writes its named value (`range: 'full'`), never 1. Keys not in `patch` are kept.
+ */
+function writeUrlState(patch) {
+  const url = new URL(location.href);
+  for (const [key, value] of Object.entries(patch)) {
+    if (!URL_KEYS.includes(key)) throw new TypeError(`writeUrlState: unknown key "${key}"; add it to URL_KEYS and presentation.md first`);
+    if (value === true) throw new TypeError(`writeUrlState: "${key}" takes a named value, not true`);
+    for (const alias of URL_KEY_ALIASES[key] || []) url.searchParams.delete(alias);
+    const empty = value === null || value === undefined || value === false || value === '' || (typeof value === 'number' && !Number.isFinite(value));
+    if (empty) url.searchParams.delete(key); else url.searchParams.set(key, String(value));
+  }
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+  refreshNavLinks();
+}
+
+/**
+ * `path` with the current values of `keys` carried over, for a link to another view:
+ * urlWithState('/strata/', ['id', 'year']) → '/strata/?id=ottoman_empire&year=1453'.
+ * A query or hash already in `path` is kept, and a key it already sets wins over the carried value.
+ * Carry `id` only between views where it names the same kind of entity (presentation.md, URL state).
+ */
+function urlWithState(path, keys) {
+  const now = readUrlState();
+  const url = new URL(path, location.href);
+  for (const key of keys) {
+    if (!URL_KEYS.includes(key)) throw new TypeError(`urlWithState: unknown key "${key}"`);
+    if (now[key] !== null && !url.searchParams.has(key)) url.searchParams.set(key, String(now[key]));
+  }
+  return url.origin === location.origin ? url.pathname + url.search + url.hash : url.href;
+}
+
+/** The site nav carries `year` only; `id` names a different kind of entity on each view. */
+function refreshNavLinks() {
+  for (const a of document.querySelectorAll('.site-nav a[data-base]')) a.setAttribute('href', urlWithState(a.dataset.base, ['year']));
 }

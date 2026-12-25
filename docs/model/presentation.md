@@ -23,6 +23,23 @@ Data fixes go to a curator. A need the routes do not meet becomes a change to `a
 3. The server binds to `127.0.0.1`, and any path built from a request stays inside its own folder.
 4. Breaking a route follows `api.md` section 5.
 5. Pages take colour, type and spacing from `public/shared/reading-room.css`. Ink is what a person decided; pencil is what a script computed. Computed data is never set in the ink style.
+6. Transfer-mode colours and short words (`MODE`, `MODE_WORD`) have one home: `SuccessionKit` in `public/shared/succession-kit.js`, which also holds the time scale and small drawing helpers the sigma pages share. A view reads them from there and does not redefine them. Load it after `site.js`. Legends and graph labels use the short `MODE_WORD` ('declared'); panels and sentences use `transferModeText()` from `site.js` ('declared by the heir').
+7. A reader's choices live in the query string under the keys below, read with `readUrlState()` and written with `writeUrlState(patch)` from `public/shared/site.js` (`history.replaceState`, so choosing does not fill the back button). A view's default is left out of the address. A new key is added to `URL_KEYS` in `site.js` and to this table first. Exception: a view may use `history.pushState` for a key it documents in its own contract, so Back steps through that choice; `/history/` does this for `panel`.
+
+## URL state
+
+| Key | Means | Values | Used by |
+|---|---|---|---|
+| `id` | the entity the page is about | its id: a polity on `/polity/`, `/graph.html`, `/strata/`; a territory on `/territory/`; a row on the taxonomy trees | all of these |
+| `year` | the chosen year | safe integer, BCE negative; anything else reads as none | `/strata/`, `/territory/` |
+| `evidence` | which computed candidates are drawn | `chosen`, `all`; absent is none | `/graph.html` |
+| `view` | a named camera or layout | the page's own view names; absent is its default | `/strata/` |
+| `range` | the year range shown | `full`; absent is the default range | `/strata/` |
+| `panel` | the history panel shown | panel id | `/history/` |
+
+The site nav (`site.js`) carries `year` only, never `id`. A link to another view carries choices with `urlWithState(path, keys)`. It carries `id` only between views where `id` names the same kind of entity (the three polity views above); `year` and `evidence` may cross any view that reads them.
+
+`/strata/` used `polity` for `id`; `readUrlState()` still reads it on every page, and `writeUrlState` drops it when `id` is written.
 
 ## How to validate
 
@@ -41,6 +58,8 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: URL state keys fixed (rule 7, URL state table) with `readUrlState`, `writeUrlState` and `urlWithState` in `site.js`. Views adopt them in their own commits; until then each page parses its own query string.
+- 2026-12-26: `public/shared/succession-kit.js` added as the one home for `MODE` and `MODE_WORD` (rule 6). `/graph.html`, `/polity/` and `/strata/` still carry their own copies until each view adopts the kit.
 - 2026-12-07: lab added at `public/lab/`; paused after round 3.
 - 2026-12-06: claims carry `transfer_year` and `transfer_mode` (`api.md` section 2.4a). `/strata/` draws each arc at the transfer year; the heir's first year is only a fallback, called a stand-in on the claim. Pages word the mode (handed over, taken by force, declared by the heir) with the year, and show a claim's computed contests in pencil inside the existing claim display, naming the rival heirs. The year slider still never dims a claim; whether it should now dim by transfer year is open (`api.md` section 6).
 - 2026-11-22: `/strata/` is the first 3D page (three.js 0.180.0, vendored). Territories stand on a Natural Earth map at their `lat`/`lon`; held periods stack above them on a linear time scale, gaps are drawn as "no data yet", claims are thick ink arcs and candidates thin dashed pencil, hidden until asked for. The camera is orthographic so heights compare. Claims carry no transfer year yet (`api.md` section 6), so each arc is drawn from the source's block nearest the heir's first year to the heir's first year. That year is a stand-in: the legend and status line say so, and the year slider never dims a claim.

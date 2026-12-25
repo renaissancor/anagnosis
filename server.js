@@ -4,7 +4,8 @@ const fs = require('fs');
 const db = require('./data');
 
 const app = express();
-const PORT = 3000;
+// PORT lets parallel worktrees each run a server; the binding stays 127.0.0.1 (presentation.md rule 3).
+const PORT = Number.parseInt(process.env.PORT, 10) || 3000;
 
 // ── Static assets ────────────────────────────────────────────
 app.use(express.static(path.join(__dirname, 'public')));
@@ -218,7 +219,8 @@ app.get('/api/panel/:region/:id', (req, res) => {
   const panelPath = `${req.params.region}/${req.params.id}`;
   const filePath = path.resolve(HISTORY_DIR, panelPath + '.json');
   if (!filePath.startsWith(HISTORY_DIR + path.sep) || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Panel not found' });
-  res.sendFile(filePath);
+  // root keeps send's dotfile test on the path below panels/, so a checkout under .claude/worktrees/ still serves.
+  res.sendFile(path.relative(HISTORY_DIR, filePath), { root: HISTORY_DIR });
 });
 
 // ── API: Figure ──────────────────────────────────────────────
