@@ -1,8 +1,6 @@
 /* /polity/: a dark star-chart. Lifespans are light on night; decided claims glow; candidates are dim pencil. */
+/* The galaxy palette comes from body.galaxy in reading-room.css. */
 body.galaxy {
-  color-scheme: dark;
-  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
-  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a; --binding: #8fd3ff; --binding-dim: #5c86a3; --seal: #ff8d84;
   height: 100vh; overflow: hidden;
   background: var(--paper);
 }
@@ -20,7 +18,7 @@ body.galaxy {
 .bar input:focus-visible { outline: 2px solid var(--binding); outline-offset: 1px; }
 
 .stage { position: relative; flex: 1; min-height: 0; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 45%, #111a2a 0%, #070a10 72%); }
+  background: radial-gradient(ellipse at 50% 45%, var(--glow) 0%, var(--paper) 72%); }
 #grid, #graph, #overlay { position: absolute; left: 0; top: 22px; width: 100%; height: calc(100% - 22px); }
 #grid, #overlay { pointer-events: none; }
 #axis { position: absolute; left: 0; top: 0; width: 100%; height: 22px; border-bottom: 1px solid var(--rule); background: rgba(7,10,16,.7); }

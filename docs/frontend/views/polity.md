@@ -23,8 +23,9 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 697, `index.html` 44, `style.css` 85 (`wc -l`) |
+| Lines | `app.js` 697, `index.html` 44, `style.css` 83 (`wc -l`) |
 | sigma instances | 1 (`grep -c "new Sigma" public/polity/app.js`) |
+| Local galaxy colour variables | 0 (`grep -c "^  --" public/polity/style.css`); read from `body.galaxy` in `reading-room.css` |
 | Local `MODE` copies | 0 (`grep -c "const MODE =" public/polity/app.js`); read from `SuccessionKit` |
 
 ## Queued
@@ -43,3 +44,4 @@ None. #117 (this view's part) and #126 (this view's copy) were done 2026-12-26. 
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
 - 2026-12-26 (#126, #117): `MODE`, `MODE_WORD` and the drawing helpers come from `SuccessionKit`; the id is read with `readUrlState()` and an old `?polity=` address is rewritten to `?id=` with `writeUrlState()`. Screenshots unchanged pixel for pixel.
 - 2026-12-26 (#117): choosing a polity in a claim dims everything outside its reach of one or two decided claims, direction ignored; the panel's "Open entry" link still opens it. On an entry, when an ink partner is picked, this polity's bar stays lit and the pencil band stays dim; picking a candidate dims nothing. The facts panel links to the graph and to strata with `urlWithState`.
+- 2026-12-26 (#95): `style.css` drops its galaxy colour variables and the backdrop's hex colours; they come from `body.galaxy` in `reading-room.css` (`--glow`, `--paper`). Screenshots unchanged pixel for pixel.
