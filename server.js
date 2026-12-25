@@ -4,7 +4,8 @@ const fs = require('fs');
 const db = require('./data');
 
 const app = express();
-const PORT = 3000;
+// PORT lets parallel worktrees each run a server; the binding stays 127.0.0.1 (presentation.md rule 3).
+const PORT = Number.parseInt(process.env.PORT, 10) || 3000;
 
 // ── Static assets ────────────────────────────────────────────
 app.use(express.static(path.join(__dirname, 'public')));
