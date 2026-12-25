@@ -1,6 +1,6 @@
 # Status — read this first
 
-The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-14.
+The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-25.
 
 ## Branches
 
@@ -22,6 +22,12 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 - **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
 - **Role:** `succession-curator` drafts each claim, and the owner decides it.
+
+## Next viewer work: sigma graphs from the library research
+
+- **Plan:** build several graphs from the ideas in [`frontend/graph-libraries.md`](frontend/graph-libraries.md), sent out from the main session as described in [`frontend/views/README.md`](frontend/views/README.md).
+- **Queue:** [TODO "Viewer ideas"](TODO.md#viewer-ideas), #114–#125. Roles: `ui-kit` for shared code, one `view-builder` per view.
+- **First role task (approved 2026-12-25):** #114, run by `view-builder` for `lab` in its own worktree, in a session the owner starts. What it has to ask or guess is the next doc fix.
 
 ## Waiting on the owner
 

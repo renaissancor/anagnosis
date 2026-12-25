@@ -93,6 +93,8 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 109 | Low | `csvs/inheritance_axis.csv`, `csvs/axis_terminus.csv` (schema) | Ottoman pilot 2026-12-12: an axis row holds one `title_key`, so `turkey_from_ottoman` cannot carry `caliph` and a sole-government key together; `axis_terminus` names an axis and not a key, so one row would end both `roman_emperor` and `caliph` on `ottoman_empire`. No computed result is wrong today | owner, build-owner | Yes |
 | 110 | Low | `docs/model/inheritance.md` (2026-11-23 no-claim decision) | Ottoman pilot 2026-12-12, question L6: wp:Ottoman_claim_to_Roman_succession (live oldid 1388882811) says Bayezid I (1389–1402) styled himself "sultan of Rome" to claim the legacy of Rum. The decision against `ottoman_from_seljuk_rum` rested partly on there being no datable assertion. Find a date; then ask the owner whether it changes anything | succession-curator, then owner | Yes |
 | 113 | Medium | `docs/model/inheritance.md` §§ `topology` and `mechanism`, Time | Left open by the two rules of 2026-12-12: (a) decided 2026-12-12 (land the source still controlled, no state in between); left open: on what date "still controlled" is judged, and whether a state that declared independence shortly before the source ended counts (Outer Mongolia, 1 December 1911: if it counts, `roc_from_qing` becomes `fission`; several Soviet republics in 1991), and whether the Bolshevik government of November 1917 is a "state in between" for Finland and Transcaucasia; (b) when another polity row made the act in the year before the heir begins, the one-year rule and the line giving it to the row that made it conflict; (c) the colonial rule counts only written claims as heirs, the general rule counts unwritten ones. Only (a) could change a written claim | owner, then succession-curator | Yes |
+| 126 | Medium | `public/graph.js:14-15`, `public/polity/app.js:16-17` | The transfer-mode colours `MODE` and words `MODE_WORD` are defined twice; one shared home in `public/shared/` (a small sigma kit) would keep views in step | ui-kit | Yes |
+| 127 | Low | `docs/model/presentation.md` Current state | Measured 2026-11-22; the page list and route counts predate the frontend loop | ui-kit | No |
 
 ## Open curation
 
@@ -113,6 +115,25 @@ Added 2026-11-05 on `zones-and-new-kingdom`: the `tibetan_plateau` and `horn_of_
 **Taxonomies.** Compare `csvs/{ethnicity,language,religion}.csv` with the retired hierarchies in `docs/todo/` at commit `5439e84`, and with Glottolog and Wikidata through the librarians.
 
 **Succession.** Decide claims one at a time, starting from the open questions in `model/graph.md` section 6.
+
+## Viewer ideas
+
+From the graph library research of 2026-12-25; the evidence is in [`frontend/graph-libraries.md`](frontend/graph-libraries.md). Each view's contract in `frontend/views/` lists the rows queued for it. An idea that needs a shared file starts with `ui-kit`; the view work follows. Order: top row first.
+
+| # | View | Idea | Owner role | Approval |
+|---|---|---|---|---|
+| 114 | succession-graph (prototype in lab) | Year histogram of decided claims under the graph; dragging a range lights the polities and claims of that range and dims the rest. Build in the view first; lift into `public/shared/` only when a second view takes it | view-builder (lab), reading the succession-graph contract | Approved 2026-12-25 (D7): the first role task |
+| 115 | succession-graph | Several decided claims on one pair drawn as curved parallel edges; hover card with transfer year, mode and one "because" line from a single vocabulary. Check label attachments on sigma 4.0.6 first | view-builder (succession-graph) | Yes |
+| 116 | succession-graph | Positions computed once and kept when candidates are toggled on and off, so the map does not reshuffle | view-builder (succession-graph) | Yes |
+| 117 | succession-graph, polity, territory | A click dims everything but the chosen polity and its 1–2 step neighbours instead of opening a page; chosen polity, year and toggles live in the URL and survive a switch between views | ui-kit (URL helper in `site.js`), then each view-builder | Yes |
+| 118 | lab | One switch moves the same nodes from the galaxy layout to year × region axes. Region lanes are approximate (#82) | view-builder (lab) | Yes |
+| 119 | succession-graph | Halo or ring on a polity that has candidate pairs and no decided claim: an open question, not a ranking | view-builder (succession-graph) | Yes |
+| 120 | all network views | "Open in Gephi Lite" link: a route serving graphology JSON (claims and candidates, kind as an edge attribute) with a CORS header, opened through `lite.gephi.org/v1.1.2/?file=`. Loading from localhost untested | build-owner (data), ui-kit (route, link) | Yes |
+| 121 | all network views | PNG export button through `@sigma/export-image`; SVG axes and labels are not in the image | ui-kit | Yes |
+| 122 | succession-graph, strata | Row order with fewer crossings from d3-dag or dagre, with x still the year | ui-kit (vendor), then view-builder | Yes |
+| 123 | territory | A real map under the zones through `@sigma/layer-maplibre`; needs sigma 4.1 and an import map for ESM packages | ui-kit (upgrade), then view-builder (territory) | Yes |
+| 124 | all | Doc drift check in `npm run validate`: paths, links and commands named in docs exist | build-owner | Yes |
+| 125 | succession-graph | PROPOSED, touches meaning: lineage colours from computed communities, a "next gap" button over candidate-only links, polity size by betweenness. Each may read as a ranking or a decided grouping (`frontend/lab.md`, `sigma-anchored`) | owner | Yes |
 
 ## Targets
 

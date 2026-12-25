@@ -36,6 +36,14 @@ The index of repository documents. **Read [ARCHITECTURE.md](ARCHITECTURE.md) fir
 | [model/erd.md](model/erd.md) | ERD and example queries; DDL in `erd.sql` and `erd_nofk.sql` | build-owner |
 | [model/presentation.md](model/presentation.md) | Pages and routes | ui-kit, view-builder |
 | [model/api.md](model/api.md) | The JSON contract | ui-kit, view-builder, build-owner |
+| [frontend/views/README.md](frontend/views/README.md) | The views, how the main session sends viewer work out, the brief template | main session |
+| [frontend/views/home.md](frontend/views/home.md) | View `home`: the landing page | view-builder (home) |
+| [frontend/views/succession-graph.md](frontend/views/succession-graph.md) | View `succession-graph`: claims and candidates around a polity | view-builder (succession-graph) |
+| [frontend/views/polity.md](frontend/views/polity.md) | View `polity`: one polity's span and claims | view-builder (polity) |
+| [frontend/views/territory.md](frontend/views/territory.md) | View `territory`: who held which zone when | view-builder (territory) |
+| [frontend/views/taxonomy-tree.md](frontend/views/taxonomy-tree.md) | View `taxonomy-tree`: religion, language, ethnicity trees | view-builder (taxonomy-tree) |
+| [frontend/views/strata.md](frontend/views/strata.md) | View `strata`: the 3D map of held periods | view-builder (strata) |
+| [frontend/views/history.md](frontend/views/history.md) | View `history`: panel lanes by era | view-builder (history) |
 
 ## Reference
 
