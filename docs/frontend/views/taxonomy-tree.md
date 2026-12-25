@@ -23,10 +23,11 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `tree.js` 345, `tree.css` 75; each `app.js` 9 and `index.html` 22 (`wc -l`) |
+| Lines | `tree.js` 352, `tree.css` 75; each `app.js` 9 and `index.html` 23 (`wc -l`) |
 | sigma instances | 1, in `tree.js` (`grep -c "new Sigma"`) |
 | URL state | `id` read with `readUrlState()`, written with `writeUrlState({ id })`; no own query parsing (`grep -n "UrlState\|URLSearchParams\|history\." tree.js`) |
 | Click dims to lineage | yes: a pinned or hovered name keeps its ancestors and descendants lit (`lineageOf` in `tree.js`) |
+| PNG export | `#png` in the zoom group calls the api.md 2.11 tree call (`grep -n "downloadPng" tree.js`); exported at 1440 (DPR 1) and 390 (DPR 2) on all three pages: names, glow, key and credit present; 0 console errors |
 
 ## Queued
 
@@ -34,7 +35,7 @@ TODO rows: none yet. The rows themselves live in [`../../TODO.md`](../../TODO.md
 
 ## Open questions
 
-None recorded yet.
+- A PNG saved with a name pinned shows its lineage lit and the rest dimmed, but `TREE_KEY` has no item for the pinned (white) dot or the dimmed rest, and the panel is not in the image. Add a key item when a name is pinned, or leave it? (2026-12-26, TODO #121)
 
 ## Decision log
 
@@ -42,3 +43,4 @@ None recorded yet.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
 - 2026-12-26: `tree.js` adopts `readUrlState`/`writeUrlState` for `id` (presentation.md rule 7). Other keys such as `year` now stay in the address when a name is chosen or closed; before, they were dropped.
 - 2026-12-26 (TODO #95): `tree.css` drops its copy of the galaxy palette; `body.galaxy` in `reading-room.css` holds it. Screenshots pixel-identical on all three pages.
+- 2026-12-26 (TODO #121): PNG button through `SigmaExport.downloadPng` with the api.md 2.11 call (`#glow`, `#overlay`, `'stage'`, `TREE_KEY`). Tooltip names what the image holds and that the panel is left out; on touch the label says only `PNG`, and the image carries its own key and credit. Phone legend max-width now leaves room for four buttons (it overlapped the zoom group by 27px).

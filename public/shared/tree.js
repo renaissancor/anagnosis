@@ -33,6 +33,7 @@ async function renderTaxonomyPage(config) {
         <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
         <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
         <button type="button" id="zoom-fit">Fit</button>
+        <button type="button" id="png" title="Save this view as PNG: tree, names, glow and key; not the panel">PNG</button>
       </div>
       <aside class="panel" id="panel" aria-label="Selected name" hidden></aside>
     </section>`;
@@ -293,6 +294,12 @@ async function renderTaxonomyPage(config) {
   $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
   $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
   $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
+  // api.md 2.11: the image holds sigma's dots and lines, the glow canvas and the names; TREE_KEY repeats the HTML legend below them.
+  const TREE_KEY = [{ label: 'no polity', color: '#56647e', kind: 'dot', size: 2 }, { label: 'polities here', color: '#8fd3ff', kind: 'dot' },
+    { label: 'more polities', color: '#8fd3ff', kind: 'dot', size: 7 },
+    { label: 'here + ' + config.subName, color: 'rgba(143,211,255,.45)', kind: 'dot', size: 7, glow: true },
+    { label: 'part of', color: '#33445f', kind: 'line', size: 2 }];
+  $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: config.type, layers: ['#glow', '#overlay'], background: 'stage', key: TREE_KEY }));
 
   const sorted = [...nodes.values()].sort(byName);
   $('names').innerHTML = sorted.map(n => `<option value="${esc(n.name)}"></option>`).join('');
