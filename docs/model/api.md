@@ -212,6 +212,30 @@ Panels are the layer-1 file shape, so a change to the panel JSON schema is a dat
 - `GET /data/*`: not served. `server.js` no longer mounts `data/` statically, so `/data/index.js` and the built JSON return 404. No page used it.
 - `GET /` and the static pages: `/` → `public/index.html` (home and how to read the data), `/graph.html` + `graph.js` (the one graph), `/polity/?id=`, `/territory/?id=` (and `&year=`), `/strata/` (and `?view=map|timeline`, `&year=`, `&polity=`, `&range=full`, all client-side), `/ethnicity/`, `/language/`, `/religion/`, `/history/`.
 
+### 2.11 PNG export (client, no route)
+
+`public/shared/sigma-export.js` (global `SigmaExport`, load after `sigma.min.js`) saves what a sigma page shows as a PNG. It reads no route and adds no data.
+
+`SigmaExport.downloadPng(renderer, { fileName, layers, background, key, credit, pixelRatio })`:
+
+- `layers`: Elements or selectors for the `<canvas>` and `<svg>` laid over the graph. They are stacked by z-index, then document order, with the sigma container, each at its on-screen place; the image covers the union of their boxes. An SVG is copied with its computed fill, stroke, font and opacity inlined, its own CSS background and border painted under it, and the `@font-face` files of the families its text uses embedded (fetched from `/shared/fonts/`), so names keep Alegreya Sans. A selector that matches nothing, or a hidden element, is skipped. HTML (the legend, panel, buttons) is never in the image.
+- `background`: `'stage'` paints the container's nearest `.stage` ancestor: its colour, then its `radial-gradient` layers, computed from the CSS (within one colour step of the screen, measured 2026-12-26). Linear gradients and images are not painted. Or a CSS colour, `'transparent'`, or an Element. Default: the container's colour.
+- `key`: what the image's marks mean, since the HTML legend is not in it. Up to 6 items `{ label, color, kind, size?, glow? }`; `kind` is `line`, `dashed`, `dot`, `ring` or `arrow`; `size` is a dot's radius (at most 7) or a line's width; each label is cut to 3 words. `SigmaExport.keyFrom(triples)` turns the `[colour, legend class, word]` triples that the graph and polity pages give their HTML legend into items.
+- `credit`: one line, default `Anagnosis · data CC BY-SA 4.0`. When `key` or `credit` is given, the key and the credit are drawn along the bottom edge, inside the image, on a band of the page colour, in the page's sans font; the key wraps to more rows on a narrow image.
+- `pixelRatio`: device pixels per CSS pixel in the image; default `devicePixelRatio`.
+- The old call `downloadPng(renderer, { fileName })` gives the same bytes as before at ratios 1, 1.25, 1.5 and 2 (checked 2026-12-26): sigma's canvases on a flat colour, no strip. `compose(renderer, options)` resolves to the canvas; `toCanvas` is synchronous and refuses SVG layers.
+
+The call each view makes (checked 2026-12-26 at 1440 and 390 wide against the screen). The key items repeat the page's current HTML legend:
+
+| View | Call |
+|---|---|
+| taxonomy-tree (`tree.js`) | `{ fileName: config.type, layers: ['#glow', '#overlay'], background: 'stage', key: TREE_KEY }` with `TREE_KEY` = `[{ label: 'no polity', color: '#56647e', kind: 'dot', size: 2 }, { label: 'polities here', color: '#8fd3ff', kind: 'dot' }, { label: 'more polities', color: '#8fd3ff', kind: 'dot', size: 6 }, { label: 'here + ' + config.subName, color: 'rgba(143,211,255,.45)', kind: 'dot', size: 7, glow: true }, { label: 'part of', color: '#33445f', kind: 'line', size: 2 }]` |
+| succession-graph (`graph.js`) | `{ fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(items) }`, `items` being the triples the legend was last drawn from (keep them in a variable the button reads) |
+| polity (`polity/app.js`) | `{ fileName: <polity id>, layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(leg) }` on an entry, `keyFrom` of the index's five triples on the index |
+| territory index (`territory/app.js`) | `{ fileName: 'territories', layers: ['#map', '#overlay'], background: 'stage', key: [{ label: 'territory', color: '#8fd3ff', kind: 'dot' }, { label: 'more holders', color: '#8fd3ff', kind: 'dot', size: 6 }, { label: 'shared holder', color: '#5c86a3', kind: 'line', size: 2 }] }` |
+
+Consumers: `public/territory/app.js` (old call: flat background, no land, names or key until it passes the call above).
+
 ## 3. Built files: generator and CSV provenance
 
 All generators are `code/makejson/*.js`, run by `npm run make:all` in the order: taxonomies, territories, polities, `code/generate-successions.js` (writes `derived/`), successions, dynasties, governments. CSV reading goes through `code/lib/csv.js`. Each generator **deletes** its output dir/files first.
