@@ -133,7 +133,7 @@ From the graph library research of 2026-12-25; the evidence is in [`frontend/gra
 | 121 | all network views | PNG export button through `@sigma/export-image`; SVG axes and labels are not in the image | ui-kit | Yes |
 | 122 | succession-graph, strata | Row order with fewer crossings from d3-dag or dagre, with x still the year | ui-kit (vendor), then view-builder | Yes |
 | 123 | territory | A real map under the zones through `@sigma/layer-maplibre`; needs sigma 4.1 and an import map for ESM packages | ui-kit (upgrade), then view-builder (territory) | Yes |
-| 124 | all | Doc drift check in `npm run validate`: paths, links and commands named in docs exist | build-owner | Yes |
+| 124 | all | Doc drift check in `npm run validate`. Paths and links: done 2026-12-26 as a printed target (7 cited paths missing, all deliberate mentions). Still open: commands named in docs; `~~~` and four-backtick fences; links with a title | build-owner | Yes |
 | 125 | succession-graph | PROPOSED, touches meaning: lineage colours from computed communities, a "next gap" button over candidate-only links, polity size by betweenness. Each may read as a ranking or a decided grouping (`frontend/lab.md`, `sigma-anchored`) | owner | Yes |
 
 ## Targets

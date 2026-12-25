@@ -219,6 +219,7 @@ A target is not a check. Do not "fix" one across the tree unasked.
 | Warnings and plausibility metrics do not grow (check-12 coverage is counted apart and not ratcheted, owner 2026-12-06) | enforced | `scripts/warning-baseline.json` |
 | Every doc outside `docs/brainstorm/` is indexed, each index link resolves, and every non-librarian role is in Write sets | enforced | `scripts/validate.js` |
 | All CSV I/O through `code/lib/csv.js` | met 2026-11-05; not checked automatically | `code/`, `scripts/` (archive excluded) |
+| Every repo path cited in docs outside `docs/brainstorm/` (inline code or link) exists | target; counted and listed, never fails, not ratcheted (7 on 2026-12-26) | `scripts/validate.js`, Documents and roles |
 | One writer per path | not checked | this table |
 | Librarians and the auditor write nothing | not checked; a role rule, since Bash can write | role files |
 
