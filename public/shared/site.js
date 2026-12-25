@@ -165,15 +165,21 @@ function readUrlState() {
     for (const alias of URL_KEY_ALIASES[key] || []) if (!value) value = q.get(alias);
     state[key] = value === null || value === '' ? null : value;
   }
-  const year = state.year !== null && /^-?\d+$/.test(state.year) ? Number(state.year) : NaN;
-  state.year = Number.isSafeInteger(year) && year !== 0 ? year : null;
+  state.year = state.year !== null && isUrlYear(state.year) ? Number(state.year) : null;
   return state;
+}
+
+/** True for a nonzero safe integer, or a string of one: the only `year` values read or written. */
+function isUrlYear(value) {
+  const year = typeof value === 'number' ? value : /^-?\d+$/.test(String(value)) ? Number(value) : NaN;
+  return Number.isSafeInteger(year) && year !== 0;
 }
 
 /**
  * Merges `patch` into the address and replaces the history entry. Only keys in URL_KEYS are accepted.
  * null, undefined, false, '' and a non-finite number remove a key (pass null for a view's default,
- * so default links stay short); other values are written as strings. Boolean true throws: a toggle
+ * so default links stay short); `year` is also removed when readUrlState would read it as none
+ * (0, -0, a fraction, any non-year). Other values are written as strings. Boolean true throws: a toggle
  * writes its named value (`range: 'full'`), never 1. Keys not in `patch` are kept.
  */
 function writeUrlState(patch) {
@@ -182,7 +188,8 @@ function writeUrlState(patch) {
     if (!URL_KEYS.includes(key)) throw new TypeError(`writeUrlState: unknown key "${key}"; add it to URL_KEYS and presentation.md first`);
     if (value === true) throw new TypeError(`writeUrlState: "${key}" takes a named value, not true`);
     for (const alias of URL_KEY_ALIASES[key] || []) url.searchParams.delete(alias);
-    const empty = value === null || value === undefined || value === false || value === '' || (typeof value === 'number' && !Number.isFinite(value));
+    let empty = value === null || value === undefined || value === false || value === '' || (typeof value === 'number' && !Number.isFinite(value));
+    if (key === 'year' && !empty) empty = !isUrlYear(value);
     if (empty) url.searchParams.delete(key); else url.searchParams.set(key, String(value));
   }
   if (url.href !== location.href) history.replaceState(history.state, '', url);
