@@ -23,6 +23,7 @@ Data fixes go to a curator. A need the routes do not meet becomes a change to `a
 3. The server binds to `127.0.0.1`, and any path built from a request stays inside its own folder.
 4. Breaking a route follows `api.md` section 5.
 5. Pages take colour, type and spacing from `public/shared/reading-room.css`. Ink is what a person decided; pencil is what a script computed. Computed data is never set in the ink style.
+6. Transfer-mode colours and short words (`MODE`, `MODE_WORD`) have one home: `SuccessionKit` in `public/shared/succession-kit.js`, which also holds the time scale and small drawing helpers the sigma pages share. A view reads them from there and does not redefine them. Load it after `site.js`.
 
 ## How to validate
 
@@ -41,6 +42,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: `public/shared/succession-kit.js` added as the one home for `MODE` and `MODE_WORD` (rule 6). `/graph.html`, `/polity/` and `/strata/` still carry their own copies until each view adopts the kit.
 - 2026-12-07: lab added at `public/lab/`; paused after round 3.
 - 2026-12-06: claims carry `transfer_year` and `transfer_mode` (`api.md` section 2.4a). `/strata/` draws each arc at the transfer year; the heir's first year is only a fallback, called a stand-in on the claim. Pages word the mode (handed over, taken by force, declared by the heir) with the year, and show a claim's computed contests in pencil inside the existing claim display, naming the rival heirs. The year slider still never dims a claim; whether it should now dim by transfer year is open (`api.md` section 6).
 - 2026-11-22: `/strata/` is the first 3D page (three.js 0.180.0, vendored). Territories stand on a Natural Earth map at their `lat`/`lon`; held periods stack above them on a linear time scale, gaps are drawn as "no data yet", claims are thick ink arcs and candidates thin dashed pencil, hidden until asked for. The camera is orthographic so heights compare. Claims carry no transfer year yet (`api.md` section 6), so each arc is drawn from the source's block nearest the heir's first year to the heir's first year. That year is a stand-in: the legend and status line say so, and the year slider never dims a claim.
