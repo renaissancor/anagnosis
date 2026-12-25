@@ -67,7 +67,8 @@
     show();
   }
 
-  const current = () => new URLSearchParams(location.search).get('panel') ||
+  // `panel` is read with readUrlState() but written with pushState, so Back steps through panels (history.md rule 3).
+  const current = () => readUrlState().panel ||
     (panels.some(p => p.id === DEFAULT_PANEL) ? DEFAULT_PANEL : panels[0]?.id);
 
   function groupName(panel) {
