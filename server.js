@@ -219,7 +219,8 @@ app.get('/api/panel/:region/:id', (req, res) => {
   const panelPath = `${req.params.region}/${req.params.id}`;
   const filePath = path.resolve(HISTORY_DIR, panelPath + '.json');
   if (!filePath.startsWith(HISTORY_DIR + path.sep) || !fs.existsSync(filePath)) return res.status(404).json({ error: 'Panel not found' });
-  res.sendFile(filePath);
+  // root keeps send's dotfile test on the path below panels/, so a checkout under .claude/worktrees/ still serves.
+  res.sendFile(path.relative(HISTORY_DIR, filePath), { root: HISTORY_DIR });
 });
 
 // ── API: Figure ──────────────────────────────────────────────
