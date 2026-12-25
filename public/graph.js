@@ -610,9 +610,17 @@
   async function setEvidence(value) {
     evidence = value;
     notice = '';
+    const hadPair = state.pair;
     state.pair = null;
     syncUrl();
     await refreshEvidence();
+    // A pair panel whose pair is no longer drawn gives way to the chosen polity's panel, or closes (#131); one still drawn stays.
+    if (hadPair && !panel.hidden && !state.claim && !state.pair) {
+      if (pairs.has(hadPair)) openPair(hadPair);
+      else if (chosenId) polityPanel(chosenId);
+      else closePanel();
+      renderer.refresh();
+    }
     // Positions are placed once (build) and the camera holds still, so toggling candidates never moves a star; Fit reframes.
   }
 
