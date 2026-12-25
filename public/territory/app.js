@@ -138,17 +138,24 @@
       renderer.on('resize', () => { oneWorld(); requestAnimationFrame(syncMap); });
     });
     // One key for the HTML legend and the PNG: `cls` styles the legend glyph, the rest is the export's key item.
-    // While a star is pinned the rest dims (nodeStyle), so the key adds the pinned colour and the dimmed opacity.
+    // A pinned star or a picked link draws its stars white and the rest dimmed (nodeStyle), so the key then adds the
+    // white item, worded for the state, and the dimmed one. Hover dims too but only previews, so the key stays put.
     const KEY = [{ cls: 'dot', label: 'territory', color: STAR, kind: 'dot' },
       { cls: 'dot big', label: 'more holders', color: STAR, kind: 'dot', size: 7 },
       { cls: 'line', label: 'shared holder', color: LINK, kind: 'line', size: 2 }];
-    const PIN_KEY = [{ cls: 'dot pinned', label: 'pinned', color: PINNED, kind: 'dot' },
-      { cls: 'dot dimmed', label: 'dimmed', color: STAR, kind: 'dim', opacity: DIM }];
-    const keyItems = () => state.pinned ? [...KEY, ...PIN_KEY] : KEY;
-    let legendPinned;
+    const keyState = () => state.pinned ? 'pinned' : state.link ? 'link ends' : '';
+    const keyItems = () => {
+      const k = keyState();
+      return k ? [...KEY, { cls: 'dot pinned', label: k, color: PINNED, kind: 'dot' },
+        { cls: 'dot dimmed', label: 'dimmed', color: STAR, kind: 'dim', opacity: DIM }] : KEY;
+    };
+    // The legend glyphs take the same colour and opacity as the stars (style.css reads these variables).
+    $('legend').style.setProperty('--pinned', PINNED);
+    $('legend').style.setProperty('--dim', String(DIM));
+    let legendState;
     function paintLegend() {
-      if (legendPinned === !!state.pinned) return;
-      legendPinned = !!state.pinned;
+      if (legendState === keyState()) return;
+      legendState = keyState();
       $('legend').innerHTML = keyItems().map(k => `<div><i class="${k.cls}"></i>${esc(k.label)}</div>`).join('');
     }
     const refresh = () => { paintLegend(); renderer.refresh(); paintPanel(); };
