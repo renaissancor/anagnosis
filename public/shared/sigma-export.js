@@ -26,8 +26,10 @@
  * for the families the SVG uses are fetched (same origin) and embedded as data URLs. A face
  * whose file cannot be fetched falls back to the next font in the stack.
  *
- * `key`: up to 6 items `{ label, color, kind, size?, glow? }`, kind 'line' | 'dashed' | 'dot' |
- * 'ring' | 'arrow' (`size` is a dot's radius or a line's width), each label cut to 3 words;
+ * `key`: up to 6 items `{ label, color, kind, size?, glow?, opacity? }`, kind 'line' | 'dashed' |
+ * 'dot' | 'dim' | 'ring' | 'arrow' (`size` is a dot's radius or a line's width; 'dim' is a dot
+ * at `opacity`, default 0.22; `glow: true` on a dot is a radial fade with no core, elsewhere and
+ * as `glow: 'shadow'` a shadow; see paintGlyph), each label cut to 3 words;
  * `keyFrom(triples)` builds them from the [colour, legend class, word] triples the graph and
  * polity pages give their HTML legend. `credit`: one line; default 'Anagnosis · data CC BY-SA 4.0'.
  * When either is given, the key and the credit are drawn in a strip of the page colour
@@ -42,7 +44,8 @@
  * `pixelRatio`: device pixels per CSS pixel in the image; default `devicePixelRatio`.
  *
  * `toCanvas` is synchronous and takes canvas layers only; `compose` takes both and resolves
- * to the canvas. `toPngBlob` and `downloadPng` use `compose`.
+ * to the canvas. `toPngBlob` and `downloadPng` use `compose`. With layers, `compose` lets
+ * sigma resize its stage and the page redraw its overlays before copying (see compose).
  */
 (function (root) {
   'use strict';
@@ -287,11 +290,39 @@
   const sansOf = el => getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()
     || getComputedStyle(el).fontFamily || 'sans-serif';
 
-  /** One glyph, 22 px wide, centred on (x + 11, y). A ring is dashed, as the pages draw it. */
-  function paintGlyph(ctx, { kind = 'line', color = '#8fd3ff', size, glow }, x, y) {
+  /** The dim opacity of the taxonomy trees' nodes (tree.js), the default for a 'dim' dot. */
+  const DIM_OPACITY = 0.22;
+
+  /** `color` with its alpha set to 0, so a fade keeps its hue to the end, as CSS's does. */
+  function clearOf(ctx, color) {
+    ctx.fillStyle = color;
+    const c = ctx.fillStyle; // '#rrggbb' or 'rgba(r, g, b, a)'
+    if (c[0] === '#') return `rgba(${parseInt(c.slice(1, 3), 16)},${parseInt(c.slice(3, 5), 16)},${parseInt(c.slice(5, 7), 16)},0)`;
+    return c.replace(/,\s*[\d.]+\)$/, ',0)');
+  }
+
+  /**
+   * One glyph, 22 px wide, centred on (x + 11, y). A ring is dashed, as the pages draw it.
+   * `glow: true` on a dot is a soft radial fade with no core, as tree.css draws `.legend i.glow`
+   * (colour at the centre, transparent at 70% of a 20 px box's corner radius, about 10 px);
+   * on any other kind, and `glow: 'shadow'` on any kind, it is a 6 px shadow (box-shadow).
+   * A 'dim' dot is a dot at `opacity` (default the trees' 0.22).
+   */
+  function paintGlyph(ctx, { kind = 'line', color = '#8fd3ff', size, glow, opacity }, x, y) {
     ctx.save();
+    if (kind === 'dot' && glow === true) {
+      const r = Math.min(10, (size ?? 7) / 0.7); // size 7 fades out at 10 px, as the 20 px box does
+      const g = ctx.createRadialGradient(x + 11, y, 0, x + 11, y, r);
+      g.addColorStop(0, color);
+      g.addColorStop(1, clearOf(ctx, color));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x + 11, y, r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
     ctx.fillStyle = ctx.strokeStyle = color;
     if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 6; }
+    if (kind === 'dim') { ctx.globalAlpha = opacity ?? DIM_OPACITY; kind = 'dot'; }
     if (kind === 'dot' || kind === 'ring') {
       const r = Math.min(7, size ?? (kind === 'ring' ? 5 : 4)); // a row is 18 px tall
       ctx.beginPath(); ctx.arc(x + 11, y, r, 0, Math.PI * 2);
@@ -370,7 +401,8 @@
     return triples.map(([color, cls = '', label]) => {
       const has = c => cls.split(/\s+/).includes(c);
       const kind = has('arrow') ? 'arrow' : has('ring') ? 'ring' : has('dot') ? 'dot' : has('dashed') ? 'dashed' : 'line';
-      return { label, color, kind, glow: has('glow'), ...(has('thin') ? { size: 1 } : {}) };
+      // Those legends glow by box-shadow, a dot included, so their glow is a shadow, not a fade.
+      return { label, color, kind, glow: has('glow') && 'shadow', ...(has('thin') ? { size: 1 } : {}) };
     });
   }
 
@@ -437,7 +469,8 @@
 
   /**
    * A new canvas holding what the renderer shows now, at device resolution, synchronously.
-   * Takes canvas layers only; an SVG layer needs `compose`.
+   * Takes canvas layers only; an SVG layer needs `compose`. It cannot wait for the page to
+   * redraw a layer, so if sigma's stage changed size since its last render, use `compose`.
    */
   function toCanvas(renderer, { layers, ...options } = {}) {
     const els = resolveLayers(layers);
@@ -445,9 +478,22 @@
     return draw(renderer, els, new Map(), options);
   }
 
-  /** Resolves to a new canvas with the graph, every layer and the background. */
+  /** One animation frame, or 100 ms where frames do not run (a background tab). */
+  const frame = () => new Promise(resolve => {
+    const t = setTimeout(resolve, 100);
+    requestAnimationFrame(() => { clearTimeout(t); resolve(); });
+  });
+
+  /**
+   * Resolves to a new canvas with the graph, every layer and the background.
+   * sigma's refresh() first resizes the stage to its container. If the container changed
+   * size since sigma last looked (no window resize, e.g. the page above it reflowed), the
+   * stars move, and the pages redraw their overlays only on the next frame. So with layers,
+   * refresh first and wait two frames, then copy the layers: they match the stars.
+   */
   async function compose(renderer, { layers, ...options } = {}) {
     const els = resolveLayers(layers);
+    if (els.length) { renderer.refresh(); await frame(); await frame(); }
     const ratio = options.pixelRatio || root.devicePixelRatio || 1;
     if (options.key || options.credit != null) await document.fonts?.load(`12px ${sansOf(renderer.getContainer())}`).catch(() => {});
     const images = new Map(await Promise.all(els.filter(el => el instanceof SVGSVGElement).map(async el => [el, await svgImage(el, ratio)])));
