@@ -22,7 +22,7 @@ Data fixes go to a curator. A need the routes do not meet becomes a change to `a
 2. Candidates and claims are never shown as the same thing (`graph.md`).
 3. The server binds to `127.0.0.1`, and any path built from a request stays inside its own folder.
 4. Breaking a route follows `api.md` section 5.
-5. Pages take colour, type and spacing from `public/shared/reading-room.css`. Ink is what a person decided; pencil is what a script computed. Computed data is never set in the ink style.
+5. Pages take colour, type and spacing from `public/shared/reading-room.css`. The dark network pages put `class="galaxy"` on `body`, which sets the near-black galaxy palette there (the usual tokens plus `--glow`, `--people` sand for a people, and `--label-faint` for a plain label). Ink is what a person decided; pencil is what a script computed. Computed data is never set in the ink style.
 6. Transfer-mode colours and short words (`MODE`, `MODE_WORD`) have one home: `SuccessionKit` in `public/shared/succession-kit.js`, which also holds the time scale and small drawing helpers the sigma pages share. A view reads them from there and does not redefine them. Load it after `site.js`. Legends and graph labels use the short `MODE_WORD` ('declared'); panels and sentences use `transferModeText()` from `site.js` ('declared by the heir').
 7. A reader's choices live in the query string under the keys below, read with `readUrlState()` and written with `writeUrlState(patch)` from `public/shared/site.js` (`history.replaceState`, so choosing does not fill the back button). A view's default is left out of the address. A new key is added to `URL_KEYS` in `site.js` and to this table first. Exception: a view may use `history.pushState` for a key it documents in its own contract, so Back steps through that choice; `/history/` does this for `panel`.
 
@@ -58,6 +58,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: the galaxy palette has one home, `body.galaxy` in `reading-room.css` (TODO #95, shared part), with the history page's people sand and faint label tint. The galaxy pages still repeat the same values in their own stylesheets until each view drops its copy; the values are identical, so nothing looks different meanwhile.
 - 2026-12-26: dagre 3.1.5 vendored in `public/shared/vendor/` (global `dagre`, MIT) for row order on time-axis pages (TODO #122); no page loads it yet.
 - 2026-12-26: `public/shared/sigma-export.js` (`SigmaExport.downloadPng(renderer, {fileName})`) is the shared PNG export for sigma pages, in place of `@sigma/export-image` (`../frontend/graph-libraries.md`). The image holds the sigma canvases only: SVG axes, legends and HTML panels are left out. No page loads it yet; a view adds the script tag and its own button.
 - 2026-12-26: `/api/graph.json` exports claims and candidates as graphology JSON for Gephi Lite, told apart by edge `kind` (claims directed, candidates undirected); `gephiLiteUrl()` in `site.js` builds the link, which works only for a visitor on the server's machine (`api.md` section 2.4b). No view links it yet.
