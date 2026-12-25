@@ -26,8 +26,10 @@ const MIN_BLOCK_PX = 3;     // a block is never drawn thinner than this on scree
 const MARGIN = 5;           // degrees around the columns when fitting a view
 
 /** Transfer mode colours and words, one home for every view (presentation.md rule 6). A kind, not a rank. */
-const { MODE, MODE_WORD } = window.SuccessionKit;
-const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: '#7b8aa6', cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: '#5c86a3', axis: '#a7b0c0', night: '#070a10' };
+const { MODE, MODE_WORD, PHONE, kv } = window.SuccessionKit;
+/** WebGL colours. Those shared with the page come from the galaxy palette in reading-room.css (body.galaxy). */
+const cssVar = (name, fallback) => getComputedStyle(document.body).getPropertyValue(name).trim() || fallback;
+const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: cssVar('--pencil', '#7b8aa6'), cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: cssVar('--binding-dim', '#5c86a3'), axis: cssVar('--ink-soft', '#a7b0c0'), night: cssVar('--paper', '#070a10') };
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), stateEl = $('state'), labelsEl = $('labels'), tip = $('tip'), panel = $('panel');
@@ -185,7 +187,6 @@ function lineage(polityId) {
 }
 
 const nameOf = id => model.polityById.get(id)?.name || id;
-const kv = (k, v, cls = '') => `<p class="kv${cls ? ` ${cls}` : ''}"><b>${esc(k)}:</b> ${v}</p>`;
 const polityLink = (id, name) => `<a href="/polity/?id=${encodeURIComponent(id)}">${esc(name)}</a>`;
 
 // ── Scene ───────────────────────────────────────────────────────────────────
@@ -562,6 +563,7 @@ function start(renderer, land) {
     if (!state.selected) returnFocus();
   }
   function setYear(y) {
+    if (y === 0) y = 1; // never shown as "0 CE", never written as year=0
     state.year = y;
     yearOut.textContent = y === null ? 'All years' : formatYear(y);
     yearClear.hidden = y === null;
@@ -582,7 +584,6 @@ function start(renderer, land) {
     dock();
   }
   /** On phone the panel docks just above the legend and the zoom buttons, so the key stays readable. */
-  const PHONE = matchMedia('(max-width: 40rem)');
   function dock() {
     if (!PHONE.matches || panel.hidden) { panel.style.bottom = ''; return; }
     const tops = [$('legend'), document.querySelector('.zoom')].filter(n => n && n.offsetParent && (n.childElementCount || n.textContent.trim())).map(n => n.getBoundingClientRect().top);
@@ -772,8 +773,19 @@ function start(renderer, land) {
   }
 
   // ── Year slider ───────────────────────────────────────────────────────────
+  // There is no year 0 (BCE negative, CE positive): the slider steps from 1 BCE straight to 1 CE and back.
   yearInput.value = String(Math.round((model.y0 + NOW) / 2));
-  yearInput.addEventListener('input', () => setYear(Number(yearInput.value)));
+  let lastThumb = 1;
+  yearInput.addEventListener('focus', () => { lastThumb = Number(yearInput.value) || 1; });
+  yearInput.addEventListener('input', () => {
+    let y = Number(yearInput.value);
+    if (y === 0) {
+      y = lastThumb > 0 ? -1 : 1; // the side the thumb came from decides
+      if (y < Number(yearInput.min)) y = 1; // a range starting at 0 has no 1 BCE
+    }
+    setYear(y);
+    lastThumb = y;
+  });
   yearClear.addEventListener('click', () => setYear(null));
 
   // ── Year range ────────────────────────────────────────────────────────────
@@ -940,6 +952,7 @@ function start(renderer, land) {
   }
   writeLegend();
   applyRange(false);
+  if (yearInput.value === '0') yearInput.value = '1'; // the thumb never rests on the missing year 0
   buildReading();
   setYear(state.year);
   state.view = Object.hasOwn(VIEWS, url.view ?? '') ? url.view : 'overview';
