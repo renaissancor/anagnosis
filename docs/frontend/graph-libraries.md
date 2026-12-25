@@ -4,7 +4,7 @@ What other graph viewers do, and which of their ideas fit Anagnosis. Researched 
 
 ## Our stack
 
-sigma 4.0.6, graphology 0.26.0 and graphology-library 0.8.0, vendored without a bundler (`public/shared/vendor/ORIGIN.txt`); three.js for `/strata/`; d3-style SVG for charts that are not networks. The newest sigma at research time was 4.1.4.
+sigma 4.0.6, graphology 0.26.0 and graphology-library 0.8.0, vendored without a bundler (`public/shared/vendor/ORIGIN.txt`); three.js for `/strata/`; d3-style SVG for charts that are not networks. sigma 4.1.4 with `@sigma/layer-maplibre` and maplibre-gl 6.23.1 sits beside 4.0.6 in `public/shared/vendor/sigma-4.1/` (2026-12-26, TODO #123) for a view that opts in (below); no page loads it yet.
 
 ## Licence rule
 
@@ -31,12 +31,41 @@ From [sigmajs.org/examples](https://www.sigmajs.org/examples/) (47 examples) and
 - **In core, no package needed:** curved and parallel edges, edge styles (dashed, gradient), label attachments (hover cards; not yet checked on 4.0.6), cluster labels.
 - **`@sigma/export-image`:** PNG or JPEG of the WebGL layer; our SVG axes and labels would not be in it (inferred). Not vendored (2026-12-26, TODO #121): 4.0.1 ships ESM and CommonJS builds (`dist/*.esm.js`, `dist/*.cjs.js`) but no browser global build, and imports `sigma` and `file-saver` (package file list checked with `npm pack --dry-run`, 2026-12-26). `public/shared/sigma-export.js` (`SigmaExport`) does the same job without a bundler: it renders synchronously and copies every canvas in the sigma container into one PNG. Checked headless on sigma 4.0.6: nodes, edges and labels are in the image, since 4.0.6 draws labels on the WebGL stage.
 - **`@sigma/layer-webgl`:** contours and heatmaps behind nodes.
-- **`@sigma/layer-maplibre`, `@sigma/layer-leaflet`:** a map under the graph; need sigma 4.1 or later.
+- **`@sigma/layer-maplibre`, `@sigma/layer-leaflet`:** a map under the graph; need sigma 4.1 or later. The maplibre layer is vendored with a local style (below); leaflet is not.
 - **`@sigma/node-border`, `@sigma/node-piechart`, `@sigma/node-image`:** status rings, mixed-share nodes, pictures.
 - **`@sigma/utils`:** camera fit helpers; needs 4.1 or later.
 - **`@sigma/edge-curve`:** obsolete in 4, where curves are core.
-- **Loading:** the `@sigma/*` packages ship ESM or CJS and import `sigma/*`. Without a bundler that needs an import map and shims over our UMD files (untested).
+- **Loading:** the `@sigma/*` packages ship ESM or CJS and import `sigma/*`. Without a bundler that needs an import map and shims over our UMD files; done for 4.1 and checked headless (below).
 - **Upgrading to 4.1:** changing `styles` after construction stops working; use `setStyles`.
+
+## Opting in to sigma 4.1 and a map layer
+
+For a view-builder. Checked headless on 2026-12-26 at 1440 and 390 wide: 56 `/api/territory` zones drawn; 54 fall on the 110m land (caribbean and okinawa on water); the map following sigma's camera, no console errors, no request off the server.
+
+1. Load sigma 4.1 instead of 4.0.6, never both (both set the global `Sigma`). In `<head>`, in this order:
+
+```html
+<link rel="stylesheet" href="/shared/vendor/sigma-4.1/maplibre-gl.css">
+<script type="importmap">
+{ "imports": {
+  "sigma": "/shared/esm/sigma.mjs",
+  "sigma/utils": "/shared/esm/sigma-utils.mjs",
+  "@sigma/utils": "/shared/vendor/sigma-4.1/sigma-utils.esm.js",
+  "@sigma/layer-maplibre": "/shared/vendor/sigma-4.1/sigma-layer-maplibre.esm.js",
+  "maplibre-gl": "/shared/vendor/sigma-4.1/maplibre-gl.mjs"
+} }
+</script>
+<script src="/shared/vendor/graphology.umd.min.js"></script>
+<script src="/shared/vendor/sigma-4.1/sigma.min.js"></script>
+```
+
+   The import map must be inline and come before any module script. The shims in `public/shared/esm/` re-export the global and throw if the 4.0.6 file was loaded instead (4.0.6 has no `Sigma.prototype.setStyles`). `sigma` exports the same names as 4.1.4's `dist/sigma.esm.js`; `sigma/utils` those of its `utils` entry.
+2. Turn the page script that uses the layer into `<script type="module">` (or load it with `type="module"`), then `import bindMaplibreLayer from '@sigma/layer-maplibre'`. `Sigma` stays a global; `import Sigma from 'sigma'` gives the same class.
+3. Give each node `lat` and `lng` (`/api/territory` has `lon`; copy it) and bind the layer with the local style: `bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false } })`. Without `style` the layer fetches a third-party demo server. `land-style.json` draws `ne_110m_land.geojson` (the same file `/strata/` and `/territory/` draw) in `body.galaxy` colours.
+4. The layer owns the camera frame: it overwrites `x` and `y` with Mercator positions in [0, 1], sets a custom bbox of [0, 1], `stagePadding: 0`, no rotation, pan bounds and `maxCameraRatio`. Set `itemSizesReference: 'screen'`, or node sizes are read in those [0, 1] units and fill the screen. Do not call `setCustomBBox` yourself. `layer.clean()` restores the settings.
+5. At 390 wide the first frame shows only part of the world, since `maxCameraRatio` stops zooming out past the world's height; the reader pans.
+
+Coming from 4.0.6: the constructor takes the same `{ styles, settings }`, and the vendored files need WebGL2, as 4.0.6 does. sigma's changelog says styles changed after construction need `renderer.setStyles(...)` in 4.1; that path was not exercised in the check above.
 
 ## Outside sigma
 

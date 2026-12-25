@@ -40,3 +40,7 @@ is not vendored; a browser asks for it only with developer tools open. Needs str
 (TODO #122); no page loads it yet. Chosen over d3-dag 2.0.0, whose IIFE bundles
 javascript-lp-solver (Unlicense), quadprog and stringify-object (BSD-2-Clause) alongside its
 own MIT code and merges into the global `d3`.
+
+sigma-4.1/ holds sigma 4.1.4 with @sigma/utils, @sigma/layer-maplibre and maplibre-gl, vendored
+2026-12-26 beside sigma 4.0.6 (TODO #123); its own ORIGIN.txt gives versions, tarballs, sha256
+and licences. No current page loads it.

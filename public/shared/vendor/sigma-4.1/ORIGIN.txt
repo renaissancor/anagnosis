@@ -1,0 +1,52 @@
+Origin of the vendored files in this folder. Each is copied unmodified from its npm tarball
+on 2026-12-26; no build step. This folder sits beside sigma 4.0.6 (../sigma.min.js), which
+every current page still loads. A page loads one sigma or the other, never both: both set
+the global `Sigma`. How a view opts in: docs/frontend/graph-libraries.md, "Opting in to
+sigma 4.1 and a map layer". The ES module shims that let the files below import "sigma" and
+"sigma/utils" are ours, not vendored: public/shared/esm/.
+
+sigma.min.js — sigma 4.1.4, dist/sigma.min.js (UMD, global `Sigma`).
+  https://registry.npmjs.org/sigma/-/sigma-4.1.4.tgz
+  tarball sha256 7272fd698ca38bc51a05ad22efd480c1e2e812135c6d01483ceaa1c4ef09293c
+  file    sha256 c5dbba0a36b3840e835df0df1ce62cb984bb40c459d7f732fffd21781f6ff16e
+  MIT, see LICENSE-sigma.txt (same text as ../LICENSE-sigma.txt).
+  It bundles events 3.3.0 (MIT; EventEmitter, string MaxListenersExceededWarning) and the
+  isGraph check of graphology-utils 2.5.2 (MIT), the two runtime dependencies of sigma 4.1.4.
+
+sigma-utils.esm.js — @sigma/utils 4.1.2, dist/sigma-utils.esm.js (ESM; imports "sigma/utils").
+  https://registry.npmjs.org/@sigma/utils/-/utils-4.1.2.tgz
+  tarball sha256 d9b85ece9e8a68da4fff0f50160fd5733aab591f8d394feadd1e439023cc1c74
+  file    sha256 726b1d635e2f182079ee0bfa40333fbb64106435f25290da83cd050871af7e60
+  MIT; its LICENSE.txt is byte-identical to LICENSE-sigma.txt.
+
+sigma-layer-maplibre.esm.js — @sigma/layer-maplibre 4.0.4, dist/sigma-layer-maplibre.esm.js
+  (ESM; imports "@sigma/utils" and "maplibre-gl"; peer sigma ^4.1.0, maplibre-gl ^4.5 || ^5 || ^6).
+  https://registry.npmjs.org/@sigma/layer-maplibre/-/layer-maplibre-4.0.4.tgz
+  tarball sha256 4fb9eb375c62481c2687a9ab4a5d9db2e1ece3208ceb8f5b5438cd01a4b1a2d6
+  file    sha256 58b80b397c530d167bc30ca45455ac2abff0207347131288d7c1b0879bc789f0
+  MIT; its LICENSE.txt is byte-identical to LICENSE-sigma.txt.
+  Its default map style is https://demotiles.maplibre.org/style.json, a third-party server:
+  a page must always pass mapOptions.style = '/shared/land-style.json'.
+
+maplibre-gl.mjs, maplibre-gl-worker.mjs, maplibre-gl.css — maplibre-gl 6.23.1, dist/ (ESM,
+  no imports; every dependency is bundled). maplibre-gl.mjs starts its worker from
+  ./maplibre-gl-worker.mjs beside itself (import.meta.url), so the two stay together.
+  https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-6.23.1.tgz
+  tarball sha256 4737512e1c38a5ca48213669e895c8bf22ee18c967917900117f829d9aef08cd
+  maplibre-gl.mjs        sha256 f99eb3be858d8282bb7d02c7b5523e733b5a1dbd2ed9fcd80ca0439d9ee2b2f5
+  maplibre-gl-worker.mjs sha256 e3fcb6ebf12f6192267019387b9d430c84303a78102e8270340f5366099dbd57
+  maplibre-gl.css        sha256 f93fe18e5d97ae0253cd2466781e5fb0f44504f89506b8d7a6eb5913c10a5f08
+  BSD-3-Clause, see LICENSE-maplibre-gl.txt, which also carries the notices for the code it
+  contains from mapbox-gl-js 1.13 (BSD-3-Clause), glfx.js (MIT) and d3-color (BSD-3-Clause).
+  The bundled npm dependencies are all permissive (npm registry licence fields, 2026-12-26):
+  ISC (earcut, kdbush, potpack, tinyqueue, @maplibre/geojson-vt, @mapbox/point-geometry,
+  @maplibre/maplibre-gl-style-spec), MIT (bidi-js, zustand, gl-matrix, murmurhash-js,
+  @maplibre/vt-pbf), BSD-3-Clause (pbf, @mapbox/vector-tile), BSD-2-Clause (@mapbox/tiny-sdf,
+  @mapbox/unitbezier), MIT OR Apache-2.0 (@maplibre/mlt). Of the transitive packages a
+  clean `npm install maplibre-gl@6.23.1` adds (2026-12-26), quickselect 3.0.0 (ISC) is
+  bundled: its Floyd-Rivest step appears in both .mjs files. The others were not found in
+  either file and are command-line or type-only dependencies: @mapbox/jsonlint-lines-primitives,
+  json-stringify-pretty-compact, minimist, require-from-string, protocol-buffers-schema (all
+  MIT) and @types/geojson (MIT, types only). Every one is permissive. No GPL, AGPL or NC code.
+  The last line of each .mjs names a .map file that is not vendored; a browser asks for it
+  only with developer tools open.
