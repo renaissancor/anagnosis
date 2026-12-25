@@ -43,4 +43,4 @@ own MIT code and merges into the global `d3`.
 
 sigma-4.1/ holds sigma 4.1.4 with @sigma/utils, @sigma/layer-maplibre and maplibre-gl, vendored
 2026-12-26 beside sigma 4.0.6 (TODO #123); its own ORIGIN.txt gives versions, tarballs, sha256
-and licences. No current page loads it.
+and licences. The /territory/ index loads it; every other sigma page loads 4.0.6.
