@@ -7,7 +7,7 @@
  */
 (function () {
   'use strict';
-  if (new URLSearchParams(location.search).get('id')) return;
+  if (readUrlState().id) return;
 
   const $ = id => document.getElementById(id);
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
@@ -19,7 +19,8 @@
   const say = text => { status.textContent = text; status.hidden = !text; };
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
   const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
-  const timeline = id => `/territory/?id=${encodeURIComponent(id)}`;
+  // Built when used, so a year in the address rides along to the timeline.
+  const timeline = id => urlWithState(`/territory/?id=${encodeURIComponent(id)}`, ['year']);
   const mctx = document.createElement('canvas').getContext('2d');
   const tw = (t, size, weight) => { mctx.font = `${weight} ${size}px ${FONT}`; return mctx.measureText(t).width; };
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -79,7 +80,7 @@
       const dim = (act && !on && !close) || (state.link && !linkEnd && !act);
       const r = radius(id);
       if (a.kind === 'halo') return { x: a.x, y: a.y, size: r * 2.6, color: on ? '#ffffff' : STAR, opacity: dim ? 0.03 : on ? 0.25 : 0.1, zIndex: 0 };
-      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? '#ffffff' : STAR, opacity: dim ? 0.3 : 1, zIndex: 2 };
+      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? '#ffffff' : STAR, opacity: dim ? 0.18 : 1, zIndex: 2 };
     }
     function edgeStyle(k) {
       const l = links.get(k), act = active();
@@ -223,8 +224,14 @@
     renderer.on('leaveNode', () => { graphEl.style.cursor = ''; state.hover = null; refresh(); });
     renderer.on('enterEdge', ({ edge }) => { graphEl.style.cursor = 'pointer'; state.linkHover = edge; refresh(); });
     renderer.on('leaveEdge', () => { graphEl.style.cursor = ''; state.linkHover = null; refresh(); });
-    renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'of'); state.pinned = state.pinned === id ? null : id; state.link = null; opener = null; refresh(); });
-    renderer.on('doubleClickNode', e => { e.preventSigmaDefault?.(); location.href = `/territory/?id=${encodeURIComponent(G.getNodeAttribute(e.node, 'of'))}`; });
+    // The first click on a star pins it and dims every zone but it and those sharing a holder with it; a click on the
+    // pinned star opens its timeline, as the panel link does. A double click is two clicks, so it opens it too.
+    renderer.on('clickNode', ({ node }) => {
+      const id = G.getNodeAttribute(node, 'of');
+      if (state.pinned === id) { location.href = timeline(id); return; }
+      state.pinned = id; state.link = null; opener = null; refresh();
+    });
+    renderer.on('doubleClickNode', e => e.preventSigmaDefault?.());
     renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
     renderer.on('clickStage', () => { state.pinned = null; state.link = null; opener = null; refresh(); });
 
