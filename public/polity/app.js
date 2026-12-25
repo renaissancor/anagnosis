@@ -661,7 +661,7 @@
 
     fillSearch(list, p => { location.href = `/polity/?id=${encodeURIComponent(p.id)}`; });
     // A claim partner dims all but its two-claim reach over every decided claim (some of which are not drawn here);
-    // this polity's own bar always stays lit, and the pencil band stays dim so ink and pencil never mix. A candidate only lights itself.
+    // this polity's own bar always stays lit, and the pencil band stays dim so ink and pencil never mix. Picking a candidate dims nothing; it is only highlighted.
     const reachable = (all || shown).filter(ok);
     const lightPartner = pid => { const r = reach(pid, reachable); for (const c of candMap.keys()) r.pids.delete(c); r.pids.add(polity.id); return r; };
     const pick = pid => { state.pinned = pid; state.claim = null; state.lit = inkIds.has(pid) ? lightPartner(pid) : null; panel.innerHTML = candMap.has(pid) ? candPanel(pid) : inkPanel(pid); panel.hidden = false; refresh(); };
