@@ -117,7 +117,7 @@
     // The layer sets Mercator x and y, bbox [0, 1] and no stage padding; the pan and zoom-out limits it sets are
     // narrowed just below. Local style only; without it the layer fetches a third-party demo server.
     // One world, no copies: a copy would show land without its stars, read as "no zones here".
-    const layer = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
+    const { map } = bindMaplibreLayer(renderer, { mapOptions: { style: '/shared/land-style.json', attributionControl: false, renderWorldCopies: false } });
     // Without copies MapLibre never shows past the world's edges or zooms out past its width, so sigma's camera keeps
     // to the same world, or the stars would slide off their land. The layer only limits zooming out to the height.
     renderer.setSetting('cameraPanBoundaries', { boundaries: { x: [0, 1], y: [0, 1] } });
@@ -129,10 +129,10 @@
       const { width: W, height: H } = renderer.getDimensions();
       const sw = graphToLatlng(renderer.viewportToGraph({ x: 0, y: H }, { padding: 0 }));
       const ne = graphToLatlng(renderer.viewportToGraph({ x: W, y: 0 }, { padding: 0 }));
-      layer.map.resize();
-      layer.map.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], { duration: 0 });
+      map.resize();
+      map.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], { duration: 0 });
     }
-    layer.map.once('load', () => {
+    map.once('load', () => {
       syncMap();
       // After the layer's own resize handler; the next frame, once sigma has its new size.
       renderer.on('resize', () => { oneWorld(); requestAnimationFrame(syncMap); });
@@ -279,11 +279,14 @@
     $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
     // Fit frames every star, as the first frame does; on phone the zoom-out limit may still crop the world's width.
     $('zoom-fit').addEventListener('click', () => cam.animate(starFrame(), { duration: 400 }));
-    // The image holds the stars and links: the MapLibre canvas comes out blank (no preserved buffer), and the names
-    // (#overlay) sit outside sigma's container.
+    // The image holds the land (`maps` redraws the MapLibre canvas just before the copy), the stars, links and names
+    // (#overlay), on the stage's colour and glow, with a key and credit strip below; api.md 2.11.
+    const PNG_KEY = [{ label: 'territory', color: STAR, kind: 'dot' }, { label: 'more holders', color: STAR, kind: 'dot', size: 7 },
+      { label: 'shared holder', color: LINK, kind: 'line', size: 2 }];
     if (window.SigmaExport) {
       $('png').hidden = false;
-      $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: 'territories' })
+      $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer,
+        { fileName: 'territories', layers: ['#overlay'], maps: [map], background: 'stage', key: PNG_KEY })
         .then(clearPngFail, err => { console.error(err); say(PNG_FAIL); }));
     }
 
