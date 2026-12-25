@@ -152,6 +152,27 @@ Link: `gephiLiteUrl()` in `public/shared/site.js` gives `https://lite.gephi.org/
 
 Consumers: none yet; a view that adds the link names itself here.
 
+#### PNG export, in the browser (no route)
+
+`public/shared/sigma-export.js` (global `SigmaExport`, load after `sigma.min.js`) saves what a sigma page shows as a PNG. It reads no route and adds no data.
+
+`SigmaExport.downloadPng(renderer, { fileName, layers, background })`:
+
+- `layers`: Elements or selectors for the `<canvas>` and `<svg>` laid over the graph. They are stacked by z-index, then document order, with the sigma container, each at its on-screen place, at device resolution; the image covers the union of their boxes. An SVG is copied with its computed fill, stroke, font and opacity inlined, its CSS border drawn, and the `@font-face` files of the families its text uses embedded (fetched from `/shared/fonts/`), so names keep Alegreya Sans. A selector that matches nothing, or a hidden element, is skipped. HTML (legend, panel, buttons) is never in the image.
+- `background`: `'stage'` paints the container's nearest `.stage` ancestor: its colour, then its `radial-gradient` layers, computed from the CSS (within one colour step of the screen, measured 2026-12-26). Linear gradients and images are not painted. Or a CSS colour, `'transparent'`, or an Element. Default: the container's colour.
+- The old call `downloadPng(renderer, { fileName })` is unchanged: sigma's canvases on a flat colour. `compose(renderer, options)` resolves to the canvas; `toCanvas` is synchronous and refuses SVG layers.
+
+Layers each view passes (checked 2026-12-26 at 1440 and 390 wide against the screen):
+
+| View | Call |
+|---|---|
+| taxonomy-tree | `{ fileName: config.type, layers: ['#glow', '#overlay'], background: 'stage' }` |
+| succession-graph | `{ fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage' }` |
+| polity | `{ fileName: <polity id>, layers: ['#grid', '#overlay', '#axis'], background: 'stage' }` |
+| territory (index) | `{ fileName: 'territories', layers: ['#map', '#overlay'], background: 'stage' }` |
+
+Consumers: `public/territory/app.js` (old call; flat background, no land or names until it passes the layers above).
+
 ### 2.5 Territory
 
 - `GET /api/territory`: array of all 56 territories (measured 2026-11-10) (about 55 KB). Consumer: `public/territory/app.js`, which draws bars from `polities[]`, so a bar shows the period held on that territory and not the polity's whole life. Adjoining periods of one polity are drawn as one bar. The page also takes `?year=<integer>` (BCE negative), a client-side year cursor: it lists the bars whose period includes that year, both ends inclusive, and keeps solid (period differs from the lifespan) apart from hollow (period equals the lifespan). No route reads the year.
