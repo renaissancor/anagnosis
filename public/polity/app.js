@@ -8,13 +8,12 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
-  const polityId = new URLSearchParams(location.search).get('id');
-  const NOW = new Date().getFullYear();
+  const {
+    MODE, MODE_WORD, FONT, PHONE, NOW, clamp, yearText, spanText, kv, CLOSE_BUTTON: closeBtn,
+    timeX: Xc, timeYear: invXc, svgEl: el, textWidth: tw,
+  } = SuccessionKit;
+  const polityId = readUrlState().id;
   const endOf = p => (p.end ?? NOW);
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-
-  const MODE = { handover: '#4fd1a5', seizure: '#ff7a3d', assertion: '#b49cff' };
-  const MODE_WORD = { handover: 'handed over', seizure: 'taken by force', assertion: 'declared' };
   const TIER = {
     focus: { color: '#ffe3a1', size: 7, glow: 24, glowOp: 0.3 },
     ink:   { color: '#e4ebf8', size: 4.5, glow: 15, glowOp: 0.18 },
@@ -22,16 +21,10 @@
     cand:  { color: '#58698a', size: 3, opacity: 0.9 },
   };
   const PENCIL_LINE = '#4b5b78';
-  const FONT = "'Alegreya Sans', system-ui, sans-serif"; // shipped in 400 and 500 only, so a strong label is 500
-  const PHONE = matchMedia('(max-width: 40rem)');
   const WIDE = 800; // a stage wider than this keeps the whole drawing beside the panel; a narrower one is fitted by room()
 
   const status = $('status');
   const say = text => { status.textContent = text; status.hidden = !text; };
-  const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
-  const kv = (k, v, cls = '') => `<p class="kv${cls ? ' ' + cls : ''}"><b>${esc(k)}:</b> ${v}</p>`;
-  const yearText = y => (y < 0 ? `${-y} BCE` : String(y));
-  const spanText = p => `${yearText(p.start)} – ${p.end == null ? 'present' : yearText(p.end)}`;
   const openLink = id => `<a class="go" href="/polity/?id=${encodeURIComponent(id)}">Open entry →</a>`;
 
   function legend(items) {
@@ -85,11 +78,7 @@
       edgeReducer: k => edgeStyle(G.getEdgeAttributes(k), state, arrow.name),
     });
 
-    const NS = 'http://www.w3.org/2000/svg';
     const grid = $('grid'), over = $('overlay'), axis = $('axis');
-    const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
-    const mctx = document.createElement('canvas').getContext('2d');
-    const tw = (t, size, bold) => { mctx.font = `${bold ? 500 : 400} ${size}px ${FONT}`; return mctx.measureText(t).width; };
     const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const vp = (x, y) => renderer.graphToViewport({ x, y });
 
@@ -336,10 +325,6 @@
 
   // ── Index: every polity on one time axis ───────────────────────────────────
 
-  const KNOTS = [[-3000, 0], [-1000, 250], [0, 520], [1000, 900], [1500, 1350], [1800, 2000], [2030, 2700]];
-  const Xc = y => { if (y <= KNOTS[0][0]) return KNOTS[0][1]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (y <= y1) { const [y0, x0] = KNOTS[i - 1]; return x0 + (y - y0) / (y1 - y0) * (x1 - x0); } } return KNOTS[KNOTS.length - 1][1]; };
-  const invXc = x => { if (x <= 0) return KNOTS[0][0]; for (let i = 1; i < KNOTS.length; i++) { const [y1, x1] = KNOTS[i]; if (x <= x1) { const [y0, x0] = KNOTS[i - 1]; return y0 + (x - x0) / (x1 - x0) * (y1 - y0); } } return KNOTS[KNOTS.length - 1][0]; };
-
   async function renderIndex() {
     let polities;
     try { polities = await cachedFetch('/api/polity'); } catch { renderLoadError(status, 'The list of polities'); return; }
@@ -473,6 +458,7 @@
       cachedFetch('/api/claim').catch(() => null),
       displayNames(),
     ]);
+    writeUrlState({ id: polity.id }); // drops the old `polity` alias; an `id` address is left as it was
     document.title = `${polity.name} — Anagnosis`;
     $('title').textContent = polity.name;
     $('dates').textContent = formatDateRange(polity.start, polity.end);
