@@ -41,7 +41,7 @@ csvs/
   government.csv           29  government-form taxonomy (flat)
   ethnicity.csv           276  taxonomy tree via parent_id
   language.csv            695  taxonomy tree via parent_id
-  religion.csv            262  taxonomy tree via parent_id
+  religion.csv            263  taxonomy tree via parent_id
   city.csv / city_name.csv / city_succession.csv   place-not-polis identity (see model/city.md)
   source.csv / fact_source.csv   external sources and which facts came from them (see model/source.md)
   inheritance_claim.csv / inheritance_axis.csv / inheritance_recognition.csv / axis_terminus.csv   curated succession, one claim at a time (see model/inheritance.md)
