@@ -14,12 +14,14 @@
  */
 (function () {
   'use strict';
-  const { MODE, MODE_WORD, FONT, PHONE, clamp, yearText, spanText, timeX, kv } = SuccessionKit;
+  const { MODE, MODE_WORD, FONT, PHONE, clamp, yearText, spanText, timeX, kv, svgEl, textWidth } = SuccessionKit;
   const $ = (id) => document.getElementById(id);
   const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
   const PENCIL = '#8a99b6';
   const STAR = '#c9d3e6';
   const GROUP_COLOURS = ['#e0c068', '#6fb7e8', '#e58fb8', '#8fe0e0', '#d9a37a', '#c7c7c7'];
+  // Groups past the sixth share one neutral grey rather than reuse a group colour (6 groups today).
+  const GROUP_OVERFLOW = '#5d6880';
   const VARIANTS = ['group', 'gap', 'between'];
 
   let P = new Map(), drawn = [], ids = [], candPairs = [];
@@ -101,16 +103,16 @@
   const gapNow = () => (state.v === 'gap' && gaps.length ? gaps[state.gap % gaps.length] : null);
   const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
   function nodeStyle(n) {
-    const name = P.get(n).name, o = { color: STAR, size: 5, label: name, labelColor: '#dfe6f3', labelVisibility: PHONE.matches ? 'auto' : 'visible', labelPosition: 'above', zIndex: 4 };
-    if (state.v === 'group') o.color = GROUP_COLOURS[group.get(n) % GROUP_COLOURS.length];
+    const o = { color: STAR, size: 5, label: null, zIndex: 4 };
+    if (state.v === 'group') o.color = GROUP_COLOURS[group.get(n)] || GROUP_OVERFLOW;
     if (state.v === 'between') o.size = 3.5 + 16 * Math.sqrt(between.get(n));
     const g = gapNow();
     if (g) {
-      if (g.includes(n)) Object.assign(o, { size: 8, highlighted: true, zIndex: 8, color: '#ffffff', labelVisibility: 'visible' });
+      if (g.includes(n)) Object.assign(o, { size: 8, highlighted: true, zIndex: 8, color: '#ffffff' });
       else if (comp.get(n) === comp.get(g[0]) || comp.get(n) === comp.get(g[1])) Object.assign(o, { color: '#8c97ab' });
-      else Object.assign(o, { color: '#3a4458', labelColor: '#5d6b84' });
+      else Object.assign(o, { color: '#3a4458' });
     }
-    if (state.hover === n) Object.assign(o, { highlighted: true, zIndex: 9, labelVisibility: 'visible' });
+    if (state.hover === n) Object.assign(o, { highlighted: true, zIndex: 9 });
     return o;
   }
   function edgeStyle(k, head) {
@@ -133,9 +135,7 @@
       settings: {
         hideEdgesOnMove: false, stagePadding: PHONE.matches ? 50 : 90, itemSizesReference: 'screen', zoomToSizeRatioFunction: () => 1,
         minCameraRatio: 0.1, maxCameraRatio: 3,
-        labelFont: FONT, labelWeight: '500', labelSize: PHONE.matches ? 11 : 13,
-        // No size threshold: which names show must not follow node size (betweenness is not importance).
-        labelRenderedSizeThreshold: 0, labelDensity: 1, labelGridCellSize: 60,
+        renderLabels: false, // names are drawn by drawNames(), in a fixed order that never depends on node size
       },
       nodeReducer: (n) => nodeStyle(n),
       edgeReducer: (k) => edgeStyle(k, arrow.name),
@@ -143,6 +143,42 @@
     window.__sigma = renderer;
     renderer.on('enterNode', ({ node }) => { state.hover = node; renderer.refresh(); panel(); });
     renderer.on('leaveNode', () => { state.hover = null; renderer.refresh(); panel(); });
+    renderer.on('afterRender', drawNames);
+    window.addEventListener('resize', drawNames);
+  }
+
+  // ── Names in an SVG over the canvas. Order is fixed: hovered polity, gap ends, then by start year.
+  // Node size (betweenness) never decides which name shows: other stars block names with a fixed 12px box;
+  // only a star's own name steps out by that star's radius. A name never leaves the view or covers another name,
+  // a star, the panel or the legend; one that cannot fit is skipped.
+  function drawNames() {
+    const svg = $('names'), box = svg.getBoundingClientRect(), W = box.width, H = box.height;
+    if (!W || !renderer) return;
+    svg.innerHTML = '';
+    const g = gapNow(), size = W < 600 ? 11 : 13;
+    const vp = (id) => renderer.graphToViewport(G.getNodeAttributes(id));
+    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const placed = ['legend', 'panel'].map($).filter((n) => !n.hidden && n.offsetWidth)
+      .map((n) => { const r = n.getBoundingClientRect(); return { x: r.left - box.left - 4, y: r.top - box.top - 4, w: r.width + 8, h: r.height + 8 }; });
+    const stars = ids.map((id) => { const p = vp(id); return { id, x: p.x - 6, y: p.y - 6, w: 12, h: 12 }; });
+    const first = [state.hover, ...(g || [])].filter(Boolean);
+    const order = [...new Set([...first, ...ids])];
+    for (const id of order) {
+      const p = vp(id), name = P.get(id).name, w = textWidth(name, size, true);
+      const d = renderer.getNodeDisplayData(id), r = (d ? d.size : 5) + 3;
+      const spots = [[p.x - w / 2, p.y - r], [p.x + r + 2, p.y + size / 2 - 1], [p.x - r - 2 - w, p.y + size / 2 - 1], [p.x - w / 2, p.y + r + size]];
+      let best = null;
+      for (const [x, y] of spots) {
+        const b = { x: x - 2, y: y - size, w: w + 4, h: size + 3 };
+        if (b.x < 2 || b.x + b.w > W - 2 || b.y < 2 || b.y + b.h > H - 2) continue;
+        if (placed.some((q) => hit(q, b)) || stars.some((s) => s.id !== id && hit(s, b))) continue;
+        best = { x, y, b }; break;
+      }
+      if (!best) continue;
+      placed.push(best.b);
+      const faint = g && !g.includes(id) && comp.get(id) !== comp.get(g[0]) && comp.get(id) !== comp.get(g[1]);
+      svgEl('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': 500, fill: faint ? '#5d6b84' : '#dfe6f3', stroke: 'rgba(7,10,16,.88)', 'stroke-width': 3, 'paint-order': 'stroke' }, svg).textContent = name;
+    }
   }
 
   // ── Panel: key: value lines; every computed number is labelled computed.
@@ -166,6 +202,7 @@
     }
     box.innerHTML = lines.join('');
     box.hidden = !lines.length;
+    if (renderer) drawNames();
     const next = $('next');
     if (next) next.addEventListener('click', () => { state.gap = (state.gap + 1) % Math.max(1, gaps.length); renderer.refresh(); panel(); });
   }

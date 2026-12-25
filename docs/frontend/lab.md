@@ -33,6 +33,10 @@
 | `layout-switch/` | Does a polity's place in the force galaxy match its start year and approx. region? One switch animates the same nodes between the two layouts (TODO #118) | — | testing (built 2026-12-26; not yet audited) |
 | `computed-structure/` | Over decided claims only: what do Louvain groups, candidate-only gaps between claim sets (cycled by year) and betweenness show? Each labelled computed (TODO #125) | — | PROPOSED — owner review (built 2026-12-26; not yet audited; never promoted without the owner) |
 
+Owner review (`computed-structure/`, 2026-12-26):
+
+- Louvain puts {later Byzantine, Tsardom of Russia} in a computed group apart from the Ottoman Empire, which can read as a "Third Rome" grouping. Left for the owner; the page claims no grouping.
+
 ## Where the lab stopped (2026-12-07)
 
 The lab is paused while succession curation resumes. Three rounds ran on 2026-12-07.

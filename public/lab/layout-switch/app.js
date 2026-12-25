@@ -9,7 +9,7 @@
  */
 (function () {
   'use strict';
-  const { MODE, MODE_WORD, FONT, PHONE, NOW, clamp, yearText, spanText, timeX, timeYear, svgEl } = SuccessionKit;
+  const { MODE, MODE_WORD, FONT, PHONE, NOW, clamp, yearText, spanText, timeX, timeYear, svgEl, textWidth } = SuccessionKit;
   const $ = (id) => document.getElementById(id);
   const j = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); });
   const PENCIL = '#8a99b6';
@@ -130,9 +130,9 @@
   const near = (n) => state.hover && (n === state.hover || G.areNeighbors(n, state.hover));
   function nodeStyle(n) {
     const a = G.getNodeAttributes(n), lane = LANES[a.lane], ink = claimIds.has(n);
-    const o = { color: lane.star, size: ink ? 5 : 2.4, zIndex: ink ? 4 : 1, label: ink ? P.get(n).name : null, labelColor: '#dfe6f3', labelVisibility: 'auto' };
+    const o = { color: lane.star, size: ink ? 5 : 2.4, zIndex: ink ? 4 : 1 };
     if (state.hover) {
-      if (n === state.hover) Object.assign(o, { size: o.size + 3, highlighted: true, label: P.get(n).name, labelVisibility: 'visible', zIndex: 6 });
+      if (n === state.hover) Object.assign(o, { size: o.size + 3, highlighted: true, zIndex: 6 });
       else if (near(n)) Object.assign(o, { size: Math.max(o.size, 3.5), zIndex: 5 });
       else if (!ink) o.color = lane.dim;
     }
@@ -157,8 +157,7 @@
       settings: {
         hideEdgesOnMove: false, stagePadding: 40, itemSizesReference: 'screen', zoomToSizeRatioFunction: () => 1,
         minCameraRatio: 0.03, maxCameraRatio: 3,
-        labelFont: FONT, labelWeight: '500', labelSize: PHONE.matches ? 11 : 12, labelColor: { color: '#dfe6f3' },
-        labelRenderedSizeThreshold: 4, labelDensity: 0.6,
+        renderLabels: false, // names are drawn by drawNames(): inside the view, never over another name
       },
       nodeReducer: (n) => nodeStyle(n),
       edgeReducer: (k) => edgeStyle(k, arrow.name),
@@ -168,13 +167,14 @@
     window.__sigma = renderer;
     renderer.on('enterNode', ({ node }) => { state.hover = node; renderer.refresh(); panel(); });
     renderer.on('leaveNode', () => { state.hover = null; renderer.refresh(); panel(); });
-    renderer.on('afterRender', drawAxes);
-    window.addEventListener('resize', drawAxes);
+    renderer.on('afterRender', () => { drawAxes(); drawNames(); });
+    window.addEventListener('resize', () => { drawAxes(); drawNames(); });
+    drawAxes(); drawNames(); // the first render ran inside refresh(), before these listeners
   }
 
   function panel() {
     const box = $('panel'), id = state.hover;
-    if (!id) { box.hidden = true; box.innerHTML = ''; return; }
+    if (!id) { box.hidden = true; box.innerHTML = ''; if (renderer) drawNames(); return; }
     const p = P.get(id), lines = [SuccessionKit.kv('polity', esc(p.name)), SuccessionKit.kv('years', esc(spanText(p))), SuccessionKit.kv('approx. region', esc(LANES[laneOf(p)].name))];
     for (const c of drawn) {
       if (c.heir_polity_id === id) lines.push(SuccessionKit.kv('claim from', esc(c.source_name || c.source_id) + ' <span style="color:' + MODE[c.transfer_mode] + '">' + esc(MODE_WORD[c.transfer_mode] || c.transfer_mode) + '</span>'));
@@ -182,6 +182,39 @@
     }
     box.innerHTML = lines.join('');
     box.hidden = false;
+    if (renderer) drawNames();
+  }
+
+  // ── Names of the claim polities (and the hovered one) in an SVG over the canvas, in a fixed order: hovered, then by
+  // start year. A name goes right of its star, else left, above or below; it never leaves the view or covers another
+  // name, a claim star, the panel or the legend. One that cannot fit is skipped.
+  function drawNames() {
+    const svg = $('names'), box = svg.getBoundingClientRect(), W = box.width, H = box.height;
+    if (!W || !renderer) return;
+    svg.innerHTML = '';
+    const size = W < 600 ? 11 : 12;
+    const vp = (id) => renderer.graphToViewport(G.getNodeAttributes(id));
+    const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const axisText = state.layout === 'axes' ? [...$('axes').querySelectorAll('text')] : [];
+    const placed = [...['legend', 'panel'].map($).filter((n) => !n.hidden && n.offsetWidth), ...axisText]
+      .map((n) => { const r = n.getBoundingClientRect(); return { x: r.left - box.left - 4, y: r.top - box.top - 4, w: r.width + 8, h: r.height + 8 }; });
+    const byStart = [...claimIds].sort((a, b) => P.get(a).start - P.get(b).start || a.localeCompare(b));
+    const stars = byStart.map((id) => { const p = vp(id); return { id, x: p.x - 6, y: p.y - 6, w: 12, h: 12 }; });
+    for (const id of [...new Set([state.hover, ...byStart].filter(Boolean))]) {
+      const p = vp(id), name = P.get(id).name, w = textWidth(name, size, true);
+      if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) continue;
+      const spots = [[p.x + 8, p.y + size / 2 - 1], [p.x - 8 - w, p.y + size / 2 - 1], [p.x - w / 2, p.y - 8], [p.x - w / 2, p.y + 8 + size]];
+      let best = null;
+      for (const [x, y] of spots) {
+        const b = { x: x - 2, y: y - size, w: w + 4, h: size + 3 };
+        if (b.x < 2 || b.x + b.w > W - 2 || b.y < 2 || b.y + b.h > H - 2) continue;
+        if (placed.some((q) => hit(q, b)) || stars.some((s) => s.id !== id && hit(s, b))) continue;
+        best = { x, y, b }; break;
+      }
+      if (!best) continue;
+      placed.push(best.b);
+      svgEl('text', { x: best.x, y: best.y, 'font-family': FONT, 'font-size': size, 'font-weight': 500, fill: '#dfe6f3', stroke: 'rgba(7,10,16,.88)', 'stroke-width': 3, 'paint-order': 'stroke' }, svg).textContent = name;
+    }
   }
 
   // ── Axes overlay (shown in the axes layout): year ticks along the top, lane names down the left, both following the camera.

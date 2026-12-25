@@ -14,6 +14,7 @@ header h1 { margin: 0; font: 700 1.35rem/1.2 var(--serif); color: var(--ink); }
 #graph { position: absolute; inset: 0; }
 #axes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; }
 #axes.on { opacity: 1; }
+#names { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #axes text { font-family: var(--sans); }
 #panel { position: absolute; top: 10px; right: 12px; max-width: 280px; padding: 6px 10px; background: #0d1320ee; border: 1px solid #2a3547; border-radius: 4px; font-size: 13px; }
 #panel p { margin: 1px 0; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
