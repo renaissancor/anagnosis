@@ -1,6 +1,6 @@
 # View: strata
 
-Writer: `view-builder` for `strata`. Its files are the `View strata` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-25. Shared rules and the way work is sent out: [`README.md`](README.md).
+Writer: `view-builder` for `strata`. Its files are the `View strata` row of the Write sets table in [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md#write-sets). Last measured: 2026-12-26. Shared rules and the way work is sent out: [`README.md`](README.md).
 
 ## Question
 
@@ -20,23 +20,26 @@ Routes, as defined in [`../../model/api.md`](../../model/api.md): `/api/claim`, 
 
 Run `npm start`, open the URL at 1440 and 390 wide, take before and after screenshots, and check the rules above and those in `README.md`. Done means a fresh auditor passes the change.
 
-## Current state (measured 2026-12-25)
+## Current state (measured 2026-12-26)
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `app.js` 1043, `index.html` 52, `style.css` 115 (`wc -l`) |
+| Lines | `app.js` 1066, `index.html` 53, `style.css` 120 (`wc -l`) |
+| Shared code | `MODE`, `MODE_WORD` from `SuccessionKit`; URL state through `readUrlState` and `writeUrlState` (keys `view`, `year`, `id`, `range`) |
+| Arc ends on lifespan-only blocks | 15 of 20 (10 drawn claims); 16 before dated blocks were preferred. Each is named in the claim panel as a stand-in place (clicking every claim in the keyboard list) |
 | Library | three.js, vendored (`public/shared/vendor/three.module.min.js`) |
 
 ## Queued
 
-TODO rows: #122; defects #98, #99. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+TODO rows: #122; defect #98 (the `api.md` and `presentation.md` parts, for `ui-kit`); #99 waits on TODO #13 for dated holdings. The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
-None recorded yet.
+- An arc end on a lifespan-only block still sits on a territory picked by nearness, not by data (TODO #99). The panel now says so; a truer place needs dated holdings (TODO #13).
 
 ## Decision log
 
 - 2026-11-22: first 3D page.
 - 2026-12-08 (loop pass 2): candidates undirected; claim and not-drawn lists by year.
 - 2026-12-25 (D4): contract created when `ui-designer` was split into `ui-kit` and `view-builder`.
+- 2026-12-26: reads `MODE` and `MODE_WORD` from `SuccessionKit` (TODO #126); URL state through `site.js`, `id` replaces `polity` and old links still open (TODO #117). TODO #98 view parts: axis notes open on click or Enter, Escape and the close button leave focus on the drawing, territories with no map position are links. TODO #99: arc ends prefer dated blocks, and an end on a lifespan-only block is named as a stand-in place in the claim panel.
