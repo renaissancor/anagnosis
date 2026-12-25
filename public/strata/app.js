@@ -27,7 +27,9 @@ const MARGIN = 5;           // degrees around the columns when fitting a view
 
 /** Transfer mode colours and words, one home for every view (presentation.md rule 6). A kind, not a rank. */
 const { MODE, MODE_WORD } = window.SuccessionKit;
-const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: '#7b8aa6', cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: '#5c86a3', axis: '#a7b0c0', night: '#070a10' };
+/** WebGL colours. Those shared with the page come from the galaxy palette in reading-room.css (body.galaxy). */
+const cssVar = (name, fallback) => getComputedStyle(document.body).getPropertyValue(name).trim() || fallback;
+const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: cssVar('--pencil', '#7b8aa6'), cursor: '#ffe3a1', land: '#0e1625', coast: '#22304a', rim: cssVar('--binding-dim', '#5c86a3'), axis: cssVar('--ink-soft', '#a7b0c0'), night: cssVar('--paper', '#070a10') };
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), stateEl = $('state'), labelsEl = $('labels'), tip = $('tip'), panel = $('panel');
