@@ -32,7 +32,6 @@ const C = { held: '#9fb4d6', hollow: '#8a99b6', gap: '#4a5a7a', pencil: '#7b8aa6
 const $ = id => document.getElementById(id);
 const stage = $('stage'), stateEl = $('state'), labelsEl = $('labels'), tip = $('tip'), panel = $('panel');
 const yearInput = $('year'), yearOut = $('year-out'), yearClear = $('year-clear'), candButton = $('cand');
-const params = new URLSearchParams(location.search);
 
 const state = { year: null, selected: null, lineage: null, view: 'overview', openClaim: null, fullRange: false, hoverSeg: null, candidates: false };
 const yOf = year => (year - model.y0) * YEAR_UNITS;
@@ -874,14 +873,14 @@ function start(renderer, land) {
     placeLabels();
   }
 
+  /** The reader's choices in the address (presentation.md rule 7); a default is left out. */
   function syncUrl() {
-    const q = new URLSearchParams();
-    if (state.view !== 'overview') q.set('view', state.view);
-    if (state.year !== null) q.set('year', String(state.year));
-    if (state.selected) q.set('polity', state.selected);
-    if (state.fullRange) q.set('range', 'full');
-    const s = q.toString();
-    history.replaceState(null, '', s ? `?${s}` : location.pathname);
+    writeUrlState({
+      view: state.view === 'overview' ? null : state.view,
+      year: state.year,
+      id: state.selected,
+      range: state.fullRange ? 'full' : null,
+    });
   }
 
   function writeCount() {
@@ -903,11 +902,10 @@ function start(renderer, land) {
 
   // ── Start ─────────────────────────────────────────────────────────────────
   renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-  state.fullRange = params.get('range') === 'full';
-  const startYear = Number.parseInt(params.get('year'), 10);
-  state.year = Number.isInteger(startYear) && startYear >= model.y0 && startYear <= NOW ? startYear : null;
-  const startPolity = params.get('polity');
-  state.selected = startPolity && model.polityById.has(startPolity) ? startPolity : null;
+  const url = readUrlState(); // `id` also reads the old `polity` key, so earlier links still open
+  state.fullRange = url.range === 'full';
+  state.year = url.year !== null && url.year >= model.y0 && url.year <= NOW ? url.year : null;
+  state.selected = url.id && model.polityById.has(url.id) ? url.id : null;
   state.lineage = state.selected ? lineage(state.selected) : null;
   // Only a year from the URL widens the range: if it falls outside the default, start on the full span.
   if (state.year !== null && !state.fullRange) {
@@ -918,7 +916,7 @@ function start(renderer, land) {
   applyRange(false);
   buildReading();
   setYear(state.year);
-  state.view = VIEWS[params.get('view')] ? params.get('view') : 'overview';
+  state.view = Object.hasOwn(VIEWS, url.view ?? '') ? url.view : 'overview';
   started = true;
   refit();
 }
