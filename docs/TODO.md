@@ -103,6 +103,8 @@ Every known defect and open job, with its owner role and whether it needs the pr
 | 136 | Low | `public/graph.js:209-215` | Candidate pencil lines (0.6–1 px) never take a hover or click on sigma 4.0.6, so a candidate pair panel opens only from the reading list; the no-chosen-polity case of #131 cannot be reached by mouse (found 2026-12-26) | view-builder (succession-graph) | No |
 | 137 | Low | `public/polity/index.html:19` | Polity PNG tooltip names bars, claim arrows, axis, names and key but not the computed candidate lines an entry image holds (audit 2026-12-26) | view-builder (polity) | No |
 | 138 | Low | `docs/ARCHITECTURE.md` write-sets row for `docs/frontend/views/<view>.md` | The row lets a view-builder edit measured state, open questions and the decision log, but builders (with main-session briefs) also edit `## Queued`; settle whether Queued is the builder's (audits 2026-12-26) | owner | Yes |
+| 139 | Low | `public/shared/sigma-export.js:235-254`, `:496`; `docs/model/api.md:223`, `:228` | Export audit 2026-12-26: SVG layers are cloned about 45 ms in but sigma is refreshed after fonts load (250–460 ms), so a camera that moves during an export (Fit animation, pan) puts names off their stars; api.md says the image matches the screen without that limit. Also api.md says the glow fade matches tree.css only when the caller passes alpha .45 — say so | ui-kit | No |
+| 140 | Low | `public/graph.js` | At 390 the sigma stage keeps a stale height (583 vs 553.7 px container) because nothing calls `renderer.resize()` after layout settles, so stars sit about 15 px low until the next render (found 2026-12-26) | view-builder (succession-graph) | No |
 
 ## Open curation
 
