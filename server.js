@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
 const db = require('./data');
 
 const app = express();
@@ -122,6 +123,14 @@ app.get('/api/succession', (req, res) => {
 // (api.md section 2.4b). A claim is a directed edge source → heir; a candidate is undirected,
 // one edge per polity pair, because its from/to is ordering, not flow (graph.md).
 
+// Edge colour and weight are attributes Gephi Lite renders on import (it colours edges by a `color`
+// field and sizes them by a `weight` field), so a candidate never looks like a claim there.
+// Claim colours come from MODE in public/shared/succession-kit.js, the one home (presentation.md rule 6).
+const { MODE } = require('./public/shared/succession-kit.js');
+const EXPORT_CANDIDATE_COLOR = '#9a9a9a'; // grey: computed, pencil
+const EXPORT_CLAIM_NO_MODE = '#2b2118';   // reading-room ink, for a claim whose mode is not recorded
+const EXPORT_WEIGHT = { claim: 4, candidate: 1 };
+
 function buildGraphExport() {
   const nodes = (db.polities || []).map(p => ({
     key: p.id,
@@ -138,7 +147,10 @@ function buildGraphExport() {
       key: `claim:${c.id}`,
       source: c.source_id,
       target: c.heir_polity_id,
-      attributes: { kind: 'claim', transfer_year: c.transfer_year ?? null, transfer_mode: c.transfer_mode || null },
+      attributes: {
+        kind: 'claim', transfer_year: c.transfer_year ?? null, transfer_mode: c.transfer_mode || null,
+        color: MODE[c.transfer_mode] || EXPORT_CLAIM_NO_MODE, weight: EXPORT_WEIGHT.claim,
+      },
     });
   }
   const pairs = new Set();
@@ -148,7 +160,7 @@ function buildGraphExport() {
     const key = `candidate:${a}|${b}`;
     if (pairs.has(key)) continue;
     pairs.add(key);
-    edges.push({ key, source: a, target: b, undirected: true, attributes: { kind: 'candidate' } });
+    edges.push({ key, source: a, target: b, undirected: true, attributes: { kind: 'candidate', color: EXPORT_CANDIDATE_COLOR, weight: EXPORT_WEIGHT.candidate } });
   }
   return {
     attributes: {
@@ -293,9 +305,26 @@ app.get('/api/db', (req, res) => res.json(db));
 
 // ── Not found ────────────────────────────────────────────────
 
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/')) return next();
-  res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not found' });
+  // root keeps send's dotfile test off the checkout path (as the panel route does), so .claude/worktrees/ still serves.
+  res.status(404).sendFile('404.html', { root: PUBLIC_DIR });
+});
+
+// ── Errors ───────────────────────────────────────────────────
+// Last handler: no stack trace and no file path ever reaches a client.
+// A client error (bad URL encoding: 400) keeps its status; anything else is a 500.
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error(err);
+  if (res.headersSent) return res.end();
+  const message = http.STATUS_CODES[status] || 'Error';
+  if (req.path.startsWith('/api/')) return res.status(status).json({ error: message });
+  res.status(status).type('text/plain').send(`${status} ${message}\n`);
 });
 
 // ── Start ────────────────────────────────────────────────────

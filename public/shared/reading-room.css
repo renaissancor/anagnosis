@@ -55,6 +55,20 @@
   --pencil: #a9a79f; --rule: #3e444f; --field-edge: #7d8594; --binding: #93c8b5; --binding-dim: #5e7d76; --seal: #e8a29c;
 }
 
+/* Galaxy: the near-black palette of the dark network pages (presentation.md rule 5).
+   Colours only; each page keeps its own layout. Ink and pencil keep their meaning. */
+body.galaxy {
+  color-scheme: dark;
+  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
+  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a; --binding: #8fd3ff; --binding-dim: #5c86a3; --seal: #ff8d84;
+  --glow: #111a2a;                         /* centre of the radial backdrop, fading to --paper */
+  --people: #d8b98a;                       /* a people (ethnicity key), not a polity: sand */
+  --people-fill: rgba(216, 185, 138, .13);
+  --people-text: #f0dfc4;
+  --label-faint: #a3afc6;                  /* a plain label: culture, collective, event */
+  --label-faint-fill: rgba(131, 150, 186, .10);
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }

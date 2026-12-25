@@ -153,7 +153,8 @@ const URL_KEY_ALIASES = Object.freeze({ id: ['polity'] }); // read on every page
 
 /**
  * { id, year, evidence, view, range, panel } from the address. A missing or empty key is null.
- * `year` is a safe integer (BCE negative; -0 read as 0) or null; anything else is returned as
+ * `year` is a nonzero safe integer (BCE negative, CE positive) or null: there is no year 0 in this
+ * dataset, so `year=0` and `-0` read as none, like any other non-year. Other keys are returned as
  * the raw string, and each view checks it against its own allowed values.
  */
 function readUrlState() {
@@ -165,7 +166,7 @@ function readUrlState() {
     state[key] = value === null || value === '' ? null : value;
   }
   const year = state.year !== null && /^-?\d+$/.test(state.year) ? Number(state.year) : NaN;
-  state.year = Number.isSafeInteger(year) ? (year === 0 ? 0 : year) : null;
+  state.year = Number.isSafeInteger(year) && year !== 0 ? year : null;
   return state;
 }
 
@@ -214,7 +215,7 @@ function gephiLiteUrl(path = '/api/graph.json') {
   return `${GEPHI_LITE}?file=${encodeURIComponent(new URL(path, location.origin).href)}`;
 }
 
-/** The site nav carries `year` only; `id` names a different kind of entity on each view. */
+/** The site nav carries `year` only, to every page; a page that does not read it ignores it. `id` names a different kind of entity on each view. */
 function refreshNavLinks() {
   for (const a of document.querySelectorAll('.site-nav a[data-base]')) a.setAttribute('href', urlWithState(a.dataset.base, ['year']));
 }

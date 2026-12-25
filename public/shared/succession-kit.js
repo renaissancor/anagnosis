@@ -4,7 +4,8 @@
  * A plain global, `SuccessionKit`, like the vendored UMD builds; no bundler. A view may destructure it:
  *   const { MODE, MODE_WORD, clamp, yearText } = SuccessionKit;
  * Load after /shared/site.js (kv() uses its esc()) and before the view's own script.
- * Holds no data and fetches nothing.
+ * Holds no data and fetches nothing. server.js also requires this file for MODE (the /api/graph.json edge
+ * colours), so the top level must run in Node: touch no browser global outside a function.
  */
 (function (root) {
   'use strict';
@@ -19,7 +20,7 @@
   const FONT = "'Alegreya Sans', system-ui, sans-serif";
 
   /** Phone layout breakpoint the sigma pages share. */
-  const PHONE = matchMedia('(max-width: 40rem)');
+  const PHONE = typeof matchMedia === 'function' ? matchMedia('(max-width: 40rem)') : null;
 
   const NOW = new Date().getFullYear();
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -75,4 +76,5 @@
     MODE, MODE_WORD, FONT, PHONE, NOW, clamp, yearText, spanText, kv, CLOSE_BUTTON,
     KNOTS, timeX, timeYear, SVG_NS, svgEl, textWidth,
   });
-})(window);
+  if (typeof module === 'object' && module.exports) module.exports = root.SuccessionKit; // server.js
+})(typeof window !== 'undefined' ? window : globalThis);
