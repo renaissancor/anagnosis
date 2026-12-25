@@ -104,7 +104,7 @@ Consumers: `public/graph.js`, `public/territory/app.js` and `public/strata/app.j
 
 ### 2.4a Claims: decided succession
 
-Source: `data/inheritance/` through `db.inheritanceClaims` and `db.inheritanceTermini`. These routes are the only ones that state succession. `/api/succession` and the `successors` and `predecessors` of `/api/polity/:id` are computed candidates, despite their names (`graph.md`), and a page must label them as computed.
+Source: `data/inheritance/` through `db.inheritanceClaims` and `db.inheritanceTermini`. These routes, and the `kind: "claim"` edges of `/api/graph.json` (section 2.4b), are the only ones that state succession. `/api/succession` and the `successors` and `predecessors` of `/api/polity/:id` are computed candidates, despite their names (`graph.md`), and a page must label them as computed.
 
 - `GET /api/claim`: every claim, 9 today. Fields are those of `inheritance.md` as built by `inheritance.js`, plus `heir_name` and `source_name`, and `observer_name` on each `recognition` entry. A name falls back to the id.
 
@@ -126,6 +126,23 @@ Source: `data/inheritance/` through `db.inheritanceClaims` and `db.inheritanceTe
 
   Consumers: `public/graph.js` and `public/index.html`, which draw each claim through `claimRowHtml` in `public/shared/site.js` (`mechanism`, `transfer_mode`, `transfer_year`, `temporal_gap_years`, `contested_with` named through each rival claim's `heir_name`, `contested_with_source`, `provenance`, `recognition[]`; empty recognition is shown as "No recognition or rejection recorded"; the contest line is set in pencil because it is computed), `public/polity/app.js` (index), which marks and filters polities that are a claim's heir or polity source, and (entry) reads the list only to name contest rivals, and `public/strata/app.js`, which draws each claim as an arc at its `transfer_year` and shows `topology`, `mechanism`, `transfer_mode`, `transfer_year`, `exclusivity`, `temporal_gap_years`, `axes[]` (`axis`, `stance`, `strength`, `note`), the contest, `recognition[]` and `provenance` when the arc is clicked. No page reads `title_key` or `recognition[].year` yet.
 - `GET /api/polity/:id/claims`: `{as_heir: claim[], as_source: claim[], termini: {polity_id, axis, year, note}[]}`. All three arrays may be empty, which means not curated. 404 `{"error":"Not found"}` for an unknown id. Consumer: `public/polity/app.js`, which shows each claim's `topology`, `mechanism`, `transfer_mode`, `transfer_year`, `exclusivity`, `source_temporal_status`, `temporal_gap_years`, `axes[]`, the contest and `recognition[]`.
+
+### 2.4b `GET /api/graph.json`: graph export for Gephi Lite
+
+Added 2026-12-26 (TODO #120). A read-only export of claims and candidates in [graphology's serialization format](https://graphology.github.io/serialization.html), so a reader can open the graph in [Gephi Lite](https://lite.gephi.org). Built once at start-up in `server.js` from `db.polities`, `db.inheritanceClaims` and `db.successions`; adds no data. About 660 KB (496 nodes, 14 claim edges, 3808 candidate edges, measured 2026-12-26).
+
+- `attributes`: `{name, kinds, claims_not_drawn}`. `kinds` says in words what the two edge kinds mean; `claims_not_drawn` lists the ids of claims whose source is not a polity (or whose ends are not polities), which have no node to attach to. Empty today.
+- `options`: `{type: "mixed", multi: true, allowSelfLoops: false}`, so `graphology.Graph.from(data)` builds the right graph.
+- `nodes[]`: `{key: <polity id>, attributes: {label, start, end}}`, every polity; `end` is `null` when ongoing. No positions: the viewer lays the graph out.
+- `edges[]`, two kinds, told apart by `attributes.kind`:
+  - `kind: "claim"`: decided succession. `key` is `claim:<claim id>`; directed, `source` = the claim's `source_id`, `target` = `heir_polity_id`; attributes `transfer_year` (integer \| null) and `transfer_mode` (section 2.4a vocabulary \| null).
+  - `kind: "candidate"`: computed by a script, never decided (`graph.md`). `undirected: true`, one edge per polity pair (`key` is `candidate:<a>|<b>`, ids sorted), because a candidate's `from`/`to` is ordering, not flow; the 31 pairs that `/api/succession` holds in both directions become one edge. No other attributes.
+
+Headers: `Access-Control-Allow-Origin: https://lite.gephi.org` on this route only; no other route sends a CORS header.
+
+Link: `gephiLiteUrl()` in `public/shared/site.js` gives `https://lite.gephi.org/v1.1.2/?file=<encoded absolute URL of this route>`. Gephi Lite fetches the file from the reader's browser, and the server binds `127.0.0.1` (`presentation.md` rule 3), so **the link works only for a visitor on the same machine** as the server. A public deployment would need the export at a public URL. Opening it in Gephi Lite was not tried in a browser (2026-12-26); the JSON was checked by loading it with the vendored graphology 0.26.0 (`Graph.from`: mixed, multi, 496 nodes, 3822 edges, every claim directed, every candidate undirected).
+
+Consumers: none yet; a view that adds the link names itself here.
 
 ### 2.5 Territory
 
@@ -209,7 +226,7 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 
 ### Served, never read by any page
 
-- Whole routes: `/api/government/:id`, `/api/dynasty*`, `/api/figure`, `/api/territory/:id`, `/api/polity/colors`, `/api/db`.
+- Whole routes: `/api/government/:id`, `/api/dynasty*`, `/api/figure`, `/api/territory/:id`, `/api/polity/colors`, `/api/db`, `/api/graph.json` (an export for Gephi Lite, section 2.4b; no page links it yet).
 - Succession fields on `/api/succession`: `territorial_direction`, `relation` (the polity page reads it from `/api/polity/:id` only), `shared_territories`, `shared_territory_count`, `temporal_gap_years`.
 - Polity: `ideology` + `government` duplication in the list.
 - Taxonomy leaf placeholders (section 2.6).
