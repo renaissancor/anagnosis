@@ -80,7 +80,7 @@
       const dim = (act && !on && !close) || (state.link && !linkEnd && !act);
       const r = radius(id);
       if (a.kind === 'halo') return { x: a.x, y: a.y, size: r * 2.6, color: on ? '#ffffff' : STAR, opacity: dim ? 0.03 : on ? 0.25 : 0.1, zIndex: 0 };
-      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? '#ffffff' : STAR, opacity: dim ? 0.3 : 1, zIndex: 2 };
+      return { x: a.x, y: a.y, size: r, color: on || linkEnd ? '#ffffff' : STAR, opacity: dim ? 0.18 : 1, zIndex: 2 };
     }
     function edgeStyle(k) {
       const l = links.get(k), act = active();
@@ -224,8 +224,14 @@
     renderer.on('leaveNode', () => { graphEl.style.cursor = ''; state.hover = null; refresh(); });
     renderer.on('enterEdge', ({ edge }) => { graphEl.style.cursor = 'pointer'; state.linkHover = edge; refresh(); });
     renderer.on('leaveEdge', () => { graphEl.style.cursor = ''; state.linkHover = null; refresh(); });
-    renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'of'); state.pinned = state.pinned === id ? null : id; state.link = null; opener = null; refresh(); });
-    renderer.on('doubleClickNode', e => { e.preventSigmaDefault?.(); location.href = timeline(G.getNodeAttribute(e.node, 'of')); });
+    // The first click on a star pins it and dims every zone but it and those sharing a holder with it; a click on the
+    // pinned star opens its timeline, as the panel link does. A double click is two clicks, so it opens it too.
+    renderer.on('clickNode', ({ node }) => {
+      const id = G.getNodeAttribute(node, 'of');
+      if (state.pinned === id) { location.href = timeline(id); return; }
+      state.pinned = id; state.link = null; opener = null; refresh();
+    });
+    renderer.on('doubleClickNode', e => e.preventSigmaDefault?.());
     renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
     renderer.on('clickStage', () => { state.pinned = null; state.link = null; opener = null; refresh(); });
 
