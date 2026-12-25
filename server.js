@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
 const db = require('./data');
 
 const app = express();
@@ -293,9 +294,26 @@ app.get('/api/db', (req, res) => res.json(db));
 
 // ── Not found ────────────────────────────────────────────────
 
-app.use((req, res, next) => {
-  if (req.path.startsWith('/api/')) return next();
-  res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) return res.status(404).json({ error: 'Not found' });
+  // root keeps send's dotfile test off the checkout path (as the panel route does), so .claude/worktrees/ still serves.
+  res.status(404).sendFile('404.html', { root: PUBLIC_DIR });
+});
+
+// ── Errors ───────────────────────────────────────────────────
+// Last handler: no stack trace and no file path ever reaches a client.
+// A client error (bad URL encoding: 400) keeps its status; anything else is a 500.
+
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error(err);
+  if (res.headersSent) return res.end();
+  const message = http.STATUS_CODES[status] || 'Error';
+  if (req.path.startsWith('/api/')) return res.status(status).json({ error: message });
+  res.status(status).type('text/plain').send(`${status} ${message}\n`);
 });
 
 // ── Start ────────────────────────────────────────────────────

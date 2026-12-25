@@ -15,7 +15,7 @@ Layer 4 reads **only** layer 3, and only through the routes in section 2.
 
 ## 2. Routes
 
-All routes are `GET`, return `application/json`, and are read-only. Errors are always `{"error": "<message>"}`. A non-API path that does not exist gets `public/404.html`. There is no auth, pagination, or query-string handling. Unknown `/api/*` paths fall through to Express's default HTML 404 (not JSON).
+All routes are `GET`, return `application/json`, and are read-only. Errors are always `{"error": "<message>"}`. A non-API path that does not exist gets `public/404.html`; an unknown `/api/*` path gets 404 `{"error":"Not found"}`. Any other failure goes to the last handler in `server.js`, which sends a bad request (for example a malformed `%` escape) as 400 and anything else as 500, as `{"error": "<status text>"}` under `/api/` and a one-line plain-text page elsewhere; no response carries a stack trace or a file path, and the trace goes to the server log only. There is no auth, pagination, or query-string handling.
 
 Nullability convention used below: `?` means the key can be absent (generators only write the key when the CSV cell is non-empty); `| null` means the key is present with value `null`.
 
@@ -239,7 +239,7 @@ Joined in `server.js`, not in `data/`: claim `heir_name`, `source_name` and `obs
 - **M4. Fixed 2026-11-02.** `public/history/app.js` loads its panel list from `/api/panel`, so all 72 panels are reachable, including the six the old hard-coded list missed: `central_africa/congo`, `east_africa/swahili_coast`, `latin_america/peru`, `oceania/oceania`, `southeast_asia/philippines`, `southern_africa/southern_africa`.
 - **M5. Path traversal in `/api/panel/:region/:id`. Fixed 2026-11-01.** An encoded `..` or `/` in a route parameter could read any non-dot `.json` the process could reach, and the server listened on all interfaces. The route now requires the resolved path to stay inside `panels/`, and the server binds to `127.0.0.1`. The `/data/*` static mount, which exposed all of `data/` including `index.js`, was removed 2026-11-05.
 - **M6. `/api/polity/colors` is not a function of colours, and nothing reads it.** It returns ethnicity ids. The history page's `ETH_CLASS` table that used them was removed on 2026-11-02, because hashed or tabled colours implied shared identity. The route stays served until someone decides to remove it (section 5).
-- **M7. 404 behaviour is inconsistent.** Unknown ids give JSON 404s, but an unknown `/api/...` path gives Express's HTML 404. Pages handle `!res.ok` through `cachedFetch` (`throw new Error("404 Not Found")`) and `renderLoadError` in `public/shared/site.js`. `/polity/` turns a 404 into a not-found page; `/territory/` and `/history/` do the same by checking the id against their list route.
+- **M7. Fixed 2026-12-26.** Unknown ids and unknown `/api/...` paths both give JSON 404s (section 2). The non-API 404 page also failed under a dot folder (`.claude/worktrees/`) and Express then sent its stack trace with home paths; it is now served with `root`, as the panel route is, and a last error handler keeps stacks off the wire. Pages handle `!res.ok` through `cachedFetch` (`throw new Error("404 Not Found")`) and `renderLoadError` in `public/shared/site.js`. `/polity/` turns a 404 into a not-found page; `/territory/` and `/history/` do the same by checking the id against their list route.
 
 ## 5. What is breaking
 
