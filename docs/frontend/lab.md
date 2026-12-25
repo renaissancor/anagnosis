@@ -31,7 +31,7 @@
 | `hive-plot/` | Cross-region flows over time, axis per approx. region | 3 | testing |
 | `claim-histogram/` | Which decided claims fall in a chosen year range, and which polities do they join? Histogram brush under the `/graph.html` star chart (TODO #114) | — | testing (built 2026-12-26; not yet audited) |
 | `layout-switch/` | Does a polity's place in the force galaxy match its start year and approx. region? One switch animates the same nodes between the two layouts (TODO #118) | — | testing (built 2026-12-26; audited 2026-12-26) |
-| `computed-structure/` | Over decided claims only: what do Louvain groups, candidate-only gaps between claim sets (cycled by year) and betweenness show? Each labelled computed (TODO #125) | — | PROPOSED — owner review (built 2026-12-26; audited 2026-12-26; never promoted without the owner) |
+| `computed-structure/` | Over decided claims only: what do Louvain groups, candidate-only gaps between claim sets (cycled by year) and betweenness show? Each labelled computed (TODO #125) | — | PROPOSED — owner review (built 2026-12-26; audited 2026-12-26; open: TODO #132; never promoted without the owner) |
 
 Owner review (`computed-structure/`, 2026-12-26):
 
