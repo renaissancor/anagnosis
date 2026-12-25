@@ -58,6 +58,8 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: sigma 4.1.4, `@sigma/layer-maplibre` 4.0.4, `@sigma/utils` 4.1.2 and maplibre-gl 6.23.1 (BSD-3-Clause) vendored in `public/shared/vendor/sigma-4.1/` beside sigma 4.0.6, which every page still loads (TODO #123). `public/shared/esm/` holds the shims an inline import map points `sigma` and `sigma/utils` at, and `public/shared/land-style.json` is the map style: the Natural Earth land `/strata/` draws, in `body.galaxy` colours, with no tile server. A view opts in per `../frontend/graph-libraries.md` (Opting in to sigma 4.1 and a map layer) and loads one sigma, never both. On 4.1, styles changed after construction need `setStyles`.
+- 2026-12-26: `writeUrlState({ year })` removes the key for any value `readUrlState` reads as none (0, -0, a fraction, a non-year), so the two agree (TODO #95 follow-up).
 - 2026-12-26: `/api/graph.json` edges carry `color` and `weight`, which Gephi Lite renders: claims in their `MODE` colour at weight 4, candidates grey at weight 1. `server.js` requires `succession-kit.js` for `MODE` rather than copying it, so that file's top level must stay runnable in Node (rule 6).
 - 2026-12-26: the galaxy palette has one home, `body.galaxy` in `reading-room.css` (TODO #95, shared part), with the history page's people sand and faint label tint. The galaxy pages still repeat the same values in their own stylesheets until each view drops its copy; the values are identical, so nothing looks different meanwhile.
 - 2026-12-26: dagre 3.1.5 vendored in `public/shared/vendor/` (global `dagre`, MIT) for row order on time-axis pages (TODO #122); no page loads it yet.
