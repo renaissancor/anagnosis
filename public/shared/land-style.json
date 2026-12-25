@@ -1,0 +1,27 @@
+{
+  "version": 8,
+  "name": "anagnosis-galaxy-land",
+  "metadata": {
+    "anagnosis:about": "MapLibre style for a sigma 4.1 map layer. Local data only: the Natural Earth land that /strata/ and /territory/ draw. Colours are body.galaxy in reading-room.css: background --paper, land --paper-raised, coast --rule. A backdrop, not Anagnosis data."
+  },
+  "sources": {
+    "land": {
+      "type": "geojson",
+      "data": "/shared/vendor/ne_110m_land.geojson",
+      "attribution": "Made with Natural Earth"
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "#070a10" }
+    },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "land",
+      "paint": { "fill-color": "#0d1320", "fill-outline-color": "#1f2838", "fill-antialias": true }
+    }
+  ]
+}
