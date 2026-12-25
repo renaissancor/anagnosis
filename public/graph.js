@@ -27,6 +27,7 @@
   let polities = [], P = new Map(), claims = [], drawn = [], claimsById = new Map(), claimIds = new Set();
   let allCandidates = null;           // /api/succession, fetched only for evidence=all
   let pairs = new Map();              // candidate pairs drawn now: key → {a, b, rows}
+  let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
   let G, renderer;
   const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null };
 
@@ -149,6 +150,7 @@
       pairs.get(k).rows.push(r.row);
     }
     for (const [k, pr] of pairs) G.addDirectedEdgeWithKey('k:' + k, pr.a, pr.b, { kind: 'cand', pair: k });
+    open = new Set([...pairs.values()].flatMap(pr => [pr.a, pr.b]).filter(id => !claimIds.has(id)));
   }
 
   const neighbours = () => {
@@ -261,6 +263,14 @@
       for (const c of ys) {
         el('line', { x1: c.px, x2: c.px, y1: 0, y2: H, stroke: c.step >= 1000 ? 'rgba(143,170,220,.16)' : 'rgba(143,170,220,.07)' }, grid);
         if (c.show) el('text', { x: c.x, y: 15, 'font-family': FONT, 'font-size': 12, fill: '#8a96ab' }, axis).textContent = c.label;
+      }
+      // An open question: a polity in a drawn candidate pair and in no decided claim. One pencil ring, the same for every such polity,
+      // set behind the stars; it ranks nothing and comes only with the candidates.
+      const RING = 10, ringOpacity = evidence === 'all' ? 0.45 : 0.7;   // fainter when every pair is drawn; within one view every ring is alike
+      for (const id of open) {
+        const a = G.getNodeAttributes(id), p = vp(a.x, a.y);
+        if (p.x < -RING || p.x > W + RING || p.y < -RING || p.y > H + RING) continue;
+        el('circle', { cx: p.x, cy: p.y, r: RING, fill: 'none', stroke: PENCIL.near, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: ringOpacity }, grid);
       }
       // Stars stand at start years; each claim's transfer year is its own tick on the axis, in the claim's colour.
       const lit = state.claim || state.hoverClaim;
@@ -453,11 +463,13 @@
     const n = pairs.size;
     $('count').innerHTML = `${drawn.length} decided claims` + (evidence !== 'none' && (evidence === 'all' || chosenId) ? ` · <span class="pn">${n.toLocaleString('en')} candidates</span>` : '');
     const items = [];
-    if (chosenId) items.push([STAR.chosen, 'dot glow', 'chosen polity']);
     const modes = new Set(drawn.map(c => c.transfer_mode));
     for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', MODE_WORD[m]]);
     if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
+    if (open.size) items.push([PENCIL.near, 'ring', 'no decided claim']);
     items.push([STAR.plain, 'dot', 'polity start year']);
+    // At most 6 legend items (views/README.md); the chosen star also carries its name in gold, so its item gives way first.
+    if (chosenId && items.length < 6) items.unshift([STAR.chosen, 'dot glow', 'chosen polity']);
     $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
     dock();
   }
