@@ -1,13 +1,7 @@
 /* /territory/ only: the index is a star map of territories linked by shared holders; ?id= is a dark time chart of one
    territory's holders. Page-only on purpose.
-   Palette copied from /polity/style.css and /shared/history.css. */
-body.galaxy {
-  color-scheme: dark;
-  --paper: #070a10; --paper-raised: #0d1320; --ink: #e6e9f0; --ink-soft: #a7b0c0;
-  --pencil: #7b8aa6; --rule: #1f2838; --field-edge: #34415a; --binding: #8fd3ff; --binding-dim: #5c86a3; --seal: #ff8d84;
-  height: 100vh; overflow: hidden;
-  background: var(--paper);
-}
+   Palette: body.galaxy in /shared/reading-room.css. */
+body.galaxy { height: 100vh; overflow: hidden; }
 .galaxy .theme-toggle { display: none; }
 /* The footer stays: it holds the coverage caveat. Compact on night. */
 .galaxy .site-footer { padding: .2rem var(--gutter); font-size: .8rem; line-height: 1.4; }
@@ -94,6 +88,7 @@ body.galaxy {
 @media (max-width: 40rem) {
   .panel { top: auto; bottom: .5rem; right: .5rem; left: .5rem; width: auto; max-height: 45%; z-index: 5; }
   .legend { left: .5rem; right: auto; bottom: .8rem; display: flex; flex-wrap: wrap; gap: 0 .6rem; padding: .2rem .45rem; font-size: .72rem; max-width: calc(100% - 9.5rem); }
+  .stage:has(#png:not([hidden])) .legend { max-width: calc(100% - 12rem); }
   .legend div { gap: .3rem; white-space: nowrap; }
   .legend i { width: 14px; }
   .bar h1 { flex-basis: 100%; font-size: 1.25rem; }
