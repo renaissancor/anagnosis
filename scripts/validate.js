@@ -94,9 +94,11 @@ function flush(maxExamples = 8) {
   for (const [category, { level, items }] of groups) {
     const mark = level === 'error' ? '✗' : level === 'coverage' || level === 'drift' ? '·' : '⚠';
     console.log(`  ${mark}  ${category}: ${items.length}`);
-    // Drift lists every miss: the list is the work order for the doc owners.
-    items.slice(0, level === 'drift' ? Infinity : maxExamples).forEach(m => console.log(`       ${m}`));
-    if (items.length > maxExamples) console.log(`       … ${items.length - maxExamples} more`);
+    // Drift prints every cited path that does not exist. That includes deliberate
+    // mentions of past or proposed files, so it is a list to read, not a work order.
+    const shown = level === 'drift' ? items.length : maxExamples;
+    items.slice(0, shown).forEach(m => console.log(`       ${m}`));
+    if (items.length > shown) console.log(`       … ${items.length - shown} more`);
   }
   groups.clear();
 }
@@ -535,12 +537,17 @@ for (const f of fs.readdirSync(path.join(ROOT, '.claude', 'agents'))) {
 if (!groups.size) ok('every doc indexed, every role named'); flush();
 
 // Doc path drift (target). Inline-code spans and links in docs/**/*.md outside
-// docs/brainstorm/ that name a repo path must exist. Backtick paths are read from
-// the repo root, links relative to the doc. Fenced blocks, URLs, and paths with a
-// glob or placeholder (* < { |) are skipped; a trailing :line list or #anchor is cut.
-const REPO_PATH = /^(?:(?:csvs|panels|public|code|scripts|docs|derived|\.claude)\/|server\.js$)/;
+// docs/brainstorm/ that name a repo path must exist (fs.existsSync, not git
+// ls-files, so the check needs no git). Repo paths are those under the
+// directories below, the tracked data/index.js and data/README.md, and the tracked
+// top-level files; other data/ paths are untracked build output and are skipped.
+// Backtick paths are read from the repo root; links relative to the doc, or from
+// the root when they start with /. Fenced blocks (indented too) and URLs are
+// skipped, and so are paths with a glob or placeholder (* < { | [ ?). A trailing
+// #anchor or :line suffix (:12, :12,40-44, :L79) is cut first.
+const REPO_PATH = /^(?:(?:csvs|panels|public|code|scripts|docs|derived|\.claude)\/|data\/(?:index\.js|README\.md)$|(?:server\.js|package\.json|package-lock\.json|README\.md|CLAUDE\.md|LICENSE|LICENSE-DATA\.md)$)/;
 for (const rel of walkDocs('')) {
-  const text = fs.readFileSync(path.join(ROOT, 'docs', rel), 'utf8').replace(/^```[\s\S]*?^```/gm, '');
+  const text = fs.readFileSync(path.join(ROOT, 'docs', rel), 'utf8').replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, '');
   const cited = [
     ...[...text.matchAll(/`([^`\n]+)`/g)].map(([, t]) => [t.trim().split(/\s+/)[0], false]),
     ...[...text.matchAll(/\]\(([^)\s]+)\)/g)].map(([, t]) => [t, true]),
@@ -548,9 +555,11 @@ for (const rel of walkDocs('')) {
   const seen = new Set();
   for (const [raw, isLink] of cited) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith('#')) continue;
-    const t = raw.replace(/#.*$/, '').replace(/:[\d,–-]+$/, '').replace(/[.,;:)]+$/, '');
-    if (!t || /[*<{|]/.test(t)) continue;
-    const repo = isLink ? path.posix.normalize(path.posix.join('docs', path.posix.dirname(rel), t)) : t;
+    const t = raw.replace(/#.*$/, '').replace(/:L?\d[\d,–L-]*$/, '').replace(/[.,;:)]+$/, '');
+    if (!t || /[*<{|[?]/.test(t)) continue;
+    const repo = !isLink ? t
+      : t.startsWith('/') ? path.posix.normalize(t.slice(1))
+      : path.posix.normalize(path.posix.join('docs', path.posix.dirname(rel), t));
     if (!REPO_PATH.test(repo) || seen.has(repo) || fs.existsSync(path.join(ROOT, repo))) continue;
     seen.add(repo);
     drift('doc path drift (target)', `docs/${rel} cites missing ${repo}`);
