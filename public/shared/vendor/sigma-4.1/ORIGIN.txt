@@ -1,6 +1,6 @@
 Origin of the vendored files in this folder. Each is copied unmodified from its npm tarball
 on 2026-12-26; no build step. This folder sits beside sigma 4.0.6 (../sigma.min.js), which
-every current page still loads. A page loads one sigma or the other, never both: both set
+every sigma page but the /territory/ index loads. A page loads one sigma or the other, never both: both set
 the global `Sigma`. How a view opts in: docs/frontend/graph-libraries.md, "Opting in to
 sigma 4.1 and a map layer". The ES module shims that let the files below import "sigma" and
 "sigma/utils" are ours, not vendored: public/shared/esm/.
