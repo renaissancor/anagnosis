@@ -23,7 +23,7 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `tree.js` 357, `tree.css` 77; each `app.js` 9 and `index.html` 23 (`wc -l`) |
+| Lines | `tree.js` 358, `tree.css` 77; each `app.js` 9 and `index.html` 23 (`wc -l`) |
 | sigma instances | 1, in `tree.js` (`grep -c "new Sigma"`) |
 | URL state | `id` read with `readUrlState()`, written with `writeUrlState({ id })`; no own query parsing (`grep -n "UrlState\|URLSearchParams\|history\." tree.js`) |
 | Click dims to lineage | yes: a pinned or hovered name keeps its ancestors and descendants lit (`lineageOf` in `tree.js`) |
