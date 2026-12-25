@@ -17,6 +17,9 @@
 
   const status = $('status'), panel = $('panel');
   const say = text => { status.textContent = text; status.hidden = !text; };
+  // A failed PNG says so until the next export succeeds or the reader clicks the map; other messages stay.
+  const PNG_FAIL = 'The PNG could not be made.';
+  const clearPngFail = () => { if (status.textContent === PNG_FAIL) say(''); };
   const kv = (k, v) => `<p class="kv"><b>${esc(k)}:</b> ${v}</p>`;
   const closeBtn = '<p class="close"><button type="button" data-close aria-label="Close">×</button></p>';
   // Built when used, so a year in the address rides along to the timeline.
@@ -233,7 +236,7 @@
     });
     renderer.on('doubleClickNode', e => e.preventSigmaDefault?.());
     renderer.on('clickEdge', ({ edge }) => { state.link = state.link === edge ? null : edge; state.pinned = null; opener = null; refresh(); });
-    renderer.on('clickStage', () => { state.pinned = null; state.link = null; opener = null; refresh(); });
+    renderer.on('clickStage', () => { clearPngFail(); state.pinned = null; state.link = null; opener = null; refresh(); });
 
     /** Closes the pinned panel; focus returns to the opener if it was in the panel or nowhere. */
     function shut() {
@@ -254,7 +257,7 @@
     if (window.SigmaExport) {
       $('png').hidden = false;
       $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: 'territories' })
-        .catch(err => { console.error(err); say('The PNG could not be made.'); }));
+        .then(clearPngFail, err => { console.error(err); say(PNG_FAIL); }));
     }
 
     const pick = id => {
