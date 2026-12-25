@@ -131,13 +131,13 @@
     build();
     legend();
     // The address holds an integer year (BCE negative). An older link with text such as "300 BCE" is parsed
-    // here and rewritten as the integer; anything else is reported and left alone.
+    // here and rewritten as the integer; anything else is reported and cleared, so the nav does not carry it.
     const raw = new URLSearchParams(location.search).get('year');
     const value = urlState.year !== null ? parseYear(String(urlState.year)) : raw ? parseYear(raw) : null;
     if (value !== null) {
       year = value; $('year').value = formatYear(year);
       if (value !== urlState.year) writeUrlState({ year });
-    } else if (raw) say(`“${raw}” in the address is not a year: try 1500, 300 BCE or -300.`);
+    } else if (raw) { say(`“${raw}” in the address is not a year: try 1500, 300 BCE or -300.`); writeUrlState({ year: null }); }
     showYearState();
     fit();
   }
