@@ -54,6 +54,8 @@ body.galaxy { height: 100vh; overflow: hidden; }
 .legend i.dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 8px; background: #8fd3ff; }
 .legend i.dot.dim { width: 4px; height: 4px; margin: 0 10px; background: #56647e; }
 .legend i.dot.big { width: 14px; height: 14px; margin: 0 5px; }
+.legend i.dot.pin { background: #ffffff; }
+.legend i.dot.faint { opacity: .22; }
 .legend i.glow { width: 20px; height: 20px; margin: -6px 2px; border-radius: 50%; background: radial-gradient(circle, rgba(143,211,255,.45) 0%, rgba(143,211,255,0) 70%); }
 .legend i.line { height: 2px; background: #33445f; }
 

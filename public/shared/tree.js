@@ -265,6 +265,7 @@ async function renderTaxonomyPage(config) {
   function pin(id, { focus = false, fly = false } = {}) {
     state.pinned = id;
     state.hover = null;
+    paintLegend();
     writeUrlState({ id });
     refresh();
     if (id && fly) {
@@ -294,12 +295,19 @@ async function renderTaxonomyPage(config) {
   $('zoom-in').addEventListener('click', () => cam.zoomIn({ duration: 300 }));
   $('zoom-out').addEventListener('click', () => cam.zoomOut({ duration: 300 }));
   $('zoom-fit').addEventListener('click', () => cam.reset({ duration: 400 }));
-  // api.md 2.11: the image holds sigma's dots and lines, the glow canvas and the names; TREE_KEY repeats the HTML legend below them.
-  const TREE_KEY = [{ label: 'no polity', color: '#56647e', kind: 'dot', size: 2 }, { label: 'polities here', color: '#8fd3ff', kind: 'dot' },
-    { label: 'more polities', color: '#8fd3ff', kind: 'dot', size: 7 },
-    { label: 'here + ' + config.subName, color: 'rgba(143,211,255,.45)', kind: 'dot', size: 7, glow: true },
-    { label: 'part of', color: '#33445f', kind: 'line', size: 2 }];
-  $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: config.type, layers: ['#glow', '#overlay'], background: 'stage', key: TREE_KEY }));
+  // api.md 2.11: the image holds sigma's dots and lines, the glow canvas and the names; the key repeats the HTML legend below them.
+  // With a name pinned, 'pinned' and 'dimmed' replace 'more polities' on screen and in the image, so the key stays at 5.
+  const legendRows = () => [['dot dim', 'no polity', { label: 'no polity', color: '#56647e', kind: 'dot', size: 2 }],
+    ['dot', 'polities here', { label: 'polities here', color: '#8fd3ff', kind: 'dot' }],
+    ...(state.pinned
+      ? [['dot pin', 'pinned', { label: 'pinned', color: '#ffffff', kind: 'dot' }], ['dot faint', 'dimmed', { label: 'dimmed', color: '#8fd3ff', kind: 'dim' }]]
+      : [['dot big', 'more polities', { label: 'more polities', color: '#8fd3ff', kind: 'dot', size: 7 }]]),
+    ['glow', `here + ${config.subName}`, { label: 'here + ' + config.subName, color: 'rgba(143,211,255,.45)', kind: 'dot', size: 7, glow: true }],
+    ['line', 'part of', { label: 'part of', color: '#33445f', kind: 'line', size: 2 }]];
+  function paintLegend() {
+    $('legend').innerHTML = legendRows().map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
+  }
+  $('png').addEventListener('click', () => SigmaExport.downloadPng(renderer, { fileName: config.type, layers: ['#glow', '#overlay'], background: 'stage', key: legendRows().map(r => r[2]) }));
 
   const sorted = [...nodes.values()].sort(byName);
   $('names').innerHTML = sorted.map(n => `<option value="${esc(n.name)}"></option>`).join('');
@@ -340,9 +348,7 @@ async function renderTaxonomyPage(config) {
   });
 
   $('count').textContent = `${nodes.size} names`;
-  $('legend').innerHTML = [['dot dim', 'no polity'], ['dot', 'polities here'], ['dot big', 'more polities'],
-    ['glow', `here + ${config.subName}`], ['line', 'part of']]
-    .map(([cls, word]) => `<div><i class="${cls}"></i>${esc(word)}</div>`).join('');
+  paintLegend();
   say('');
 
   const asked = readUrlState().id;
