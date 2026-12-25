@@ -1,6 +1,6 @@
 # Contract: Build
 
-Owner role: `build-owner`. Last re-measured: 2026-11-05. Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
+Owner role: `build-owner`. Last re-measured: 2026-12-26. Write sets are in [`../ARCHITECTURE.md`](../ARCHITECTURE.md).
 
 ## Purpose
 
@@ -44,13 +44,14 @@ npm run make:db    # needs DuckDB
 
 Done means `npm test` passes and the `derived/` diff is reviewed.
 
-## Current state (measured 2026-11-05)
+## Current state (measured 2026-12-26)
 
 | Measure | Value (command) |
 |---|---|
-| Validator warnings | 1,773 (`npm run validate`) |
-| Warning baseline | 1,773 (`scripts/warning-baseline.json`) |
+| Validator warnings | 1,701 (`npm run validate`) |
+| Warning baseline | 1,701 (`scripts/warning-baseline.json`) |
 | DDL tables | 22 (`grep -ci '^create table' docs/model/erd.sql`) |
+| Doc path drift, a target that is counted and never fails | 7 (`npm run validate`, section 12) |
 
 ## Open questions
 

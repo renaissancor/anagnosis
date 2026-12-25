@@ -21,6 +21,8 @@
  *   9. id format; year sanity; territory lat/lon range (empty is a warning)
  *  10. Inheritance layer: checks 1-12 of docs/model/inheritance.md (12 is a warning)
  *  11. Plausibility metrics (detail in data/plausibility.md)
+ *  12. Documents and roles: every doc indexed, index links resolve, every role in
+ *      the write sets (errors); repo paths cited in docs exist (target, counted apart)
  *
  * Warnings and metrics are ratcheted in scripts/warning-baseline.json: they may
  * shrink, never grow. Refresh with: node scripts/validate.js --update-baseline
@@ -72,25 +74,31 @@ const DATE_BASIS = new Set(['', 'recorded', 'estimated', 'first_attested']);
 
 // coverage: curation-coverage findings (check 12 of inheritance.md). Reported with
 // their own count and excluded from the warning ratchet (owner, 2026-12-06).
-const report = { errors: 0, warnings: 0, coverage: 0 };
+// drift: repo paths cited in docs/ that do not exist (section 12). A target, not a
+// check: reported with its own count, never fails the run and is not ratcheted.
+const report = { errors: 0, warnings: 0, coverage: 0, drift: 0 };
 const groups = new Map(); // category → { level, items[] }
 
 function add(level, category, msg) {
   if (!groups.has(category)) groups.set(category, { level, items: [] });
   groups.get(category).items.push(msg);
-  report[level === 'error' ? 'errors' : level === 'coverage' ? 'coverage' : 'warnings']++;
+  report[level === 'error' ? 'errors' : level === 'coverage' || level === 'drift' ? level : 'warnings']++;
 }
 const err  = (cat, msg) => add('error', cat, msg);
 const warn = (cat, msg) => add('warning', cat, msg);
 const coverage = (cat, msg) => add('coverage', cat, msg);
+const drift = (cat, msg) => add('drift', cat, msg);
 
 function section(title) { console.log(`\n── ${title} ${'─'.repeat(Math.max(0, 56 - title.length))}`); }
 function flush(maxExamples = 8) {
   for (const [category, { level, items }] of groups) {
-    const mark = level === 'error' ? '✗' : level === 'coverage' ? '·' : '⚠';
+    const mark = level === 'error' ? '✗' : level === 'coverage' || level === 'drift' ? '·' : '⚠';
     console.log(`  ${mark}  ${category}: ${items.length}`);
-    items.slice(0, maxExamples).forEach(m => console.log(`       ${m}`));
-    if (items.length > maxExamples) console.log(`       … ${items.length - maxExamples} more`);
+    // Drift prints every cited path that does not exist. That includes deliberate
+    // mentions of past or proposed files, so it is a list to read, not a work order.
+    const shown = level === 'drift' ? items.length : maxExamples;
+    items.slice(0, shown).forEach(m => console.log(`       ${m}`));
+    if (items.length > shown) console.log(`       … ${items.length - shown} more`);
   }
   groups.clear();
 }
@@ -528,6 +536,37 @@ for (const f of fs.readdirSync(path.join(ROOT, '.claude', 'agents'))) {
 }
 if (!groups.size) ok('every doc indexed, every role named'); flush();
 
+// Doc path drift (target). Inline-code spans and links in docs/**/*.md outside
+// docs/brainstorm/ that name a repo path must exist (fs.existsSync, not git
+// ls-files, so the check needs no git). Repo paths are those under the
+// directories below, the tracked data/index.js and data/README.md, and the tracked
+// top-level files; other data/ paths are untracked build output and are skipped.
+// Backtick paths are read from the repo root; links relative to the doc, or from
+// the root when they start with /. Fenced blocks (indented too) and URLs are
+// skipped, and so are paths with a glob or placeholder (* < { | [ ?). A trailing
+// #anchor or :line suffix (:12, :12,40-44, :L79) is cut first.
+const REPO_PATH = /^(?:(?:csvs|panels|public|code|scripts|docs|derived|\.claude)\/|data\/(?:index\.js|README\.md)$|(?:server\.js|package\.json|package-lock\.json|README\.md|CLAUDE\.md|LICENSE|LICENSE-DATA\.md)$)/;
+for (const rel of walkDocs('')) {
+  const text = fs.readFileSync(path.join(ROOT, 'docs', rel), 'utf8').replace(/^[ \t]*```[\s\S]*?^[ \t]*```/gm, '');
+  const cited = [
+    ...[...text.matchAll(/`([^`\n]+)`/g)].map(([, t]) => [t.trim().split(/\s+/)[0], false]),
+    ...[...text.matchAll(/\]\(([^)\s]+)\)/g)].map(([, t]) => [t, true]),
+  ];
+  const seen = new Set();
+  for (const [raw, isLink] of cited) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(raw) || raw.startsWith('#')) continue;
+    const t = raw.replace(/#.*$/, '').replace(/:L?\d[\d,–L-]*$/, '').replace(/[.,;:)]+$/, '');
+    if (!t || /[*<{|[?]/.test(t)) continue;
+    const repo = !isLink ? t
+      : t.startsWith('/') ? path.posix.normalize(t.slice(1))
+      : path.posix.normalize(path.posix.join('docs', path.posix.dirname(rel), t));
+    if (!REPO_PATH.test(repo) || seen.has(repo) || fs.existsSync(path.join(ROOT, repo))) continue;
+    seen.add(repo);
+    drift('doc path drift (target)', `docs/${rel} cites missing ${repo}`);
+  }
+}
+if (!report.drift) ok('every repo path cited in docs exists'); flush();
+
 // ── Summary ───────────────────────────────────────────────────────────────────
 
 console.log('\n' + '─'.repeat(59));
@@ -536,6 +575,7 @@ console.log(`Ethnicities: ${T.ethnicity.length}  |  Languages: ${T.language.leng
 console.log(`Figures: ${T.figure.length}  |  Cities: ${T.city.length}  |  Succession edges: ${succ.length}  |  Panels: ${panels.length} (${cellCount} cells)`);
 console.log(`Sources: ${T.source.length}  |  Provenance rows: ${T.fact_source.length}`);
 console.log(`Inheritance coverage (check 12, not ratcheted): ${report.coverage} polity boundaries without a claim or terminus`);
+console.log(`Doc path drift (target, not ratcheted): ${report.drift} missing repo paths cited in docs/`);
 console.log('');
 
 // ── Warning ratchet ───────────────────────────────────────────────────────────
