@@ -1,7 +1,7 @@
 {
   "warnings": 1700,
   "metrics": {
-    "no_people_no_land_edges": 124,
+    "no_people_no_land_edges": 0,
     "gap_over_200": 241,
     "start_inversions": 0,
     "long_lived_polities": 7

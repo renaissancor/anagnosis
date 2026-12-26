@@ -511,14 +511,23 @@ for (const r of T.polity_territory) {
   if (!tenures.has(k)) tenures.set(k, []);
   tenures.get(k).push({ start: +r.start_year, end: r.end_year === '' ? Infinity : +r.end_year });
 }
+const landOf = new Map(); // polity → Set of territories it ever held
+for (const r of T.polity_territory) {
+  if (!landOf.has(r.polity_id)) landOf.set(r.polity_id, new Set());
+  landOf.get(r.polity_id).add(r.territory_id);
+}
 const sortsNoLater = (a, b) => a.start < b.start || (a.start === b.start && a.end >= b.end);
 for (const e of succ) {
   const key = `${e.from_polity_id} → ${e.to_polity_id}`;
-  // "No people" reads the two polities' ruling ethnicity, not the same_ethnicity
-  // flag, which only the ethnicity strategy sets and only with shared land.
+  // Neither people nor land, read from layer 1 as the generator tests them:
+  // "people" is the two polities' ruling ethnicity (not the same_ethnicity flag),
+  // "land" is any territory both held at any time in either lifetime (not the
+  // shared_territories column, which lists only the territory strategy's hits).
   const fromP = polityById.get(e.from_polity_id), toP = polityById.get(e.to_polity_id);
   const samePeople = !!fromP && !!toP && fromP.id_ruling_ethnicity !== '' && fromP.id_ruling_ethnicity === toP.id_ruling_ethnicity;
-  if (!samePeople && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
+  const fromLand = landOf.get(e.from_polity_id) || new Set();
+  const sameLand = [...(landOf.get(e.to_polity_id) || [])].some(t => fromLand.has(t));
+  if (!samePeople && !sameLand) plaus.no_people_no_land_edges.push(key);
   if (+e.temporal_gap_years > 200) plaus.gap_over_200.push(`${key} (gap ${e.temporal_gap_years}y)`);
   const terrs = csv.splitPipe(e.shared_territories);
   if (terrs.length) {
