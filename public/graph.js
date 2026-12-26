@@ -408,8 +408,10 @@
     const counted = claims.filter(c => P.has(c.heir_polity_id) && Number.isInteger(c.transfer_year));
     const toPx = y => renderer.graphToViewport({ x: Xc(y), y: 0 }).x;
     // A range stays inside the drawn years (the scale runs to 2030, past the present); a drag wholly outside them sets none.
-    const rawYear = px => Math.round(invXc(renderer.viewportToGraph({ x: px, y: 0 }).x));
-    const toYear = px => clamp(rawYear(px), -3000, NOW);
+    // timeYear clamps at 3000 BCE, so "before the drawn years" is read from the graph x, not the year.
+    const graphX = px => renderer.viewportToGraph({ x: px, y: 0 }).x;
+    const toYear = px => clamp(Math.round(invXc(graphX(px))), -3000, NOW);
+    const X0 = Xc(-3000), X1 = Xc(NOW);
     const binStep = () => {
       const pxPerYear = (toPx(1500) - toPx(1000)) / 500;
       for (const s of [1, 5, 10, 25, 50, 100, 250]) if (s * pxPerYear >= 9) return s;
@@ -492,22 +494,25 @@
     const xOf = e => e.clientX - svg.getBoundingClientRect().left;
     svg.addEventListener('pointerdown', e => {
       svg.setPointerCapture(e.pointerId);
-      state.drag = { x0: xOf(e), y0: rawYear(xOf(e)), moved: false };
+      state.drag = { x0: xOf(e), g0: graphX(xOf(e)), y0: toYear(xOf(e)), moved: false };
     });
+    const hoverAt = e => hoverBlock(e.target.getAttribute?.('data-claim') || null);
+    // A jump onto a block can deliver only pointerover, with no pointermove after it.
+    svg.addEventListener('pointerover', e => { if (!state.drag) hoverAt(e); });
     svg.addEventListener('pointermove', e => {
-      if (!state.drag) { hoverBlock(e.target.getAttribute?.('data-claim') || null); return; }
+      if (!state.drag) { hoverAt(e); return; }
       if (!state.drag.moved && Math.abs(xOf(e) - state.drag.x0) < 4) return;
       state.drag.moved = true;
-      const a = state.drag.y0, b = rawYear(xOf(e));
-      if (Math.min(a, b) > NOW || Math.max(a, b) < -3000) return;
-      setRange([clamp(a, -3000, NOW), clamp(b, -3000, NOW)]);
+      const g = graphX(xOf(e));
+      if (Math.min(state.drag.g0, g) > X1 || Math.max(state.drag.g0, g) < X0) return;
+      setRange([state.drag.y0, toYear(xOf(e))]);
     });
     svg.addEventListener('pointerup', () => { if (state.drag && !state.drag.moved) setRange(null); state.drag = null; });
     svg.addEventListener('pointercancel', () => { state.drag = null; });
     svg.addEventListener('pointerleave', () => { if (!state.drag) hoverBlock(null); });
     // Registered before keyboard(): Escape closes an open panel first, and clears the range only when none is open.
     addEventListener('keydown', e => { if (e.key === 'Escape' && panel.hidden && state.range) setRange(null); });
-    renderer.on('afterRender', draw);
+    renderer.on('afterRender', () => { draw(); legend(); });
     window.addEventListener('resize', draw);
     requestAnimationFrame(draw);
   }
@@ -648,19 +653,51 @@
   function header() {
     const n = pairs.size;
     $('count').innerHTML = `${drawn.length} decided claims` + (evidence !== 'none' && (evidence === 'all' || chosenId) ? ` · <span class="pn">${n.toLocaleString('en')} candidates</span>` : '');
+    legend();
+  }
+
+  /** What the dimmed marks mean, true for every one of them: the range, the chosen polity's neighbourhood, or either. */
+  function dimWord() {
+    if (state.range && around) return 'outside selection';
+    if (state.range) return `outside ${rangeWords(state.range)}`;
+    return around ? 'beyond chosen polity' : null;
+  }
+
+  /**
+   * The legend, which the PNG key repeats (`legendItems`). At most 6 items (views/README.md). "polity start year" always stays:
+   * it explains the x axis. When the dimmed item needs room, an item whose glyph is not on screen gives way first (a mode with
+   * no lit claim in view, candidates or rings with none in view); if every glyph is on screen, the ring item gives way last.
+   * Redrawn after a render only when it changed, since what is on screen moves with the camera.
+   */
+  let legendKey = '';
+  function legend() {
+    const { clientWidth: W, clientHeight: H } = $('graph');
+    const inView = id => { if (!G.hasNode(id)) return false; const a = G.getNodeAttributes(id), p = renderer.graphToViewport({ x: a.x, y: a.y }); return p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H; };
+    const segInView = c => {
+      const s = G.getNodeAttributes(c.source_id), h = G.getNodeAttributes(c.heir_polity_id), p = renderer.graphToViewport(s), q = renderer.graphToViewport(h);
+      return Math.max(p.x, q.x) >= 0 && Math.min(p.x, q.x) <= W && Math.max(p.y, q.y) >= 0 && Math.min(p.y, q.y) <= H;
+    };
     const items = [];
     const modes = new Set(drawn.map(c => c.transfer_mode));
     // The PNG key repeats these items and the header is not in the image, so each ink item says it is a decided claim (3 words at most).
-    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push([MODE[m], 'glow arrow', CLAIM_WORD[m] || 'decided claim']);
-    if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
-    if (open.size) items.push([PENCIL.near, 'ring', 'no decided claim']);
-    items.push([STAR.plain, 'dot', 'polity start year']);
-    // Under a brushed range the dimmed marks are keyed, so the image never reads them as ranked; at most 6 items, the start-year dot gives way.
-    if (state.range) { if (items.length >= 6) items.pop(); items.push([STAR.ink, 'dot dim', `outside ${rangeWords(state.range)}`]); }
-    // At most 6 legend items (views/README.md); the chosen star also carries its name in gold, so its item gives way first.
-    if (chosenId && items.length < 6) items.unshift([STAR.chosen, 'dot glow', 'chosen polity']);
-    legendItems = items;
-    $('legend').innerHTML = items.map(([c, cls, word]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(word)}</div>`).join('');
+    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push({ t: [MODE[m], 'glow arrow', CLAIM_WORD[m] || 'decided claim'], seen: drawn.some(c => c.transfer_mode === m && !dimClaim(c, false) && segInView(c)) });
+    if (pairs.size) items.push({ t: [PENCIL.near, 'thin', 'computed candidate'], seen: [...pairs.values()].some(pr => inView(pr.a) || inView(pr.b)) });
+    if (open.size) items.push({ t: [PENCIL.near, 'ring', 'no decided claim'], seen: [...open].some(inView), ring: true });
+    const start = { t: [STAR.plain, 'dot', 'polity start year'], keep: true };
+    const word = dimWord();
+    // A faded neutral arrow, unlike the start-year dot: the claims, stars and lines it keys are drawn faded.
+    const dim = word && { t: [`rgba(228,235,248,${DIM})`, 'arrow', word], keep: true };
+    let list = [...items, start, ...(dim ? [dim] : [])];
+    const drop = f => { const i = list.findIndex(f); if (i >= 0) list.splice(i, 1); };
+    while (list.length > 6 && list.some(x => !x.keep && !x.seen)) drop(x => !x.keep && !x.seen);
+    if (list.length > 6) drop(x => x.ring);
+    // The chosen star also carries its name in gold, so its item only shows when there is room.
+    if (chosenId && list.length < 6) list.unshift({ t: [STAR.chosen, 'dot glow', 'chosen polity'] });
+    const triples = list.map(x => x.t), k = JSON.stringify(triples);
+    if (k === legendKey) return;
+    legendKey = k;
+    legendItems = triples;
+    $('legend').innerHTML = triples.map(([c, cls, w]) => `<div><i class="${cls}" style="--c:${c}"></i>${esc(w)}</div>`).join('');
     dock();
   }
 
@@ -914,7 +951,7 @@
     $('zoom-out').addEventListener('click', () => renderer.getCamera().zoomOut({ duration: 300 }));
     // The image holds the stage's canvas and SVG layers, with the legend as its key (api.md 2.11).
     $('save-png').addEventListener('click', () => SigmaExport.downloadPng(renderer, {
-      fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(legendItems).map((k, i) => (legendItems[i][1].split(' ').includes('dim') ? { ...k, kind: 'dim', opacity: DIM } : k)),
+      fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(legendItems),
     }));
     $('zoom-fit').addEventListener('click', () => {
       const all = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
