@@ -99,7 +99,7 @@
       const base = mates.length ? mates.reduce((s, o) => s + pos.get(o).y, 0) / mates.length : 0;
       const own = new Set(partners(p.id));
       // The search is bounded (#122 audit: a star beside a partner can block every height). Past the bound the height
-      // with the fewest arrows over a star is taken, the nearest on a tie.
+      // with the fewest stars too close is taken, then the fewest arrows over a star, the nearest on a tie.
       let n = 0, fallback = null;
       const set = y => { pos.set(p.id, { x, y }); for (const o of mates) segs.push([pos.get(o).x, pos.get(o).y, x, y]); };
       for (const off of offsets(LANE)) {
@@ -107,8 +107,9 @@
         const y = base + off;
         const onSeg = segs.filter(s => segDist(x, y, ...s) < SEG_GAP).length;
         const crosses = mates.reduce((k, o) => { const m = pos.get(o); return k + [...pos].filter(([qid, q]) => qid !== o && segDist(q.x, q.y, x, y, m.x, m.y) < SEG_GAP).length; }, 0);
-        if (!fallback || onSeg + crosses < fallback.over) fallback = { y, over: onSeg + crosses };
-        const nearStar = [...pos.values()].some(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP);
+        const crowd = [...pos.values()].filter(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP).length, nearStar = crowd > 0;
+        // Spacing first, so a star never lands on another (#146), then the fewest arrows over a star; the nearest on a tie.
+        if (!fallback || crowd < fallback.crowd || (crowd === fallback.crowd && onSeg + crosses < fallback.over)) fallback = { y, crowd, over: onSeg + crosses };
         // Two unrelated claims on one level would read as one chain; only a claim's own parties share a level.
         const sameLevel = [...pos].some(([qid, q]) => !own.has(qid) && Math.abs(q.y - y) < LANE * 0.6 && Math.abs(q.x - x) < 600);
         if (sameLevel || nearStar || onSeg || crosses) continue;
@@ -668,36 +669,32 @@
   }
 
   /**
-   * The legend, which the PNG key repeats (`legendItems`). At most 6 items (views/README.md). "polity start year" always stays:
-   * it explains the x axis. When the dimmed item needs room, an item whose glyph is not on screen gives way first (a mode with
-   * no lit claim in view, candidates or rings with none in view); if every glyph is on screen, the ring item gives way last.
+   * The legend, which the PNG key repeats (`legendItems`): one item per glyph kind on screen, no count cap (views/README.md,
+   * owner 2026-12-26). A mode is keyed while any claim in its colour is in view, lit or dimmed; candidates and rings while
+   * one is in view; the chosen polity while its star is. "polity start year" always stays: it explains the x axis.
    * Redrawn after a render only when it changed, since what is on screen moves with the camera.
    */
   let legendKey = '';
   function legend() {
     const { clientWidth: W, clientHeight: H } = $('graph');
     const inView = id => { if (!G.hasNode(id)) return false; const a = G.getNodeAttributes(id), p = renderer.graphToViewport({ x: a.x, y: a.y }); return p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H; };
-    const segInView = c => {
-      const s = G.getNodeAttributes(c.source_id), h = G.getNodeAttributes(c.heir_polity_id), p = renderer.graphToViewport(s), q = renderer.graphToViewport(h);
+    // A line's bounding box meets the stage: a claim or candidate line can cross the view with both ends outside it.
+    const segInView = (a, b) => {
+      const p = renderer.graphToViewport(G.getNodeAttributes(a)), q = renderer.graphToViewport(G.getNodeAttributes(b));
       return Math.max(p.x, q.x) >= 0 && Math.min(p.x, q.x) <= W && Math.max(p.y, q.y) >= 0 && Math.min(p.y, q.y) <= H;
     };
-    const items = [];
-    const modes = new Set(drawn.map(c => c.transfer_mode));
+    const list = [];
+    // The chosen star also carries its name in gold.
+    if (chosenId && inView(chosenId)) list.push([STAR.chosen, 'dot glow', 'chosen polity']);
     // The PNG key repeats these items and the header is not in the image, so each ink item says it is a decided claim (3 words at most).
-    for (const m of Object.keys(MODE)) if (modes.has(m)) items.push({ t: [MODE[m], 'glow arrow', CLAIM_WORD[m] || 'decided claim'], seen: drawn.some(c => c.transfer_mode === m && !dimClaim(c, false) && segInView(c)) });
-    if (pairs.size) items.push({ t: [PENCIL.near, 'thin', 'computed candidate'], seen: [...pairs.values()].some(pr => inView(pr.a) || inView(pr.b)) });
-    if (open.size) items.push({ t: [PENCIL.near, 'ring', 'no decided claim'], seen: [...open].some(inView), ring: true });
-    const start = { t: [STAR.plain, 'dot', 'polity start year'], keep: true };
+    for (const m of Object.keys(MODE)) if (drawn.some(c => c.transfer_mode === m && segInView(c.source_id, c.heir_polity_id))) list.push([MODE[m], 'glow arrow', CLAIM_WORD[m] || 'decided claim']);
+    if ([...pairs.values()].some(pr => segInView(pr.a, pr.b))) list.push([PENCIL.near, 'thin', 'computed candidate']);
+    if ([...open].some(inView)) list.push([PENCIL.near, 'ring', 'no decided claim']);
+    list.push([STAR.plain, 'dot', 'polity start year']);
     const word = dimWord();
     // A faded neutral arrow, unlike the start-year dot: the claims, stars and lines it keys are drawn faded.
-    const dim = word && { t: [`rgba(228,235,248,${DIM})`, 'arrow', word], keep: true };
-    let list = [...items, start, ...(dim ? [dim] : [])];
-    const drop = f => { const i = list.findIndex(f); if (i >= 0) list.splice(i, 1); };
-    while (list.length > 6 && list.some(x => !x.keep && !x.seen)) drop(x => !x.keep && !x.seen);
-    if (list.length > 6) drop(x => x.ring);
-    // The chosen star also carries its name in gold, so its item only shows when there is room.
-    if (chosenId && list.length < 6) list.unshift({ t: [STAR.chosen, 'dot glow', 'chosen polity'] });
-    const triples = list.map(x => x.t), k = JSON.stringify(triples);
+    if (word) list.push([`rgba(228,235,248,${DIM})`, 'arrow', word]);
+    const triples = list, k = JSON.stringify(triples);
     if (k === legendKey) return;
     legendKey = k;
     legendItems = triples;
@@ -933,6 +930,10 @@
     if (chosenId) choice.value = P.get(chosenId).name;
     document.querySelector(`input[name="evidence"][value="${evidence}"]`).checked = true;
 
+    // place() stretches y to the stage's shape, so it must read the settled height (#146): the claim count can wrap the bar
+    // onto a second row and a late web font can reflow the footer, both after this point unless written and awaited first.
+    $('count').textContent = `${drawn.length} decided claims`;
+    if (document.fonts) await document.fonts.ready;
     build();
     stage();
     histogram();
