@@ -222,7 +222,7 @@
             {
               "label": "Principality of Moscow (Muscovy)",
               "note": "founded c.1263; end of Tatar Yoke 1480",
-              "polity": "principality_of_moscow"
+              "polity": "russian_empire"
             }
           ],
           "span": 1
@@ -259,7 +259,7 @@
             {
               "label": "Tsardom of Russia — Ivan IV (the Terrible)",
               "note": "1547; Livonian War 1558–1583",
-              "polity": "tsardom_russia"
+              "polity": "russian_empire"
             }
           ],
           "span": 1
@@ -269,7 +269,7 @@
             {
               "label": "Tsardom of Russia",
               "note": "Time of Troubles 1598–1613; Romanov dynasty 1613",
-              "polity": "tsardom_russia"
+              "polity": "russian_empire"
             }
           ],
           "span": 1
@@ -279,7 +279,7 @@
             {
               "label": "Tsardom of Russia — Kazan conquered (1552) · Astrakhan (1556)",
               "note": "",
-              "polity": "tsardom_russia"
+              "polity": "russian_empire"
             },
             {
               "label": "Don Cossack Host (expansion)"

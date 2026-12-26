@@ -160,7 +160,7 @@ Ignore the part of `naming.md` headed by the `polity__dynasty` double-underscore
 
 Ids are permanent and never reused. An id with no row has been retired.
 
-There is no registry of retired ids. They survive in `STRIP_LIST` or `SYNONYM_MAP` in `scripts/dedup_and_link.js`, and in `merge_map.md` §3 or §6. Commit `ac64f59` retired `kidarites_alchon_huns`, `hephthalite_empire`, `jin_jurchen`, `western_liao`, `mongol_il_khanate` and `italy`. Later curation retired `kidarite_kingdom`, `han_dynasty`, `goktürk_khaganate`, `yamato_period`, `nara_period`, `heian_period` and `feudal_japan`.
+There is no registry of retired ids. They survive in `STRIP_LIST` or `SYNONYM_MAP` in `scripts/dedup_and_link.js`, and in `merge_map.md` §3 or §6. Commit `ac64f59` retired `kidarites_alchon_huns`, `hephthalite_empire`, `jin_jurchen`, `western_liao`, `mongol_il_khanate` and `italy`. Later curation retired `kidarite_kingdom`, `han_dynasty`, `goktürk_khaganate`, `yamato_period`, `nara_period`, `heian_period` and `feudal_japan`. The Russian merge of 2026-12-26 retired `grand_duchy_moscow` and `tsardom_russia` into `russian_empire`, and relinked the panel id `principality_of_moscow` (never a row) to it.
 
 The non-polity migration retired these 44, listed with their homes in `merge_map.md` §6:
 
@@ -204,7 +204,7 @@ A transition creates a new polity if and only if one of these holds:
 
 **Never a split on its own:** religion, language, dynasty, ruler, territorial extent, policy. Conquest by another people splits through clause 2.
 
-**A new title or state name alone never splits a polity** (decided 2026-12-12). The option the owner chose: "No, it stays one polity. If the ruler, government and right to rule stay the same, it is one row." Chinese state names follow the same rule. `grand_duchy_moscow`, `tsardom_russia` and `russian_empire` (1547, 1721) are to merge into one row. The merge waits until the owner has seen the plan, so the three rows stay for now. Other pairs need checking, first `croatian_principality` with `croatian_kingdom` (925), `hungarian_grand_principality` with `hungary` and `kingdom_of_hungary` (1000), and `norman_county_of_apulia` with `norman_kingdom_of_sicily` (1130).
+**A new title or state name alone never splits a polity** (decided 2026-12-12). The option the owner chose: "No, it stays one polity. If the ruler, government and right to rule stay the same, it is one row." Chinese state names follow the same rule. `grand_duchy_moscow`, `tsardom_russia` and `russian_empire` (1547, 1721) are merged into one row, `russian_empire`, 1283–1917, shown as "Russia (Moscow, Tsardom, Empire)" (merge plan chosen by the owner on 2026-12-12; applied 2026-12-26). The 1547 and 1721 titles are in the row's note and on the panel labels. Other pairs need checking, first `croatian_principality` with `croatian_kingdom` (925), `hungarian_grand_principality` with `hungary` and `kingdom_of_hungary` (1000), and `norman_county_of_apulia` with `norman_kingdom_of_sicily` (1130).
 
 Christian Rome is one row because only the faith changed. `kingdom_of_france` is one row because only the dynasty changed.
 
@@ -309,7 +309,7 @@ Run `node scripts/validate.js`. `npm test` also runs `make:all` first through `p
 | No `figure` row | 360 |
 | Wikidata identity link | 288 `id` rows; 11 more cite Wikidata only on fields such as dates (193 have no Wikidata row) |
 | No panel reference | 16 (such as `zhou_dynasty`, `song_dynasty`, `ecuador`, `uruk`, `tyre`) |
-| No panel cell, `figure` or `polity_dynasty` row (the step 4 test in 2.2) | 4: `creek_confederacy`, `ecuador`, `venezuela`, `grand_duchy_moscow` |
+| No panel cell, `figure` or `polity_dynasty` row (the step 4 test in 2.2) | 3: `creek_confederacy`, `ecuador`, `venezuela` (`grand_duchy_moscow` retired 2026-12-26) |
 | Ruling ethnicity is a broad cluster, bloc or `_peoples` node | 143 |
 
 **Coverage gaps.** There are no rows for Mali, Songhai, Ghana, Kongo, Benin or Great Zimbabwe, and Southeast Asia has only a handful (`funan`, `khmer_empire`, `majapahit_empire`, `brunei_sultanate`, `sulu_sultanate`), although panels exist for those regions. Sparse coverage is expected in this project, but queries there return little or nothing.
