@@ -140,7 +140,7 @@ polity,mamluk_sultanate,id,wikidata,Q282428,
 polity,ilkhanate,id,wikidata,Q178084,
 polity,solomonic_dynasty,id,wikidata,Q207521,
 polity,yuan_dynasty,id,wikidata,Q7313,
-polity,russian_empire,id,wikidata,Q170770,source.md rule 2: Q170770 (Grand Principality of Moscow) shares the row start 1283; Q186096 (Tsardom of Russia 1547–1721) and Q34266 (Russian Empire 1721–1917) cover the rest
+polity,russian_empire,id,wikidata,Q170770,source.md rule 2: Q170770 is the item for the Moscow principality (Wikidata gives its start as c.1263; the row keeps the conventional 1283); Q186096 (Tsardom of Russia 1547–1721) and Q34266 (Russian Empire 1721–1917) cover the rest
 polity,ifat_sultanate,id,wikidata,Q157727,
 polity,majapahit_empire,id,wikidata,Q49326,
 polity,ottoman_empire,id,wikidata,Q12560,
