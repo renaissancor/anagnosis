@@ -41,7 +41,7 @@ Return in the format of your role file.
 ## Rules for every view
 
 - **Meaning first.** Claims are ink and candidates pencil, never mixed (`model/presentation.md` rules 2 and 5). No ranking the data does not hold, no arrow running backward in time, nothing the model docs do not say. Past failures are listed in [`../lab.md`](../lab.md#where-the-lab-stopped-2026-12-07).
-- **A diagram carries the meaning.** Text budget (the one home of this rule): header one line; legend at most 6 items, each a glyph and at most 3 words; no tables or paragraphs; panels as key: value lines.
+- **A diagram carries the meaning.** Text budget (the one home of this rule): header one line; legend: one item per glyph kind on screen, no count cap (owner 2026-12-26: a key that follows the if-else classes may be as long as the classes are), each a glyph and at most 3 words; no tables or paragraphs; panels as key: value lines.
 - **Look.** The owner likes the dark, glowing, free-zoom galaxy look.
 - **sigma.js** wherever the data is a network, using the vendored files in `public/shared/vendor/`. Library choices and ideas: [`../graph-libraries.md`](../graph-libraries.md).
 - **Screenshots:** the builder takes before and after screenshots with headless playwright at 1440 and 390 wide and returns their paths; the auditor compares them. Setup notes are in [`../lab.md`](../lab.md#where-the-lab-stopped-2026-12-07).
