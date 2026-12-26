@@ -13,7 +13,17 @@
 6. **Third Rome: "Keep, disputed, to 1917".** "Peter I set the idea aside, but no act renouncing it was found. The Ottoman claim also runs to its end because it was never formally dropped, so both get the same treatment. No schema change."
 7. **A state that broke away shortly before the end: "Yes, within a year".** "Counts if it left during the same collapse, within a year of the end. The 1912 claim, Republic of China from the Qing, changes from continuation to fission. 1991 stays fission."
 
-The transfer year of `russia_from_byzantine` stays 1547 as approved. The owner was told it would not move to 1497 (section 11.5, question 3); that was the supervisor's view and not a decision.
+The transfer year of `russia_from_byzantine` stays 1547 as approved. The owner was told it would not move to 1497 (section 11.5, question 3); that was the supervisor's view and not a decision. It became a decision on 2026-12-26 (decision 12 below).
+
+**Decided 2026-12-26**, as relayed to `succession-curator` by the main session. Recorded in `inheritance.md` (rules under the mode, Topology and Time; Decision log, 2026-12-26):
+
+8. **Mode, March 1917.** Claim A is `seizure`. `handover` applies only when the seat was not already taken by force (rule of 2026-12-06), and the garrison mutiny took it before the abdication. The Republic's short life is not a criterion.
+9. **"No other state in between".** The same-event limit also applies to the break-away test. German-held Poland (1916) does not count, so claim A's topology is `continuation`.
+10. **Break-away timing.** A state that left before the heir existed left the source, so it counts; one that left after the heir existed left the heir, so it does not. Mongolia 1911 counts (`roc_from_qing` stays `fission`); the Baltics count (1991 stays `fission`); Finland (December 1917), Ukraine and Transcaucasia (1918) left after the Bolshevik government existed, so claim B is `continuation`. Re-check in section 12.5: no written claim changes.
+11. **Fusion.** When two or more existing states enter one new heir by the same event, the topology is `fusion`; founders without rows count. It is step 4 of the general rule, before the one-heir `continuation`. Claim C is `fusion`.
+12. **Transfer year of an assertion.** The year the heir first formally claimed the title or legitimacy. Symbols, marriages and seals are axis acts. `russia_from_byzantine` stays 1547 by rule and the 1497 seal is a `name_symbols` act; an axis act inside the heir row but before the transfer year is allowed and described in the note.
+
+Also confirmed by the owner on 2026-12-26 (`TODO.md` 149): the merged `russian_empire` keeps ethnicity `russian`, under the "most specific historically relevant level" rule (`docs/model/polity.md:104`, `docs/model/ethnicity.md:32`). This settles the ethnicity value that step 3 below says was not put to the owner.
 
 ### To apply
 
@@ -21,8 +31,8 @@ Progress 2026-12-26 (`succession-curator`): steps 1–4 are applied. Step 1 (`bu
 
 Remaining:
 - Step 5: `curator` rows for the Russian Republic and the Russian SFSR, then claims A–C (section 12), one at a time.
-- A rule silence for the owner: the `name_symbols` act (Ivan III's seal, 1497) falls inside the merged heir row but before the 1547 transfer year. The late-act rule covers acts after the transfer, and acts up to one year before the heir begins. It does not cover this case.
-- Owner question, transfer year: 1497 or 1547? The decision log entry on the merge plan keeps 1547, but the Time rule in `inheritance.md` (the transfer year of a declared claim is the heir's earliest documented assertion) points to 1497, Ivan III's eagle seal, now inside the merged heir row. Section 11.5 question 3 was never put to the owner as a decision.
+- ~~A rule silence: the 1497 seal falls inside the heir row but before the 1547 transfer year.~~ Closed 2026-12-26 (decision 12): allowed, and described in the note.
+- ~~Owner question, transfer year: 1497 or 1547?~~ Closed 2026-12-26 (decision 12): 1547 by rule.
 - Still open: the 1589 charter's issuer is not stated. Whether a churchman's act speaks for the heir is still open (section 7, item 4).
 - (d) `translatio` is weakened: section 11.1 says the doctrine is contrasted with translatio imperii. The mechanism has no rule, so the value is unchanged.
 - TODO #60, #74 and #86 and `docs/model/polity.md` :310 are listed in step 3. They are not checked here.
@@ -37,11 +47,11 @@ Remaining:
    - `docs/migration/merge_map.md` section 3, `docs/model/polity.md` section 4 and :310; TODO #60, #74 and #86.
    - Unchanged: the 1774 recognition row, the figures, and Romanov 1613–1917, which now fits. Wikidata and the panel say Moscow began in 1263, not 1283.
 4. **Then** `make:all`, `validate`, a fresh audit and a commit.
-5. **curator:** rows for the Russian Republic (1917) and the Russian SFSR (1917–1922), then **succession-curator** drafts the three claims, which go to the owner one at a time. Still unsettled there: whether the Bolshevik government is a "state in between" for Finland and Transcaucasia.
+5. **curator:** rows for the Russian Republic (1917) and the Russian SFSR (1917–1922), then **succession-curator** writes the three claims under decisions 8–11. The Bolshevik question is settled by timing (decision 10), not by the "state in between" clause.
 
 **Other pairs that may be the same case** (to check; none decided): `silla`/`unified_silla` 668 and `croatian_principality`/`croatian_kingdom` 925 look strongest; `dominion_of_canada`/`canada` 1982, `norman_county_of_apulia`/`norman_kingdom_of_sicily` 1130 and `hungarian_grand_principality`/`kingdom_of_hungary` 1000 are medium; Yuan 1368 and Zhou -770 involve a lost or moved seat; Sardinia–Italy 1861, Great Britain–United Kingdom 1801 and Austria–Hungary 1867 look weaker.
 
-**Still open:** the three claims of 1917–1922. Sections 1–10 are the first pass as drafted; section 11 holds the live evidence and corrects them. The rules live in `docs/model/inheritance.md`.
+**Still open:** writing the three claims of 1917–1922, once their rows exist; their rule questions were decided on 2026-12-26 (decisions 8–11). Sections 1–10 are the first pass as drafted; section 11 holds the live evidence and corrects them. The rules live in `docs/model/inheritance.md`.
 
 Drafted 2026-12-12 by `succession-curator`, first pass. Rules are those of `docs/model/inheritance.md` and `docs/model/polity.md` after commit `df99689`.
 
@@ -392,22 +402,24 @@ To be asked with the merge plan, in this order:
 2. **If it stays, does the contest end in 1721 or 1917?** **Recommended: 1721**, by adding the deferred claim `end_year`. The limit is that no act of renunciation is cited.
 3. **Transfer year: 1497 or 1547?** **Recommended: 1497**, under the rule on the earliest documented assertion.
 
-## 12. Drafts for 1917–1922 (2026-12-26) — PROPOSED, none approved
+## 12. Drafts for 1917–1922 (2026-12-26) — rule questions decided 2026-12-26, claims not written
+
+Update 2026-12-26: the owner answered open questions A, B and C (decisions 8–11 at the top). The decided fields are marked below. The claims are written only after the `curator` adds the two heir rows.
 
 Drafted 2026-12-26 by `succession-curator`, one claim at a time, for the owner to decide each. **Not written to any CSV.** The two heir rows do not exist yet: the ids below are the panel ids named in section 4 (`russian_republic`, `russian_soviet_federative_socialist_republic`), and the `curator` who writes the rows picks the final ids and dates. The merged `russian_empire` (1283–1917, decision 5) is assumed as the source of claim A; its end year 1917 is the same before and after the merge.
 
 No new source was opened. Evidence tags as above: [S] snapshot, [L] live pages of section 11, [R] the 2026-12-03 sheet (case 7). [flag] needs a librarian.
 
-### 12.1 Claim A: `russian_republic_from_russian_empire`, 1917 — PROPOSED
+### 12.1 Claim A: `russian_republic_from_russian_empire`, 1917 — mode and topology decided
 
 | Field | Draft | Rule and evidence |
 |---|---|---|
 | Is it a claim | yes | The split is decided: `polity.md` clause 1 names "Romanov Empire to USSR", and the owner ordered the Republic row (decision 2) |
 | Heir, source | `russian_republic` ← `russian_empire` | The Provisional Government "replaced the Council of Ministers of Russia" [R 7.20] |
 | Transfer year | 1917 | Abdication 15 March 1917 N.S. [R 7.12]; Provisional Government formed 12 or 15 March, sources disagree [R 7.17]. Checks 5 and 7: gap 0 |
-| Mode | `seizure` | Question 1 yes. Question 2 yes: the garrison mutinied [R 7.8], the Duma committee seized the railway telegraph [R 7.15], ordered the ministers' arrest [R 7.10] and sent commissars to take over the ministries [R 7.16], all before the abdication [R 7.12]. The rule of 2026-12-06 cites "Russia 1917" as `seizure`. All six graders of the 2026-12-03 trial answered `seizure` |
+| Mode | `seizure` (**decided 2026-12-26**, decision 8) | Question 1 yes. Question 2 yes: the garrison mutinied [R 7.8], the Duma committee seized the railway telegraph [R 7.15], ordered the ministers' arrest [R 7.10] and sent commissars to take over the ministries [R 7.16], all before the abdication [R 7.12]. The rule of 2026-12-06 cites "Russia 1917" as `seizure`. All six graders of the 2026-12-03 trial answered `seizure` |
 | Against the mode | `handover` | Nicholas abdicated and Michael asked citizens "to submit to the Provisional Government, established and invested with full authority by the Duma" [R 7.12, 7.13]. The Duma was an imperial organ [R 7.1], so its committee could be read as the source's own office-holder (the Qing 1912 precedent). Against that reading: the seat was already held by the mutiny, and the rule gives `handover` only when it was not |
-| Topology | `continuation` | General rule step 4: the source ended with one new heir. Not settled by the rules as written. The break-away test (`inheritance.md` :211) has no "state in between" clause; only the same-event test does. Whether that clause also limits the break-away test is part of **open question A**: if it does, the Regency Kingdom of Poland (November 1916) does not count, since Germany and Austria held the land [S *Second Polish Republic*], and the topology is `continuation`; if it does not, Poland left within a year of the end and the topology could be `fission`. Finland, Ukraine and Transcaucasia left after the Republic existed, so they bear on claim B, not A |
+| Topology | `continuation` (**decided 2026-12-26**, decision 9) | General rule step 5 (step 4 before the fusion rule): the source ended with one new heir. The same-event limit now applies to the break-away test, so German-held Poland does not count. The first draft's reasoning follows. The break-away test (`inheritance.md` :211) has no "state in between" clause; only the same-event test does. Whether that clause also limits the break-away test is part of **open question A**: if it does, the Regency Kingdom of Poland (November 1916) does not count, since Germany and Austria held the land [S *Second Polish Republic*], and the topology is `continuation`; if it does not, Poland left within a year of the end and the topology could be `fission`. Finland, Ukraine and Transcaucasia left after the Republic existed, so they bear on claim B, not A |
 | Mechanism | `transformation` | No rule; follows `roc_from_qing` and `turkey_from_ottoman` |
 | Exclusivity, key | `shared`, none | No act by the Provisional Government claiming to be the sole government of Russia is cited. Michael's "full authority" is his act, not the heir's |
 | Axis rows | `political_legitimacy` `repudiated`, no key | The heir's act: the Republic proclaimed on 14 September 1917 [L *Russian Republic* 1389870027]. A late act counts (2026-12-12) |
@@ -417,9 +429,9 @@ No new source was opened. Evidence tags as above: [S] snapshot, [L] live pages o
 
 Row note for the curator, not a claim matter: the *Russian Republic* page covers 14 September 1917 to January 1918 and calls the name erroneous for March to September [L]. A row for 1917 that starts in March holds the Provisional Government under the later name, and its note should say so.
 
-**Open question A:** in March 1917, was the Duma committee a revolutionary force that took the seat (`seizure`), or the source's own organ obtaining an abdication (`handover`, as Qing 1912)? And does the break-away test carry the same-event test's "no other state in between" limit, so that German-held Poland (1916) does not make 1917 `fission`?
+**Open question A (answered 2026-12-26: `seizure`, and the limit applies, so `continuation`; decisions 8 and 9):** in March 1917, was the Duma committee a revolutionary force that took the seat (`seizure`), or the source's own organ obtaining an abdication (`handover`, as Qing 1912)? And does the break-away test carry the same-event test's "no other state in between" limit, so that German-held Poland (1916) does not make 1917 `fission`?
 
-### 12.2 Claim B: `russian_soviet_federative_socialist_republic_from_russian_republic`, 1917 — PROPOSED
+### 12.2 Claim B: `russian_soviet_federative_socialist_republic_from_russian_republic`, 1917 — topology decided
 
 | Field | Draft | Rule and evidence |
 |---|---|---|
@@ -427,7 +439,7 @@ Row note for the curator, not a claim matter: the *Russian Republic* page covers
 | Heir, source | `russian_soviet_federative_socialist_republic` ← `russian_republic` | The Bolsheviks "seized power from the Provisional Government" [S *Soviet Union* 1382296969] |
 | Transfer year | 1917 | October Revolution, 7 November 1917 N.S. [L *October Revolution* 1390077302]. Checks 5 and 7: gap 0 |
 | Mode | `seizure` | Question 2: the Winter Palace, the government's seat, was captured by armed force [L *October Revolution*] |
-| Topology | **`continuation` or `fission`; not decided by the rules** | The source ended. Finland declared independence on 6 December 1917 [L *Finnish Declaration of Independence* 1386015609] and Transcaucasia in April 1918 [S *Transcaucasian Democratic Federative Republic* 1372379518], both within a year, both after the Bolshevik government existed. If that government is a "state in between", only the Russian SFSR counts: `continuation`. If not, Finland and Transcaucasia count as well: `fission`. Ukraine is the same case, with dates not yet cited (E7) |
+| Topology | `continuation` (**decided 2026-12-26**, decision 10) | By the timing branch: Finland, Ukraine and Transcaucasia left after the Bolshevik government existed, so they left the heir, not the source. The first draft's reasoning follows. The source ended. Finland declared independence on 6 December 1917 [L *Finnish Declaration of Independence* 1386015609] and Transcaucasia in April 1918 [S *Transcaucasian Democratic Federative Republic* 1372379518], both within a year, both after the Bolshevik government existed. If that government is a "state in between", only the Russian SFSR counts: `continuation`. If not, Finland and Transcaucasia count as well: `fission`. Ukraine is the same case, with dates not yet cited (E7) |
 | Mechanism | `transformation` | No rule; no value names a revolution |
 | Exclusivity, key | `shared`, none | Whether the Russian SFSR declared itself the only lawful government of Russia is E5; if a librarian cites such an act, the claim becomes `exclusive` with a `title` row keyed as a sole government, as `prc_from_roc` |
 | Axis rows | none until cited | Candidates, all waiting on E5: `political_legitimacy` `repudiated` (power taken in the name of the soviets); `state_religion` `repudiated` (the 1918 decree separating church and state; depends on the Republic row's religion); `legal_tradition` and `diplomatic_personality` `repudiated` (the decrees on courts and on debts) [flag]. Section 4 gives the first two as [S] without naming the article, so they need a citation before they are drafted as rows |
@@ -435,9 +447,9 @@ Row note for the curator, not a claim matter: the *Russian Republic* page covers
 | Check 12 | covers the Republic end and the Russian SFSR start | |
 | Provenance | `wp:October_Revolution` | live 1390077302 |
 
-**Open question B:** is the Bolshevik government a "state in between" for Finland, Ukraine and Transcaucasia, so that October 1917 is `continuation` and not `fission`?
+**Open question B (answered 2026-12-26 by timing, not by the "state in between" clause: `continuation`; decision 10):** is the Bolshevik government a "state in between" for Finland, Ukraine and Transcaucasia, so that October 1917 is `continuation` and not `fission`?
 
-### 12.3 Claim C: `soviet_union_from_russian_soviet_federative_socialist_republic`, 1922 — PROPOSED
+### 12.3 Claim C: `soviet_union_from_russian_soviet_federative_socialist_republic`, 1922 — topology decided
 
 | Field | Draft | Rule and evidence |
 |---|---|---|
@@ -445,7 +457,7 @@ Row note for the curator, not a claim matter: the *Russian Republic* page covers
 | Heir, source | `soviet_union` ← `russian_soviet_federative_socialist_republic` | The Russian SFSR and other republics were merged into the Union in 1922 [S *Soviet Union*] |
 | Transfer year | 1922 | Treaty on the Creation of the USSR, December 1922 [L *Treaty on the Creation of the Union of Soviet Socialist Republics* 1388785617]. Checks 5 and 7: gap 0 |
 | Mode | `handover` | Question 2 no: no armed force against the source's government is described. Question 3: a compact between the republics |
-| Topology | `fusion` | Not covered by the general rule; decided case by case. Four founding republics signed the treaty [S *Soviet Union*]; three of them have no rows. Step 4 of the general rule, read literally, would give `continuation`, since the source row ends with one new heir |
+| Topology | `fusion` (**decided 2026-12-26**, decision 11) | Step 4 of the general rule since 2026-12-26: the source ended, and it and other existing states entered one new heir by the same event; founders without rows count. Four founding republics signed the treaty [S *Soviet Union*]; three of them have no rows. Before the fusion rule, the one-heir step would have given `continuation`; the fusion step now comes first |
 | Mechanism | `unification` | No rule |
 | Exclusivity, key | `shared`, none | No act of the Union claiming a single-holder title from this source is cited |
 | Axis rows | none | No act by the Union found. The early decrees belong to claim B |
@@ -455,7 +467,7 @@ Row note for the curator, not a claim matter: the *Russian Republic* page covers
 
 The rival reading, which the owner set aside in decision 2 but should see with this card: "Most of the governing positions of the RSFSR's supreme organs were automatically transferred to those of the USSR" [L *Russian Soviet Federative Socialist Republic* 1390670548], and Moscow stayed the capital. Under the absorption branch of split clause 2 that would make the Russian SFSR and the Union one row from 1917, and this claim would not exist. Against: the Russian SFSR lived on as a member republic [S]. E6 (whether the Russian SFSR's government became the Union's) is unanswered.
 
-**Open question C:** is 1922 a `fusion` of four founders, or, since the Russian SFSR's organs passed to the Union, a `continuation` from the Russian SFSR alone?
+**Open question C (answered 2026-12-26: `fusion`; decision 11):** is 1922 a `fusion` of four founders, or, since the Russian SFSR's organs passed to the Union, a `continuation` from the Russian SFSR alone?
 
 ### 12.4 Break-away test: recheck of the written claims
 
@@ -472,3 +484,21 @@ Derived, not decided. Only `roc_from_qing` changes (decision 7).
 | `ottoman_from_byzantine`, `ottoman_from_mamluk` | `absorption` | unchanged | The heir already existed; step 3 comes before counting |
 | `prc_from_roc` 1949 | `secession` | unchanged | The source went on |
 | `mamluk_from_abbasid`, `hre_from_byzantine`, `russia_from_byzantine` | `continuation` | unchanged | Assertions; step 1 |
+
+### 12.5 Break-away timing and fusion: recheck of the written claims (2026-12-26)
+
+Derived, not decided. Decisions 9–11 applied to every claim in `csvs/inheritance_claim.csv`. **None changes.**
+
+| Claim | Topology | Same-event limit (9) | Timing (10) | Fusion step (11) | Result |
+|---|---|---|---|---|---|
+| `roc_from_qing` 1912 | `fission` | Mongolia took land the Qing still held | Mongolia left on 1 December 1911, before the Republic existed (1912): counts | no union | unchanged |
+| `russian_federation_from_soviet_union` 1991 | `fission` | the Union held the Baltic land | the Baltic states left in 1991 [flag: September], before the Russian Federation existed: count. The other republics count in any case | no union | unchanged |
+| `turkey_from_ottoman` 1922 | `continuation` | Iraq (1921) was British-held, so it does not count | Iraq is also more than a year before the end | no union | unchanged |
+| `byzantine_from_roman` 395 | `fission` | no state broke away | — | no union | unchanged |
+| `latin_from_byzantine`, `later_byzantine_from_byzantine` 1204 | `fission` | already two heirs | Trebizond (April 1204) [flag] would only add an heir | no union | unchanged |
+| `india_from_british_raj`, `pakistan_from_british_raj` 1947 | `fission` | already two heirs | — | no union | unchanged |
+| `ottoman_from_byzantine`, `ottoman_from_mamluk` | `absorption` | — | — | the heir already existed; step 3 fires first | unchanged |
+| `prc_from_roc` 1949 | `secession` | — | — | the source went on; step 2 | unchanged |
+| `mamluk_from_abbasid`, `hre_from_byzantine`, `russia_from_byzantine` | `continuation` | — | — | assertions; step 1 | unchanged |
+
+`russia_from_byzantine` under decision 12: transfer year 1547 unchanged. The claim's note was reworded so it no longer calls 1497 an open question.
