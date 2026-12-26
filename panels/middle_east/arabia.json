@@ -297,7 +297,8 @@
             },
             {
               "label": "Tahirid Dynasty",
-              "note": "1454–1517"
+              "note": "1454–1517",
+              "polity": "tahirid_sultanate"
             }
           ],
           "span": 1

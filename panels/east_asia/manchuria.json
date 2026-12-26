@@ -70,7 +70,8 @@
           "stack": [
             {
               "label": "Gojoseon",
-              "note": "c.2333–108 BCE"
+              "note": "c.2333–108 BCE",
+              "polity": "gojoseon"
             },
             {
               "label": "Yemaek",
@@ -128,7 +129,8 @@
           "stack": [
             {
               "label": "Gojoseon",
-              "note": "→ 108 BCE"
+              "note": "→ 108 BCE",
+              "polity": "gojoseon"
             },
             {
               "label": "Han Commanderies",

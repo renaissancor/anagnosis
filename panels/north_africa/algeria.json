@@ -74,7 +74,8 @@
             },
             {
               "label": "Mauro-Roman Kingdom · Altava Kingdom",
-              "note": "c.430–708"
+              "note": "c.430–708",
+              "polity": "mauro_roman_kingdom"
             }
           ],
           "span": 1
@@ -112,7 +113,8 @@
             },
             {
               "label": "Roman Numidia (Africa Proconsularis)",
-              "note": "46 BCE–429 CE"
+              "note": "46 BCE–429 CE",
+              "polity": "roman_empire"
             },
             {
               "label": "Vandal Kingdom",

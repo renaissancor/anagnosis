@@ -81,7 +81,8 @@
         },
         {
           "label": "Native Hawaiian (Polynesian settlement c. 1000)",
-          "span": 1
+          "span": 1,
+          "ethnicity": "hawaiian"
         }
       ]
     },

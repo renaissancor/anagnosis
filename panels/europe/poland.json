@@ -412,7 +412,8 @@
             },
             {
               "label": "Congress Kingdom of Poland (Russian puppet)",
-              "note": "1815–1831"
+              "note": "1815–1831",
+              "polity": "russian_empire"
             },
             {
               "label": "Privislinsky Krai (direct Russian rule)",
@@ -455,7 +456,8 @@
           "stack": [
             {
               "label": "Regency Kingdom of Poland (German puppet — WWI)",
-              "note": "1916–1918"
+              "note": "1916–1918",
+              "polity": "german_empire"
             },
             {
               "label": "Polish independence restored",

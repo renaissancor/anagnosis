@@ -335,7 +335,8 @@
             },
             {
               "label": "Illyrian Kingdom (Austrian)",
-              "note": "1816–1849"
+              "note": "1816–1849",
+              "polity": "austrian_empire"
             },
             {
               "label": "Austria-Hungary — Duchy of Carniola (crown land)",
