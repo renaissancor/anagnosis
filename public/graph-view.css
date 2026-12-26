@@ -79,6 +79,7 @@ body.galaxy { height: 100vh; overflow: hidden; }
 .legend i.thin { height: 1px; }
 .legend i.dot { width: 8px; height: 8px; border-radius: 50%; margin: 0 9px; }
 .legend i.dot.glow { box-shadow: 0 0 8px var(--c); }
+.legend i.dot.dim { opacity: .35; } /* the dimmed marks under a brushed range; graph.js DIM */
 .legend i.ring { width: 10px; height: 10px; border-radius: 50%; margin: 0 8px; background: none; border: 1px dashed var(--c); box-sizing: border-box; }
 
 @media (max-width: 40rem) {

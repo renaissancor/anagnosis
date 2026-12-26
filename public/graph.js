@@ -35,7 +35,8 @@
   let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
   let legendItems = [];               // [colour, legend class, word] triples the legend was last drawn from; the PNG key repeats them
   let G, renderer;
-  const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null, range: null, drag: null };
+  // hoverFrom: what set hoverClaim ('edge' or 'hist'), so sigma's late leave event never clears a strip block's card.
+  const state = { hover: null, hoverClaim: null, hoverFrom: null, pairLit: null, claim: null, pair: null, range: null, drag: null };
 
   const say = text => { status.textContent = text; };
   const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -52,6 +53,9 @@
     for (const p of polities) if (alive(p)) litAlive.add(p.id);
   }
   /** A claim dimmed by the chosen polity's neighbourhood or by the brushed range; a picked claim never is. */
+  /** The range in at most 2 words, so "outside" plus it fits the key's 3: "1821–2026", "500 BCE–1200", "500–200 BCE". */
+  const rangeWords = ([a, b]) => (b < 0 ? `${-a}–${-b} BCE` : `${yearText(a)}–${yearText(b)}`);
+  const DIM = 0.35;                   // a dimmed claim's opacity, and the key's dimmed item
   const dimClaim = (c, pick) => !pick && ((around && !around.claims.has(c.id)) || (state.range && !inRange(c)));
   const becauseText = c => (c.mechanism ? humanize(c.mechanism).toLowerCase() : 'not recorded');
 
@@ -224,7 +228,7 @@
       const dim = dimClaim(c, pick);
       const path = a.curvature ? { path: 'curved', curvature: a.curvature } : { path: 'straight' };
       if (a.kind === 'claimglow') return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
-      return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
+      return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? DIM : 1, head: a.forward ? head : 'none', zIndex: 9 };
     }
     if (a.kind === 'cand') {
       const pr = pairs.get(a.pair), pick = state.pair === a.pair || state.pairLit === a.pair;
@@ -266,9 +270,14 @@
     const over = e => {
       const a = e.node ? G.getNodeAttributes(e.node) : G.getEdgeAttributes(e.edge);
       el.style.cursor = 'pointer';
-      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; renderCard(a.claim); renderer.refresh(); }
+      if (a.pid) { state.hover = a.pid; renderer.refresh(); } else if (a.claim) { state.hoverClaim = a.claim.id; state.hoverFrom = 'edge'; renderCard(a.claim); renderer.refresh(); }
     };
-    const out = () => { el.style.cursor = ''; renderCard(null); if (state.hover || state.hoverClaim) { state.hover = null; state.hoverClaim = null; renderer.refresh(); } };
+    const out = () => {
+      el.style.cursor = '';
+      const mine = state.hoverFrom !== 'hist';
+      if (mine) renderCard(null);
+      if (state.hover || (mine && state.hoverClaim)) { state.hover = null; if (mine) { state.hoverClaim = null; state.hoverFrom = null; } renderer.refresh(); }
+    };
     renderer.on('enterNode', over); renderer.on('leaveNode', out);
     renderer.on('enterEdge', over); renderer.on('leaveEdge', out);
     renderer.on('clickNode', ({ node }) => { const id = G.getNodeAttribute(node, 'pid'); choice.value = P.get(id).name; choose(id, false); });
@@ -398,8 +407,9 @@
     const svg = $('hist'), GAP = 2;
     const counted = claims.filter(c => P.has(c.heir_polity_id) && Number.isInteger(c.transfer_year));
     const toPx = y => renderer.graphToViewport({ x: Xc(y), y: 0 }).x;
-    // A range stays inside the drawn years: the scale runs to 2030, past the present.
-    const toYear = px => clamp(Math.round(invXc(renderer.viewportToGraph({ x: px, y: 0 }).x)), -3000, NOW);
+    // A range stays inside the drawn years (the scale runs to 2030, past the present); a drag wholly outside them sets none.
+    const rawYear = px => Math.round(invXc(renderer.viewportToGraph({ x: px, y: 0 }).x));
+    const toYear = px => clamp(rawYear(px), -3000, NOW);
     const binStep = () => {
       const pxPerYear = (toPx(1500) - toPx(1000)) / 500;
       for (const s of [1, 5, 10, 25, 50, 100, 250]) if (s * pxPerYear >= 9) return s;
@@ -432,7 +442,7 @@
       // Transfer-year ticks for the lit claims only, under the baseline, in the claim's colour.
       const lit = state.claim || state.hoverClaim;
       for (const c of counted) {
-        if (!(inRange(c) || c.id === lit)) continue;
+        if (!(c.id === lit || (inRange(c) && !dimClaim(c, false)))) continue;
         const px = toPx(c.transfer_year);
         if (px >= 0 && px <= W) el('line', { x1: px, x2: px, y1: base, y2: base + 7, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-width': c.id === lit ? 3 : 2 });
       }
@@ -440,7 +450,7 @@
       if (state.range) {
         const x0 = toPx(state.range[0]), x1 = toPx(state.range[1] + 1);
         el('rect', { x: x0, y: 4, width: Math.max(2, x1 - x0), height: base - 4, fill: 'rgba(228,235,248,.08)', stroke: 'rgba(228,235,248,.45)', 'stroke-width': 1 });
-        const n = counted.filter(inRange).length;
+        const n = counted.filter(c => inRange(c) && !dimClaim(c, false)).length;
         el('text', { x: 12, y: 18, 'font-size': 12, fill: '#a7b0c0', stroke: '#0a0f19', 'stroke-width': 3, 'paint-order': 'stroke' }).textContent = `${yearText(state.range[0])} – ${yearText(state.range[1])}: ${n} of ${counted.length} claims`;
       } else {
         el('text', { x: 12, y: 18, 'font-size': 12, fill: '#5d6b84' }).textContent = 'drag a year range';
@@ -460,7 +470,7 @@
         const thin = x1 - x0 - 1 < 3, w = thin ? 3 : x1 - x0 - 1, x = thin ? (x0 + x1) / 2 - 1.5 : x0 + 0.5;
         list.sort((p, q) => order.indexOf(p.transfer_mode) - order.indexOf(q.transfer_mode) || p.transfer_year - q.transfer_year || p.id.localeCompare(q.id));
         list.forEach((c, i) => {
-          const dim = state.range && !inRange(c), pick = c.id === lit;
+          const pick = c.id === lit, dim = dimClaim(c, pick);
           el('rect', { x, y: base - (i + 1) * (BLOCK + GAP), width: w, height: BLOCK, rx: 1.5, fill: MODE[c.transfer_mode] || '#fff', opacity: dim ? 0.2 : 1, stroke: pick ? '#ffffff' : 'none', 'stroke-width': 1.5, 'data-claim': c.id });
         });
       }
@@ -470,24 +480,27 @@
       state.range = r ? [Math.min(r[0], r[1]), Math.max(r[0], r[1])] : null;
       relight();
       renderer.refresh();
+      header();
     }
     /** A block under the pointer shows its claim's card in the panel, as a claim arrow does. */
     function hoverBlock(id) {
-      if (state.hoverClaim === id) return;
-      state.hoverClaim = id;
+      if (id ? state.hoverClaim === id && state.hoverFrom === 'hist' : state.hoverFrom !== 'hist') return;
+      state.hoverClaim = id; state.hoverFrom = id ? 'hist' : null;
       renderCard(id ? claimsById.get(id) : null);
       renderer.refresh();
     }
     const xOf = e => e.clientX - svg.getBoundingClientRect().left;
     svg.addEventListener('pointerdown', e => {
       svg.setPointerCapture(e.pointerId);
-      state.drag = { x0: xOf(e), y0: toYear(xOf(e)), moved: false };
+      state.drag = { x0: xOf(e), y0: rawYear(xOf(e)), moved: false };
     });
     svg.addEventListener('pointermove', e => {
       if (!state.drag) { hoverBlock(e.target.getAttribute?.('data-claim') || null); return; }
       if (!state.drag.moved && Math.abs(xOf(e) - state.drag.x0) < 4) return;
       state.drag.moved = true;
-      setRange([state.drag.y0, toYear(xOf(e))]);
+      const a = state.drag.y0, b = rawYear(xOf(e));
+      if (Math.min(a, b) > NOW || Math.max(a, b) < -3000) return;
+      setRange([clamp(a, -3000, NOW), clamp(b, -3000, NOW)]);
     });
     svg.addEventListener('pointerup', () => { if (state.drag && !state.drag.moved) setRange(null); state.drag = null; });
     svg.addEventListener('pointercancel', () => { state.drag = null; });
@@ -642,6 +655,8 @@
     if (n) items.push([PENCIL.near, 'thin', 'computed candidate']);
     if (open.size) items.push([PENCIL.near, 'ring', 'no decided claim']);
     items.push([STAR.plain, 'dot', 'polity start year']);
+    // Under a brushed range the dimmed marks are keyed, so the image never reads them as ranked; at most 6 items, the start-year dot gives way.
+    if (state.range) { if (items.length >= 6) items.pop(); items.push([STAR.ink, 'dot dim', `outside ${rangeWords(state.range)}`]); }
     // At most 6 legend items (views/README.md); the chosen star also carries its name in gold, so its item gives way first.
     if (chosenId && items.length < 6) items.unshift([STAR.chosen, 'dot glow', 'chosen polity']);
     legendItems = items;
@@ -899,7 +914,7 @@
     $('zoom-out').addEventListener('click', () => renderer.getCamera().zoomOut({ duration: 300 }));
     // The image holds the stage's canvas and SVG layers, with the legend as its key (api.md 2.11).
     $('save-png').addEventListener('click', () => SigmaExport.downloadPng(renderer, {
-      fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(legendItems),
+      fileName: 'succession-graph', layers: ['#grid', '#overlay', '#axis'], background: 'stage', key: SigmaExport.keyFrom(legendItems).map((k, i) => (legendItems[i][1].split(' ').includes('dim') ? { ...k, kind: 'dim', opacity: DIM } : k)),
     }));
     $('zoom-fit').addEventListener('click', () => {
       const all = { x: 0.5, y: 0.5, ratio: 1, angle: 0 };
