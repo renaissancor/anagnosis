@@ -7,7 +7,7 @@
 3. **Same event.** "A state counts if it took land the source still controlled when it ended, with no other state in between."
 4. **1991.** The claim is approved as drafted and written as `russian_federation_from_soviet_union`.
 
-**Decided later on 2026-12-12**, in a second question dialog. Decision log entries for all three were written in `inheritance.md` on 2026-12-26, with the break-away test, and `roc_from_qing` was changed to `fission` the same day. The merge and the Third Rome change are **not yet applied** to the CSVs, `graph.md` or `polity.md`; see the progress note under To apply. The options chosen, as worded:
+**Decided later on 2026-12-12**, in a second question dialog. Decision log entries for all three were written in `inheritance.md` on 2026-12-26, with the break-away test, and `roc_from_qing` was changed to `fission` the same day. The merge and the Third Rome change were applied on 2026-12-26 (commits `d61d063` and `761022a`); see the progress note under To apply. The options chosen, as worded:
 
 5. **Merge plan: "Merge as planned".** One row replaces `grand_duchy_moscow`, `tsardom_russia` and `russian_empire`: id `russian_empire`, 1283–1917, name shown "Russia (Moscow, Tsardom, Empire)". "The titles of 1547 and 1721 are kept in the row's note and on the history panels. A table of dated names can come with the Chinese pilot." Links to the two retired ids stop working. The validator check that compares start years, not landholding years, is fixed as part of it; its limit is not raised. The owner was shown Ivan's "new dimension of power" (1547) and the succession decree of 1722 first.
 6. **Third Rome: "Keep, disputed, to 1917".** "Peter I set the idea aside, but no act renouncing it was found. The Ottoman claim also runs to its end because it was never formally dropped, so both get the same treatment. No schema change."
@@ -22,7 +22,9 @@ Progress 2026-12-26 (`succession-curator`): steps 1–4 are applied. Step 1 (`bu
 Remaining:
 - Step 5: `curator` rows for the Russian Republic and the Russian SFSR, then claims A–C (section 12), one at a time.
 - A rule silence for the owner: the `name_symbols` act (Ivan III's seal, 1497) falls inside the merged heir row but before the 1547 transfer year. The late-act rule covers acts after the transfer, and acts up to one year before the heir begins. It does not cover this case.
-- Still open from section 11.5: question 3 (1497) was not put as a decision. The 1589 charter's issuer is not stated. Whether a churchman's act speaks for the heir is still open (section 7, item 4).
+- Owner question, transfer year: 1497 or 1547? The decision log entry on the merge plan keeps 1547, but the Time rule in `inheritance.md` (the transfer year of a declared claim is the heir's earliest documented assertion) points to 1497, Ivan III's eagle seal, now inside the merged heir row. Section 11.5 question 3 was never put to the owner as a decision.
+- Still open: the 1589 charter's issuer is not stated. Whether a churchman's act speaks for the heir is still open (section 7, item 4).
+- (d) `translatio` is weakened: section 11.1 says the doctrine is contrasted with translatio imperii. The mechanism has no rule, so the value is unchanged.
 - TODO #60, #74 and #86 and `docs/model/polity.md` :310 are listed in step 3. They are not checked here.
 
 1. **build-owner:** `start_inversions` in `scripts/validate.js` compares whole-row start years, while the generator orders territory pairs by tenure. In a scratch merge it rose from 24 to 36. Compare tenure with tenure, show that a reversed edge is still caught, then reset the baseline. Add `grand_duchy_moscow`, `tsardom_russia` and `principality_of_moscow` → `russian_empire` to the synonym maps in `scripts/dedup_and_link.js` and `scripts/normalize_labels.js` (model: commit `ac64f59`). Do not run those scripts.
