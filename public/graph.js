@@ -82,6 +82,13 @@
     const t = len ? clamp(((px - ax) * dx + (py - ay) * dy) / len, 0, 1) : 0;
     return Math.hypot(px - ax - t * dx, py - ay - t * dy);
   }
+  /** Segment pq crosses segment s strictly inside both (a shared end, as at a common partner, is not a crossing). */
+  function cutsAcross(px, py, qx, qy, [ax, ay, bx, by]) {
+    const side = (x0, y0, x1, y1, x, y) => Math.sign((x1 - x0) * (y - y0) - (y1 - y0) * (x - x0));
+    return side(px, py, qx, qy, ax, ay) * side(px, py, qx, qy, bx, by) < 0 && side(ax, ay, bx, by, px, py) * side(ax, ay, bx, by, qx, qy) < 0;
+  }
+  /** Lexicographic: the first place where two scores differ decides. */
+  const better = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
   const offsets = function* (step) { yield 0; for (let k = 1; ; k++) { yield k * step; yield -k * step; } };
 
   /**
@@ -98,8 +105,10 @@
       const x = Xc(p.start), mates = partners(p.id).filter(o => pos.has(o));
       const base = mates.length ? mates.reduce((s, o) => s + pos.get(o).y, 0) / mates.length : 0;
       const own = new Set(partners(p.id));
-      // The search is bounded (#122 audit: a star beside a partner can block every height). Past the bound the height
-      // with the fewest stars too close is taken, then the fewest arrows over a star, the nearest on a tie.
+      // The search is bounded (#122 audit: a star beside a partner can block every height; e.g. a partner sandwiched in a
+      // column of stars at nearly its own x). Past the bound the height is ranked, in order (#146): fewest ink arrows over
+      // a star, never traded for spacing; fewest stars touching (within half the claim gap, the dust's own rule); fewest
+      // arrows crossing an arrow; nearest. Offsets come nearest first, so a strict "better" keeps the nearest on a tie.
       let n = 0, fallback = null;
       const set = y => { pos.set(p.id, { x, y }); for (const o of mates) segs.push([pos.get(o).x, pos.get(o).y, x, y]); };
       for (const off of offsets(LANE)) {
@@ -107,9 +116,10 @@
         const y = base + off;
         const onSeg = segs.filter(s => segDist(x, y, ...s) < SEG_GAP).length;
         const crosses = mates.reduce((k, o) => { const m = pos.get(o); return k + [...pos].filter(([qid, q]) => qid !== o && segDist(q.x, q.y, x, y, m.x, m.y) < SEG_GAP).length; }, 0);
-        const crowd = [...pos.values()].filter(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP).length, nearStar = crowd > 0;
-        // Spacing first, so a star never lands on another (#146), then the fewest arrows over a star; the nearest on a tie.
-        if (!fallback || crowd < fallback.crowd || (crowd === fallback.crowd && onSeg + crosses < fallback.over)) fallback = { y, crowd, over: onSeg + crosses };
+        const nearStar = [...pos.values()].some(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP);
+        const score = [onSeg + crosses, [...pos.values()].filter(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP * 0.5).length,
+          mates.reduce((k, o) => { const m = pos.get(o); return k + segs.filter(s => cutsAcross(m.x, m.y, x, y, s)).length; }, 0)];
+        if (!fallback || better(score, fallback.score)) fallback = { y, score };
         // Two unrelated claims on one level would read as one chain; only a claim's own parties share a level.
         const sameLevel = [...pos].some(([qid, q]) => !own.has(qid) && Math.abs(q.y - y) < LANE * 0.6 && Math.abs(q.x - x) < 600);
         if (sameLevel || nearStar || onSeg || crosses) continue;
