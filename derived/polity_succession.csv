@@ -2488,186 +2488,84 @@ afsharid_dynasty,Afsharid Dynasty,mahabad_republic,Mahabad Republic,contraction,
 chola_empire,Chola Empire,pandya_dynasty,Pandya Dynasty,same,kin,,0,1,1,1,-1579
 chera_dynasty,Chera Dynasty,chola_empire,Chola Empire,same,kin,,0,1,1,1,-1402
 chera_dynasty,Chera Dynasty,pandya_dynasty,Pandya Dynasty,same,kin,,0,1,1,1,-1402
-papal_states,Papal States,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,-904
-papal_states,Papal States,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,-870
-holy_roman_empire,Holy Roman Empire,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,-840
-holy_roman_empire,Holy Roman Empire,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,-806
 al_andalus,Al-Andalus,abbasid_caliphate,Abbasid Caliphate,displacement,kin,,0,0,1,0,-742
-al_andalus,Al-Andalus,muhallabid_governors,Muhallabid governors,displacement,kin,,0,0,1,0,-721
-al_andalus,Al-Andalus,rustamid_dynasty,Rustamid Dynasty,displacement,kin,,0,0,1,0,-716
-al_andalus,Al-Andalus,idrisid_dynasty,Idrisid Dynasty,displacement,kin,,0,0,1,0,-704
 kingdom_of_france,Kingdom of France,kingdom_of_jerusalem,Kingdom of Jerusalem,displacement,kin,,0,0,1,0,-693
-al_andalus,Al-Andalus,aghlabid_dynasty,Aghlabid Dynasty,displacement,kin,,0,0,1,0,-692
-al_andalus,Al-Andalus,ziyadid_dynasty,Ziyadid Dynasty,displacement,kin,,0,0,1,0,-673
-al_andalus,Al-Andalus,tahirid_dynasty,Tahirid dynasty,displacement,kin,,0,0,1,0,-671
 byzantine_empire,Byzantine Empire,byzantine_sardinia,Byzantine Sardinia,displacement,kin,,0,0,1,0,-670
 byzantine_empire,Byzantine Empire,byzantine_sicilian_theme,Byzantine Sicilian Theme,displacement,kin,,0,0,1,0,-669
-al_andalus,Al-Andalus,dulafid_dynasty,Dulafid Dynasty,displacement,kin,,0,0,1,0,-652
-al_andalus,Al-Andalus,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-624
 byzantine_empire,Byzantine Empire,byzantine_exarchate_of_ravenna,Byzantine Exarchate of Ravenna,displacement,kin,,0,0,1,0,-620
-al_andalus,Al-Andalus,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,-603
-al_andalus,Al-Andalus,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-602
-kamarupa_kingdom,Kamarupa Kingdom,chalukya_dynasty,Chalukya Dynasty (Badami),displacement,kin,,0,0,1,0,-597
 kingdom_of_france,Kingdom of France,latin_empire,Latin Empire,displacement,kin,,0,0,1,0,-588
 al_andalus,Al-Andalus,fatimid_caliphate,Fatimid Caliphate,displacement,kin,,0,0,1,0,-583
-kingdom_of_poland,Kingdom of Poland,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,-569
-al_andalus,Al-Andalus,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,-557
 ottoman_empire,Ottoman Empire,kara_koyunlu,Kara Koyunlu (Black Sheep Turkmen),contraction,kin,,0,1,0,0,-548
 kingdom_of_france,Kingdom of France,angevin_kingdom_of_naples,Angevin Kingdom of Naples,displacement,kin,,0,0,1,0,-526
-al_andalus,Al-Andalus,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,-520
-kingdom_of_poland,Kingdom of Poland,norman_county_of_apulia,Norman County of Apulia and Calabria,displacement,kin,,0,0,1,0,-510
 tyre,Tyre,carthage,Carthage (Phoenician City-State),displacement,kin,,0,0,1,0,-482
-kingdom_of_hungary,Kingdom of Hungary,norman_county_of_apulia,Norman County of Apulia and Calabria,displacement,kin,,0,0,1,0,-467
-al_andalus,Al-Andalus,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,-445
-kingdom_of_poland,Kingdom of Poland,norman_kingdom_of_sicily,Norman Kingdom of Sicily,displacement,kin,,0,0,1,0,-439
 khanate_of_khiva,Khanate of Khiva,yarkand_khanate,Yarkand Khanate,displacement,kin,,0,0,1,0,-406
 carthage,Carthage (Phoenician City-State),carthaginian_sardinia,Carthaginian Sardinia,displacement,kin,,0,0,1,0,-404
 carthage,Carthage (Phoenician City-State),carthaginian_western_sicily,Carthaginian Western Sicily,displacement,kin,,0,0,1,0,-404
-kingdom_of_hungary,Kingdom of Hungary,norman_kingdom_of_sicily,Norman Kingdom of Sicily,displacement,kin,,0,0,1,0,-396
-kamarupa_kingdom,Kamarupa Kingdom,rashtrakuta_dynasty,Rashtrakuta Dynasty,displacement,kin,,0,0,1,0,-387
 spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),spanish_florida,Spanish Florida,displacement,kin,,0,0,1,0,-385
-kingdom_of_poland,Kingdom of Poland,hohenstaufen,Hohenstaufen Imperial Italy,displacement,kin,,0,0,1,0,-375
-kingdom_of_poland,Kingdom of Poland,hohenstaufen_sicily,Hohenstaufen Kingdom of Sicily,displacement,kin,,0,0,1,0,-375
-al_andalus,Al-Andalus,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,-365
-al_andalus,Al-Andalus,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,-365
 spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),spanish_duchy_of_milan,Spanish Duchy of Milan,displacement,kin,,0,0,1,0,-363
 spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),viceroyalty_of_peru,Viceroyalty of Peru,displacement,kin,,0,0,1,0,-356
 carolingian_empire,Frankish Kingdom / Carolingian Empire,ostrogothic_kingdom,Ostrogothic Kingdom of Italy,contraction,kin,,0,1,1,1,-350
-al_andalus,Al-Andalus,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,-344
-kingdom_of_hungary,Kingdom of Hungary,hohenstaufen,Hohenstaufen Imperial Italy,displacement,kin,,0,0,1,0,-332
-kingdom_of_hungary,Kingdom of Hungary,hohenstaufen_sicily,Hohenstaufen Kingdom of Sicily,displacement,kin,,0,0,1,0,-332
-hafsid_dynasty,Hafsid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,-324
-al_andalus,Al-Andalus,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,-321
 crimean_khanate,Crimean Khanate,kazakh_khanate,Kazakh Khanate,displacement,kin,,0,0,1,0,-318
 british_caribbean,British Caribbean,rupert_land,Rupert's Land (Hudson's Bay Company),displacement,kin,,0,0,1,0,-292
 kamarupa_kingdom,Kamarupa Kingdom,yadava_dynasty,Yadava Dynasty (Devagiri),displacement,kin,,0,0,1,0,-290
-hafsid_dynasty,Hafsid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,-289
-hormuz_kingdom,Hormuz Kingdom,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,-287
 khazar_khaganate,Khazar Khaganate,second_turkic_khaganate,Second Türkic Khaganate,displacement,kin,,0,0,1,0,-287
 new_spain,Viceroyalty of New Spain,spanish_duchy_of_milan,Spanish Duchy of Milan,displacement,kin,,0,0,1,0,-286
 spanish_florida,Spanish Florida,spanish_duchy_of_milan,Spanish Duchy of Milan,displacement,kin,,0,0,1,0,-286
-darfur_sultanate,Darfur Sultanate,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,-285
-pratihara_dynasty,Pratihara Dynasty,rashtrakuta_dynasty,Rashtrakuta Dynasty,displacement,kin,,0,0,1,0,-283
 visigothic_kingdom,Visigothic Kingdom,vandal_kingdom,Vandal Kingdom of North Africa,displacement,kin,,0,0,1,0,-282
-delhi_sultanate,Delhi Sultanate,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,-281
-visigothic_kingdom,Visigothic Kingdom,mauro_roman_kingdom,Mauro-Roman Kingdom,displacement,kin,,0,0,1,0,-281
 new_spain,Viceroyalty of New Spain,viceroyalty_of_peru,Viceroyalty of Peru,displacement,kin,,0,0,1,0,-279
 spanish_florida,Spanish Florida,viceroyalty_of_peru,Viceroyalty of Peru,displacement,kin,,0,0,1,0,-279
-hoysala_dynasty,Hoysala Empire,sena_dynasty,Sena Dynasty,displacement,kin,,0,0,1,0,-276
 carolingian_empire,Frankish Kingdom / Carolingian Empire,lombard_kingdom,Kingdom of the Lombards,contraction,kin,,0,1,1,1,-275
 carolingian_empire,Frankish Kingdom / Carolingian Empire,lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,contraction,kin,,0,1,1,1,-273
 carolingian_empire,Frankish Kingdom / Carolingian Empire,lombard_duchy_of_benevento,Lombard Duchy of Benevento,contraction,kin,,0,1,1,1,-272
-funj_sultanate,Funj Sultanate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,-272
 khanate_of_bukhara,Khanate of Bukhara,yarkand_khanate,Yarkand Khanate,displacement,kin,,0,0,1,0,-271
-delhi_sultanate,Delhi Sultanate,ilkhanate,Ilkhanate,displacement,kin,,0,0,1,0,-270
 khazar_khaganate,Khazar Khaganate,turgesh_khaganate,Turgesh Khaganate,displacement,kin,,0,0,1,0,-270
-hoysala_dynasty,Hoysala Empire,gajapati_dynasty,Gajapati Dynasty (Odisha),displacement,kin,,0,0,1,0,-268
 russian_empire,"Russia (Moscow, Tsardom, Empire)",cossack_hetmanate,Cossack Hetmanate,contraction,kin,,0,0,0,1,-268
-al_andalus,Al-Andalus,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,-263
 kingdom_of_france,Kingdom of France,new_france,New France,displacement,kin,,0,0,1,0,-258
-trebizond_empire,Empire of Trebizond,despotate_of_epirus,Despotate of Epirus,displacement,kin,,0,0,1,0,-256
 british_caribbean,British Caribbean,kingdom_of_great_britain,Kingdom of Great Britain,displacement,kin,,0,0,1,0,-255
 later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),trebizond_empire,Empire of Trebizond,contraction,kin,,0,1,1,1,-249
-al_andalus,Al-Andalus,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,-248
 later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),despotate_of_epirus,Despotate of Epirus,contraction,kin,,0,0,1,1,-248
 yadava_dynasty,Yadava Dynasty (Devagiri),sena_dynasty,Sena Dynasty,displacement,kin,,0,0,1,0,-247
-al_andalus,Al-Andalus,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,-242
 byzantine_empire,Byzantine Empire,byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,displacement,kin,,0,0,1,0,-239
 yadava_dynasty,Yadava Dynasty (Devagiri),gajapati_dynasty,Gajapati Dynasty (Odisha),displacement,kin,,0,0,1,0,-239
 visigothic_kingdom,Visigothic Kingdom,odoacer_kingdom,Kingdom of Odoacer,displacement,kin,,0,0,1,0,-235
-mamluk_sultanate,Mamluk Sultanate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,-232
-mauro_roman_kingdom,Mauro-Roman Kingdom,odoacer_kingdom,Kingdom of Odoacer,displacement,kin,,0,0,1,0,-232
-tuscan_march,March of Tuscany,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,-231
-hormuz_kingdom,Hormuz Kingdom,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,-230
-hormuz_kingdom,Hormuz Kingdom,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,-228
-hafsid_dynasty,Hafsid Dynasty,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,-227
-delhi_sultanate,Delhi Sultanate,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,-226
 visigothic_kingdom,Visigothic Kingdom,carolingian_empire,Frankish Kingdom / Carolingian Empire,displacement,kin,,0,0,1,0,-225
-mauro_roman_kingdom,Mauro-Roman Kingdom,carolingian_empire,Frankish Kingdom / Carolingian Empire,displacement,kin,,0,0,1,0,-222
 tyre,Tyre,carthaginian_sardinia,Carthaginian Sardinia,displacement,kin,,0,0,1,0,-218
 tyre,Tyre,carthaginian_western_sicily,Carthaginian Western Sicily,displacement,kin,,0,0,1,0,-218
 visigothic_kingdom,Visigothic Kingdom,ostrogothic_kingdom,Ostrogothic Kingdom of Italy,displacement,kin,,0,0,1,0,-218
-hormuz_kingdom,Hormuz Kingdom,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,-215
-marinid_dynasty,Marinid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,-215
-mauro_roman_kingdom,Mauro-Roman Kingdom,ostrogothic_kingdom,Ostrogothic Kingdom of Italy,displacement,kin,,0,0,1,0,-215
-safavid_empire,Safavid Empire,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,-210
-al_andalus,Al-Andalus,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,-207
 british_caribbean,British Caribbean,company_rule_in_india,Company Rule in India (East India Company),displacement,kin,,0,0,1,0,-205
-karkiya_dynasty,Kar-Kiya Dynasty,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,-200
-karkiya_dynasty,Kar-Kiya Dynasty,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,-198
-hyderabad_state,Nizam of Hyderabad,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,-197
-tuscan_march,March of Tuscany,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,-197
-ziyadid_dynasty,Ziyadid Dynasty,tahirid_dynasty,Tahirid dynasty,displacement,kin,,0,0,1,0,-197
-safavid_empire,Safavid Empire,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,-196
-north_yuan,North Yuan,crimean_khanate,Crimean Khanate,displacement,kin,,0,0,1,0,-194
-delhi_sultanate,Delhi Sultanate,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,-191
-delhi_sultanate,Delhi Sultanate,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,-191
 delhi_sultanate,Delhi Sultanate,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,-191
-funj_sultanate,Funj Sultanate,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,-190
 british_caribbean,British Caribbean,united_states,United States of America,displacement,kin,,0,0,1,0,-186
 pratihara_dynasty,Pratihara Dynasty,yadava_dynasty,Yadava Dynasty (Devagiri),displacement,kin,,0,0,1,0,-186
-first_bulgarian_empire,First Bulgarian Empire,great_moravia,Great Moravia,displacement,kin,,0,0,1,0,-185
-karkiya_dynasty,Kar-Kiya Dynasty,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,-185
-russian_empire,"Russia (Moscow, Tsardom, Empire)",russian_alaska,Russian America,displacement,kin,,0,0,1,0,-184
-marinid_dynasty,Marinid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,-180
 vakataka_dynasty,Vakataka Dynasty,gupta_empire,Gupta Empire,displacement,kin,,0,0,1,0,-180
-ghaznavid_empire,Ghaznavid Empire,kakuyid_dynasty,Kakuyid Dynasty,displacement,kin,,0,0,1,0,-178
 ziyadid_dynasty,Ziyadid Dynasty,dulafid_dynasty,Dulafid Dynasty,displacement,kin,,0,0,1,0,-178
-avar_khaganate,Avar Khaganate,xueyantuo,Xueyantuo,displacement,kin,,0,0,1,0,-176
 seljuk_rum,Sultanate of Rum,eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),displacement,kin,,0,0,1,0,-171
 mamluk_sultanate,Mamluk Sultanate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,-170
-north_yuan,North Yuan,kazakh_khanate,Kazakh Khanate,displacement,kin,,0,0,1,0,-170
 kingdom_of_epirus,Kingdom of Epirus,macedonian_empire,Macedonian Empire (Alexander),displacement,kin,,0,0,1,0,-169
 macedonian_kingdom,Macedonian Kingdom,macedonian_empire,Macedonian Empire (Alexander),displacement,kin,,0,0,1,0,-168
-kamarupa_kingdom,Kamarupa Kingdom,western_chalukya,Western Chalukya Empire,displacement,kin,,0,0,1,0,-167
 northern_song,Northern Song Dynasty,song_dynasty,Song Dynasty,same,kin,,0,1,1,1,-167
 spanish_duchy_of_milan,Spanish Duchy of Milan,viceroyalty_of_peru,Viceroyalty of Peru,displacement,kin,,0,0,1,0,-164
 rupert_land,Rupert's Land (Hudson's Bay Company),kingdom_of_great_britain,Kingdom of Great Britain,displacement,kin,,0,0,1,0,-163
 british_caribbean,British Caribbean,united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,-161
-hafsid_dynasty,Hafsid Dynasty,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,-159
-seljuk_rum,Sultanate of Rum,ghorid_dynasty,Ghorid Sultanate,displacement,kin,,0,0,1,0,-159
 seljuk_rum,Sultanate of Rum,salgurid_dynasty,Salgurid Dynasty,displacement,kin,,0,0,1,0,-159
 kingdom_of_france,Kingdom of France,french_caribbean,French Caribbean,displacement,kin,,0,0,1,0,-157
-delhi_sultanate,Delhi Sultanate,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,-156
 delhi_sultanate,Delhi Sultanate,timurid_empire,Timurid Empire,displacement,kin,,0,0,1,0,-156
-idrisid_dynasty,Idrisid Dynasty,ziyadid_dynasty,Ziyadid Dynasty,displacement,kin,,0,0,1,0,-155
 malwa_sultanate,Malwa Sultanate,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,-155
-avar_khaganate,Avar Khaganate,khazar_khaganate,Khazar Khaganate,displacement,kin,,0,0,1,0,-154
-idrisid_dynasty,Idrisid Dynasty,tahirid_dynasty,Tahirid dynasty,displacement,kin,,0,0,1,0,-153
 thirteen_colonies,Thirteen Colonies,british_caribbean,British Caribbean,displacement,kin,,0,0,1,0,-152
-chalukya_dynasty,Chalukya Dynasty (Badami),harsha_empire,Harsha Empire,displacement,kin,,0,0,1,0,-151
 vakataka_dynasty,Vakataka Dynasty,kamarupa_kingdom,Kamarupa Kingdom,displacement,kin,,0,0,1,0,-150
-ziyadid_dynasty,Ziyadid Dynasty,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-150
 kingdom_of_egypt,Kingdom of Egypt,muhammad_ali_dynasty,Muhammad Ali dynasty,expansion,kin,,0,1,1,1,-147
-al_andalus,Al-Andalus,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,-145
 visigothic_kingdom,Visigothic Kingdom,lombard_kingdom,Kingdom of the Lombards,displacement,kin,,0,0,1,0,-143
-almohad_caliphate,Almohad Caliphate,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,-142
-almohad_caliphate,Almohad Caliphate,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,-142
 visigothic_kingdom,Visigothic Kingdom,lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,displacement,kin,,0,0,1,0,-141
-mauro_roman_kingdom,Mauro-Roman Kingdom,lombard_kingdom,Kingdom of the Lombards,displacement,kin,,0,0,1,0,-140
 visigothic_kingdom,Visigothic Kingdom,lombard_duchy_of_benevento,Lombard Duchy of Benevento,displacement,kin,,0,0,1,0,-140
-mauro_roman_kingdom,Mauro-Roman Kingdom,lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,displacement,kin,,0,0,1,0,-138
 abbasid_caliphate,Abbasid Caliphate,almohad_caliphate,Almohad Caliphate,contraction,kin,,0,0,1,0,-137
 kingdom_of_jerusalem,Kingdom of Jerusalem,angevin_empire,Angevin Empire,displacement,kin,,0,0,1,0,-137
-mauro_roman_kingdom,Mauro-Roman Kingdom,lombard_duchy_of_benevento,Lombard Duchy of Benevento,displacement,kin,,0,0,1,0,-137
 timurid_empire,Timurid Empire,karkiya_dynasty,Kar-Kiya Dynasty,contraction,kin,,0,0,1,0,-137
-first_bulgarian_empire,First Bulgarian Empire,kievan_rus,Kievan Rus,displacement,kin,,0,0,1,0,-136
-ziyarid_dynasty,Ziyarid Dynasty,rawwadid_dynasty,Rawwadid Dynasty,displacement,kin,,0,0,1,0,-135
-idrisid_dynasty,Idrisid Dynasty,dulafid_dynasty,Dulafid Dynasty,displacement,kin,,0,0,1,0,-134
-kamarupa_kingdom,Kamarupa Kingdom,hoysala_dynasty,Hoysala Empire,displacement,kin,,0,0,1,0,-134
 ziyadid_dynasty,Ziyadid Dynasty,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,-129
 new_france,New France,french_caribbean,French Caribbean,displacement,kin,,0,0,1,0,-128
-teutonic_order,Teutonic Order (Monastic State),kalmar_union,Kalmar Union,displacement,kin,,0,0,1,0,-128
 ziyadid_dynasty,Ziyadid Dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-128
 aragonese_kingdom_of_sicily,Aragonese Kingdom of Sicily,kingdom_of_naples,Kingdom of Naples,same,kin,,0,0,0,1,-127
 aragonese_kingdom_of_sicily,Aragonese Kingdom of Sicily,kingdom_of_sicily,Kingdom of Sicily,same,kin,,0,0,0,1,-127
 british_caribbean,British Caribbean,texas_republic,Republic of Texas,displacement,kin,,0,0,1,0,-126
-fatimid_caliphate,Fatimid Caliphate,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,-124
-adal_sultanate,Adal Sultanate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,-123
 spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,displacement,kin,,0,0,1,0,-122
-hafsid_dynasty,Hafsid Dynasty,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,-120
-western_chalukya,Western Chalukya Empire,sena_dynasty,Sena Dynasty,displacement,kin,,0,0,1,0,-119
-marinid_dynasty,Marinid Dynasty,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,-118
 seljuk_empire,Seljuk Empire,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,-117
 british_caribbean,British Caribbean,california_republic,California Republic,displacement,kin,,0,0,1,0,-116
 timurid_empire,Timurid Empire,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,-115
@@ -2675,294 +2573,134 @@ kingdom_of_prussia,Kingdom of Prussia,austrian_empire,Austrian Empire,displaceme
 dzungar_khanate,Dzungar Khanate,khoshut_khanate,Khoshut Khanate,displacement,kin,,0,0,1,0,-113
 rupert_land,Rupert's Land (Hudson's Bay Company),company_rule_in_india,Company Rule in India (East India Company),displacement,kin,,0,0,1,0,-113
 timurid_empire,Timurid Empire,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,-113
-ziyarid_dynasty,Ziyarid Dynasty,ghaznavid_empire,Ghaznavid Empire,displacement,kin,,0,0,1,0,-113
-bahmani_sultanate,Bahmani Sultanate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,-112
-darfur_sultanate,Darfur Sultanate,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,-111
-lombard_duchy_of_benevento,Lombard Duchy of Benevento,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,-111
-principality_of_salerno,Principality of Salerno,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,-111
-western_chalukya,Western Chalukya Empire,gajapati_dynasty,Gajapati Dynasty (Odisha),displacement,kin,,0,0,1,0,-111
 abbasid_caliphate,Abbasid Caliphate,banu_ghaniya,Banu Ghaniya,contraction,kin,,0,0,1,0,-110
 kingdom_of_france,Kingdom of France,louisiana_territory,Louisiana Territory (French),displacement,kin,,0,0,1,0,-110
 ghaznavid_empire,Ghaznavid Empire,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,-109
-ziyadid_dynasty,Ziyadid Dynasty,fatimid_caliphate,Fatimid Caliphate,displacement,kin,,0,0,1,0,-109
-buyid_dynasty,Buyid Dynasty,rawwadid_dynasty,Rawwadid Dynasty,displacement,kin,,0,0,1,0,-107
 seljuk_rum,Sultanate of Rum,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,-107
-idrisid_dynasty,Idrisid Dynasty,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-106
-mughal_empire,Mughal Empire,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,-106
 thirteen_colonies,Thirteen Colonies,rupert_land,Rupert's Land (Hudson's Bay Company),displacement,kin,,0,0,1,0,-106
-adal_sultanate,Adal Sultanate,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,-105
 british_caribbean,British Caribbean,british_raj,British Raj,displacement,kin,,0,0,1,0,-104
 spanish_florida,Spanish Florida,viceroyalty_of_new_granada,Viceroyalty of New Granada,displacement,kin,,0,0,1,0,-104
-mamluk_sultanate,Mamluk Sultanate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,-102
-zangid_atabegate,Zangid Atabegate,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,-102
 british_caribbean,British Caribbean,confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,-101
 seljuk_rum,Sultanate of Rum,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,-101
-zirid_dynasty,Zirid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,-101
-almoravid_dynasty,Almoravid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,-100
 timurid_empire,Timurid Empire,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,-100
-kartid_dynasty,Kartid Dynasty,khalji_dynasty,Khalji Dynasty,displacement,kin,,0,0,1,0,-99
-almohad_caliphate,Almohad Caliphate,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,-98
-jalayirid_sultanate,Jalayirid Sultanate,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,-97
-hormuz_kingdom,Hormuz Kingdom,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,-96
 british_caribbean,British Caribbean,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,-95
-rawwadid_dynasty,Rawwadid Dynasty,ghaznavid_empire,Ghaznavid Empire,displacement,kin,,0,0,1,0,-94
 aghlabid_dynasty,Aghlabid Dynasty,ziyadid_dynasty,Ziyadid Dynasty,displacement,kin,,0,0,1,0,-90
-rustamid_dynasty,Rustamid Dynasty,ziyadid_dynasty,Ziyadid Dynasty,displacement,kin,,0,0,1,0,-90
 carolingian_empire,Frankish Kingdom / Carolingian Empire,papal_states,Papal States,contraction,kin,,0,0,1,0,-89
 kartid_dynasty,Kartid Dynasty,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,-89
 kingdom_of_epirus,Kingdom of Epirus,greco_bactrian_kingdom,Greco-Bactrian Kingdom,displacement,kin,,0,0,1,0,-89
-aghlabid_dynasty,Aghlabid Dynasty,tahirid_dynasty,Tahirid dynasty,displacement,kin,,0,0,1,0,-88
 dominion_of_canada,Dominion of Canada,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,-88
 macedonian_kingdom,Macedonian Kingdom,greco_bactrian_kingdom,Greco-Bactrian Kingdom,displacement,kin,,0,0,1,0,-88
 rustamid_dynasty,Rustamid Dynasty,tahirid_dynasty,Tahirid dynasty,displacement,kin,,0,0,1,0,-88
 kingdom_of_jerusalem,Kingdom of Jerusalem,latin_empire,Latin Empire,displacement,kin,,0,0,1,0,-87
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),paraguay,Republic of Paraguay,displacement,kin,,0,0,1,0,-87
 teutonic_order,Teutonic Order (Monastic State),habsburg_monarchy,Habsburg Monarchy,displacement,kin,,0,0,1,0,-87
 british_raj,British Raj,confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,-86
 salgurid_dynasty,Salgurid Dynasty,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,-86
-buyid_dynasty,Buyid Dynasty,ghaznavid_empire,Ghaznavid Empire,displacement,kin,,0,0,1,0,-85
-idrisid_dynasty,Idrisid Dynasty,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,-85
-kalmar_union,Kalmar Union,habsburg_monarchy,Habsburg Monarchy,displacement,kin,,0,0,1,0,-85
-idrisid_dynasty,Idrisid Dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-84
-ziyadid_dynasty,Ziyadid Dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,-83
 company_rule_in_india,Company Rule in India (East India Company),united_states,United States of America,displacement,kin,,0,0,1,0,-82
-hormuz_kingdom,Hormuz Kingdom,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,-82
 spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),argentina,Argentine Republic,displacement,kin,,0,0,1,0,-82
 british_raj,British Raj,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,-80
 salgurid_dynasty,Salgurid Dynasty,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,-80
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),chile,Republic of Chile,displacement,kin,,0,0,1,0,-80
-al_andalus,Al-Andalus,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,-77
-eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),ghorid_dynasty,Ghorid Sultanate,displacement,kin,,0,0,1,0,-77
-lombard_duchy_of_benevento,Lombard Duchy of Benevento,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,-77
-principality_of_salerno,Principality of Salerno,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,-77
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,-77
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,-77
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),peru,Republic of Peru,displacement,kin,,0,0,1,0,-74
-zengid_dynasty,Zengid Dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,-74
-adal_sultanate,Adal Sultanate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,-73
-bahmani_sultanate,Bahmani Sultanate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,-73
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,-73
-gujarat_sultanate,Gujarat Sultanate,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,-72
 jaunpur_sultanate,Jaunpur Sultanate,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,-72
-hafsid_dynasty,Hafsid Dynasty,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,-70
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,-70
 aghlabid_dynasty,Aghlabid Dynasty,dulafid_dynasty,Dulafid Dynasty,displacement,kin,,0,0,1,0,-69
 rupert_land,Rupert's Land (Hudson's Bay Company),united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,-69
-rustamid_dynasty,Rustamid Dynasty,dulafid_dynasty,Dulafid Dynasty,displacement,kin,,0,0,1,0,-69
 samanid_empire,Samanid Empire,ziyarid_dynasty,Ziyarid Dynasty,displacement,kin,,0,0,1,0,-69
 thirteen_colonies,Thirteen Colonies,kingdom_of_great_britain,Kingdom of Great Britain,displacement,kin,,0,0,1,0,-69
 british_caribbean,British Caribbean,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,-68
-ifat_sultanate,Ifat Sultanate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,-68
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,-68
-ghorid_dynasty,Ghorid Sultanate,salgurid_dynasty,Salgurid Dynasty,displacement,kin,,0,0,1,0,-67
 kingdom_of_egypt,Kingdom of Egypt,mahdist_state,Mahdist State,displacement,kin,,0,0,1,0,-67
 plymouth_colony,Plymouth Colony,british_caribbean,British Caribbean,displacement,kin,,0,0,1,0,-67
-banu_ghaniya,Banu Ghaniya,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,-66
-karkiya_dynasty,Kar-Kiya Dynasty,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,-66
 samanid_empire,Samanid Empire,buyid_dynasty,Buyid Dynasty,displacement,kin,,0,0,1,0,-65
-mamluk_sultanate,Mamluk Sultanate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,-63
-pratihara_dynasty,Pratihara Dynasty,western_chalukya,Western Chalukya Empire,displacement,kin,,0,0,1,0,-63
-rawwadid_dynasty,Rawwadid Dynasty,kakuyid_dynasty,Kakuyid Dynasty,displacement,kin,,0,0,1,0,-63
-seljuk_rum,Sultanate of Rum,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,-62
-malwa_sultanate,Malwa Sultanate,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,-61
 company_rule_in_india,Company Rule in India (East India Company),united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,-57
 vandal_kingdom,Vandal Kingdom of North Africa,odoacer_kingdom,Kingdom of Odoacer,displacement,kin,,0,0,1,0,-57
-saadian_dynasty,Saadian Dynasty,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,-56
-bahmani_sultanate,Bahmani Sultanate,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,-55
 greco_bactrian_kingdom,Greco-Bactrian Kingdom,indo_greek_kingdom,Indo-Greek Kingdom,displacement,kin,,0,0,1,0,-55
-kievan_rus,Kievan Rus,second_bulgarian_empire,Second Bulgarian Empire,displacement,kin,,0,0,1,0,-55
 kartid_dynasty,Kartid Dynasty,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,-54
-kartid_dynasty,Kartid Dynasty,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,-54
-kartid_dynasty,Kartid Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,-54
 british_raj,British Raj,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,-53
-karkiya_dynasty,Kar-Kiya Dynasty,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,-52
-kazan_khanate,Kazan Khanate,khanate_of_bukhara,Khanate of Bukhara,displacement,kin,,0,0,1,0,-52
 kingdom_of_prussia,Kingdom of Prussia,austria_hungary,Austria-Hungary / Italian occupation zones,displacement,kin,,0,0,1,0,-51
 ghaznavid_empire,Ghaznavid Empire,eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),displacement,kin,,0,0,1,0,-50
-kievan_rus,Kievan Rus,serbian_empire,Serbian Empire (Nemanjić Dynasty),displacement,kin,,0,0,1,0,-50
-marinid_dynasty,Marinid Dynasty,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,-50
-wattasid_dynasty,Wattasid Dynasty,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,-50
-saffarid_dynasty,Saffarid Dynasty,rawwadid_dynasty,Rawwadid Dynasty,displacement,kin,,0,0,1,0,-48
 austria_hungary,Austria-Hungary / Italian occupation zones,german_empire,German Empire (Deutsches Reich),displacement,kin,,0,0,1,0,-47
 vandal_kingdom,Vandal Kingdom of North Africa,carolingian_empire,Frankish Kingdom / Carolingian Empire,displacement,kin,,0,0,1,0,-47
-ziyadid_dynasty,Ziyadid Dynasty,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,-46
-mamluk_sultanate,Mamluk Sultanate,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,-45
 new_spain,Viceroyalty of New Spain,viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,displacement,kin,,0,0,1,0,-45
 spanish_florida,Spanish Florida,viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,displacement,kin,,0,0,1,0,-45
-tahirid_sultanate,Tahirid Sultanate (Yemen),wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,-45
 kingdom_of_great_britain,Kingdom of Great Britain,company_rule_in_india,Company Rule in India (East India Company),displacement,kin,,0,0,1,0,-44
-samanid_empire,Samanid Empire,rawwadid_dynasty,Rawwadid Dynasty,displacement,kin,,0,0,1,0,-44
 cao_wei,Cao Wei,eastern_wu,Eastern Wu,displacement,kin,,0,0,1,0,-43
-madurai_sultanate,Madurai Sultanate,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,-43
-aghlabid_dynasty,Aghlabid Dynasty,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-41
 east_germany,German Democratic Republic (East Germany),federal_republic_germany,Federal Republic of Germany,same,kin,,0,1,1,1,-41
-kazan_khanate,Kazan Khanate,khanate_of_khiva,Khanate of Khiva,displacement,kin,,0,0,1,0,-41
-rustamid_dynasty,Rustamid Dynasty,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-41
-salgurid_dynasty,Salgurid Dynasty,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,-41
 shu_han,Shu Han,eastern_wu,Eastern Wu,displacement,kin,,0,0,1,0,-41
-jalayirid_sultanate,Jalayirid Sultanate,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,-40
 vandal_kingdom,Vandal Kingdom of North Africa,ostrogothic_kingdom,Ostrogothic Kingdom of Italy,displacement,kin,,0,0,1,0,-40
 dominion_of_canada,Dominion of Canada,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,-39
-idrisid_dynasty,Idrisid Dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,-39
 sajid_dynasty,Sajid dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-39
 umayyad_caliphate,Umayyad Caliphate,al_andalus,Al-Andalus,contraction,kin,,0,1,1,1,-39
-al_andalus,Al-Andalus,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,-38
 ghaznavid_empire,Ghaznavid Empire,salgurid_dynasty,Salgurid Dynasty,displacement,kin,,0,0,1,0,-38
-jalayirid_sultanate,Jalayirid Sultanate,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,-38
-kazan_khanate,Kazan Khanate,yarkand_khanate,Yarkand Khanate,displacement,kin,,0,0,1,0,-38
 muhammad_ali_dynasty,Muhammad Ali dynasty,hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,-37
 kingdom_of_egypt,Kingdom of Egypt,hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,-36
 baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,-34
-eastern_jin,Eastern Jin Dynasty,northern_wei,Northern Wei tributary,displacement,kin,,0,0,1,0,-34
-rawwadid_dynasty,Rawwadid Dynasty,seljuk_empire,Seljuk Empire,displacement,kin,,0,0,1,0,-34
 rupert_land,Rupert's Land (Hudson's Bay Company),texas_republic,Republic of Texas,displacement,kin,,0,0,1,0,-34
-spanish_caribbean,Spanish Caribbean (Cuba/Hispaniola/Puerto Rico),second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,-34
-gujarat_sultanate,Gujarat Sultanate,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,-33
 abbasid_caliphate,Abbasid Caliphate,chagatai_khanate,Chagatai Khanate,contraction,kin,,0,0,0,1,-32
-hamdanid_emirate,Hamdanid Emirate,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,-32
 muhammad_ali_dynasty,Muhammad Ali dynasty,kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,-32
-ayyubid_sultanate,Ayyubid Sultanate,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,-31
 kingdom_of_egypt,Kingdom of Egypt,kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,-31
-pratihara_dynasty,Pratihara Dynasty,hoysala_dynasty,Hoysala Empire,displacement,kin,,0,0,1,0,-30
 abbasid_caliphate,Abbasid Caliphate,hafsid_dynasty,Hafsid Dynasty,contraction,kin,,0,0,1,0,-29
-dulafid_dynasty,Dulafid Dynasty,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-29
-adal_sultanate,Adal Sultanate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,-28
-chalukya_dynasty,Chalukya Dynasty (Badami),pratihara_dynasty,Pratihara Dynasty,displacement,kin,,0,0,1,0,-27
 kingdom_of_iraq,Kingdom of Iraq,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,-26
-delhi_sultanate,Delhi Sultanate,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,-25
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,-25
-great_moravia,Great Moravia,kievan_rus,Kievan Rus,displacement,kin,,0,0,1,0,-25
-jalayirid_sultanate,Jalayirid Sultanate,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,-25
 kingdom_of_great_britain,Kingdom of Great Britain,united_states,United States of America,displacement,kin,,0,0,1,0,-25
 kingdom_of_jerusalem,Kingdom of Jerusalem,angevin_kingdom_of_naples,Angevin Kingdom of Naples,displacement,kin,,0,0,1,0,-25
-moghulistan,Moghulistan Khanate,kazan_khanate,Kazan Khanate,displacement,kin,,0,0,1,0,-24
 rupert_land,Rupert's Land (Hudson's Bay Company),california_republic,California Republic,displacement,kin,,0,0,1,0,-24
-bahmani_sultanate,Bahmani Sultanate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,-23
 chobanid_dynasty,Chobanid dynasty,jalayirid_sultanate,Jalayirid Sultanate,same,kin,,0,1,0,1,-22
 company_rule_in_india,Company Rule in India (East India Company),texas_republic,Republic of Texas,displacement,kin,,0,0,1,0,-22
 muhammad_ali_dynasty,Muhammad Ali dynasty,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,-21
 plymouth_colony,Plymouth Colony,rupert_land,Rupert's Land (Hudson's Bay Company),displacement,kin,,0,0,1,0,-21
-zangid_atabegate,Zangid Atabegate,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,-21
-zirid_dynasty,Zirid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,-21
-zirid_dynasty,Zirid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,-21
 aghlabid_dynasty,Aghlabid Dynasty,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,-20
-al_andalus,Al-Andalus,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,-20
-almoravid_dynasty,Almoravid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,-20
-almoravid_dynasty,Almoravid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,-20
 kingdom_of_egypt,Kingdom of Egypt,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,-20
-rustamid_dynasty,Rustamid Dynasty,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,-20
-sajid_dynasty,Sajid dynasty,fatimid_caliphate,Fatimid Caliphate,displacement,kin,,0,0,1,0,-20
 aghlabid_dynasty,Aghlabid Dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-19
-almohad_caliphate,Almohad Caliphate,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,-19
 british_caribbean,British Caribbean,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,-19
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,-19
 kartid_dynasty,Kartid Dynasty,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,-19
-rustamid_dynasty,Rustamid Dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-19
 thirteen_colonies,Thirteen Colonies,company_rule_in_india,Company Rule in India (East India Company),displacement,kin,,0,0,1,0,-19
 jamestown_colony,Jamestown Colony,thirteen_colonies,Thirteen Colonies,expansion,kin,,0,1,1,1,-17
 seljuk_rum,Sultanate of Rum,khalji_dynasty,Khalji Dynasty,displacement,kin,,0,0,1,0,-17
-sulayhid_dynasty,Sulayhid Dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,-17
-ayyubid_sultanate,Ayyubid Sultanate,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,-16
-funj_sultanate,Funj Sultanate,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,-16
 later_liang,Later Liang (後梁; Five Dynasties),liao_dynasty,Liao Dynasty (Khitan),expansion,kin,,0,0,0,1,-16
-tulunid_dynasty,Tulunid Dynasty,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,-16
-ghorid_dynasty,Ghorid Sultanate,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,-15
 kingdom_of_iraq,Kingdom of Iraq,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,-15
 abbasid_caliphate,Abbasid Caliphate,marinid_dynasty,Marinid Dynasty,contraction,kin,,0,0,1,0,-14
 khwarazmian_empire,Khwarazmian Empire,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,-14
 kingdom_of_epirus,Kingdom of Epirus,indo_greek_kingdom,Indo-Greek Kingdom,displacement,kin,,0,0,1,0,-13
-mamluk_sultanate,Mamluk Sultanate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,-13
-tahirid_sultanate,Tahirid Sultanate (Yemen),funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,-13
-ziyarid_dynasty,Ziyarid Dynasty,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,-13
 company_rule_in_india,Company Rule in India (East India Company),california_republic,California Republic,displacement,kin,,0,0,1,0,-12
 kingdom_of_iraq,Kingdom of Iraq,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,-12
 macedonian_kingdom,Macedonian Kingdom,indo_greek_kingdom,Indo-Greek Kingdom,displacement,kin,,0,0,1,0,-12
 rupert_land,Rupert's Land (Hudson's Bay Company),british_raj,British Raj,displacement,kin,,0,0,1,0,-12
-safavid_empire,Safavid Empire,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,-12
-marinid_dynasty,Marinid Dynasty,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,-11
-sulayhid_dynasty,Sulayhid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,-11
-sulayhid_dynasty,Sulayhid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,-11
-french_first_empire,French First Empire,haiti,Republic of Haiti,displacement,kin,,0,0,1,0,-10
-gran_colombia,Gran Colombia,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,-10
-gran_colombia,Gran Colombia,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,-10
 kingdom_of_italy,Kingdom of Italy,italian_east_africa,Italian East Africa,displacement,kin,,0,0,1,0,-10
 kingdom_of_tungning,Kingdom of Tungning (东宁),wu_zhou_1673,Zhou of Wu Sangui (吴周),unknown,kin,,0,0,1,0,-10
 muhammad_ali_dynasty,Muhammad Ali dynasty,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,-10
-new_spain,Viceroyalty of New Spain,paraguay,Republic of Paraguay,displacement,kin,,0,0,1,0,-10
-spanish_florida,Spanish Florida,paraguay,Republic of Paraguay,displacement,kin,,0,0,1,0,-10
 kingdom_of_egypt,Kingdom of Egypt,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,-9
 rupert_land,Rupert's Land (Hudson's Bay Company),confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,-9
 former_qin,Former Qin (前秦),later_liang_386,Later Liang (後涼; Sixteen Kingdoms),unknown,kin,,0,0,1,0,-8
-madurai_sultanate,Madurai Sultanate,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,-8
 madurai_sultanate,Madurai Sultanate,timurid_empire,Timurid Empire,displacement,kin,,0,0,1,0,-8
-viceroyalty_of_new_granada,Viceroyalty of New Granada,paraguay,Republic of Paraguay,displacement,kin,,0,0,1,0,-8
 viceroyalty_of_peru,Viceroyalty of Peru,argentina,Argentine Republic,displacement,kin,,0,0,1,0,-8
 dulafid_dynasty,Dulafid Dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,-7
 fascist_italy,Fascist Italy,italian_east_africa,Italian East Africa,displacement,kin,,0,0,1,0,-7
-gupta_empire,Gupta Empire,chalukya_dynasty,Chalukya Dynasty (Badami),displacement,kin,,0,0,1,0,-7
 muhammad_ali_dynasty,Muhammad Ali dynasty,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,-7
 odoacer_kingdom,Kingdom of Odoacer,carolingian_empire,Frankish Kingdom / Carolingian Empire,expansion,kin,,0,1,1,1,-7
-seljuk_rum,Sultanate of Rum,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,-7
 kingdom_of_egypt,Kingdom of Egypt,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,-6
 kingdom_of_iraq,Kingdom of Iraq,republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,-6
-zangid_atabegate,Zangid Atabegate,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,-6
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,-5
 new_spain,Viceroyalty of New Spain,argentina,Argentine Republic,displacement,kin,,0,0,1,0,-5
 spanish_florida,Spanish Florida,argentina,Argentine Republic,displacement,kin,,0,0,1,0,-5
-tahirid_dynasty,Tahirid dynasty,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,-5
-viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,paraguay,Republic of Paraguay,displacement,kin,,0,0,1,0,-5
 british_raj,British Raj,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,-4
 fascist_italy,Fascist Italy,italian_albania,Italian Albania,displacement,kin,,0,0,1,0,-4
-gran_colombia,Gran Colombia,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,-3
-new_spain,Viceroyalty of New Spain,chile,Republic of Chile,displacement,kin,,0,0,1,0,-3
-spanish_florida,Spanish Florida,chile,Republic of Chile,displacement,kin,,0,0,1,0,-3
 viceroyalty_of_new_granada,Viceroyalty of New Granada,argentina,Argentine Republic,displacement,kin,,0,0,1,0,-3
-viceroyalty_of_peru,Viceroyalty of Peru,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,-3
-viceroyalty_of_peru,Viceroyalty of Peru,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,-3
 first_mexican_empire,First Mexican Empire,mexico,Mexico (United Mexican States),same,kin,,0,1,1,1,-2
 italian_east_africa,Italian East Africa,italian_albania,Italian Albania,displacement,kin,,0,0,1,0,-2
 spanish_florida,Spanish Florida,gran_colombia,Gran Colombia,displacement,kin,,0,0,1,0,-2
 liao_dynasty,Liao Dynasty (Khitan),qara_khitai,Qara Khitai (Western Liao),displacement,kin,,0,0,1,0,-1
-alawite_dynasty,Alawite Dynasty (Morocco),baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),mahdist_state,Mahdist State,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,0
-alawite_dynasty,Alawite Dynasty (Morocco),united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,0
 angevin_empire,Angevin Empire,latin_empire,Latin Empire,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,colombia,Republic of Colombia,displacement,kin,,0,0,1,0,0
 argentina,Argentine Republic,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,0
 argentina,Argentine Republic,gran_colombia,Gran Colombia,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,peru,Republic of Peru,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
-argentina,Argentine Republic,venezuela,Republic of Venezuela,displacement,kin,,0,0,1,0,0
 austria_hungary,Austria-Hungary / Italian occupation zones,weimar_republic,Weimar Republic,displacement,kin,,0,0,1,0,0
-bolivia,Republic of Bolivia,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 bolivia,Republic of Bolivia,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 bolivia,Republic of Bolivia,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
 bolivia,Republic of Bolivia,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,0
 brunei_sultanate,Brunei Sultanate,sulu_sultanate,Sulu Sultanate,unknown,kin,,0,0,1,0,0
-chile,Republic of Chile,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 chile,Republic of Chile,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 chile,Republic of Chile,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,0
 chile,Republic of Chile,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,0
 chile,Republic of Chile,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
 colombia,Republic of Colombia,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
-darfur_sultanate,Darfur Sultanate,hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,0
 dominican_republic,Dominican Republic,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
-ecuador,Republic of Ecuador,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 ecuador,Republic of Ecuador,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 ecuador,Republic of Ecuador,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
 french_caribbean,French Caribbean,bourbon_restoration,Bourbon Restoration (Kingdom of France),displacement,kin,,0,0,1,0,0
@@ -2970,10 +2708,6 @@ french_caribbean,French Caribbean,french_first_empire,French First Empire,displa
 french_caribbean,French Caribbean,july_monarchy,July Monarchy (Kingdom of the French),displacement,kin,,0,0,1,0,0
 french_caribbean,French Caribbean,louisiana_territory,Louisiana Territory (French),displacement,kin,,0,0,1,0,0
 french_caribbean,French Caribbean,vichy_france,Vichy France,displacement,kin,,0,0,1,0,0
-haiti,Republic of Haiti,bourbon_restoration,Bourbon Restoration (Kingdom of France),displacement,kin,,0,0,1,0,0
-haiti,Republic of Haiti,july_monarchy,July Monarchy (Kingdom of the French),displacement,kin,,0,0,1,0,0
-haiti,Republic of Haiti,vichy_france,Vichy France,displacement,kin,,0,0,1,0,0
-ilkhanate,Ilkhanate,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,0
 italian_albania,Italian Albania,italian_social_republic,Italian Social Republic,displacement,kin,,0,0,1,0,0
 jamestown_colony,Jamestown Colony,british_caribbean,British Caribbean,displacement,kin,,0,0,1,0,0
 kingdom_of_iraq,Kingdom of Iraq,united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,0
@@ -2985,28 +2719,23 @@ lebanese_republic,Lebanese Republic,republic_of_iraq,Republic of Iraq,displaceme
 lebanese_republic,Lebanese Republic,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),colombia,Republic of Colombia,displacement,kin,,0,0,1,0,0
-mexico,Mexico (United Mexican States),cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),peru,Republic of Peru,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,0
 mexico,Mexico (United Mexican States),venezuela,Republic of Venezuela,displacement,kin,,0,0,1,0,0
 north_korea,Democratic People's Republic of Korea (North Korea),south_korea,Republic of Korea (South Korea),same,kin,,0,1,1,0,0
-paraguay,Republic of Paraguay,argentina,Argentine Republic,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,chile,Republic of Chile,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,colombia,Republic of Colombia,displacement,kin,,0,0,1,0,0
-paraguay,Republic of Paraguay,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,0
-paraguay,Republic of Paraguay,gran_colombia,Gran Colombia,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,peru,Republic of Peru,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,0
 paraguay,Republic of Paraguay,venezuela,Republic of Venezuela,displacement,kin,,0,0,1,0,0
-peru,Republic of Peru,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 peru,Republic of Peru,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 peru,Republic of Peru,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
 peru,Republic of Peru,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,0
@@ -3024,8 +2753,6 @@ saudi_arabia,Kingdom of Saudi Arabia,republic_of_iraq,Republic of Iraq,displacem
 saudi_arabia,Kingdom of Saudi Arabia,united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,0
 shun,Shun Dynasty (顺),southern_ming,Southern Ming (南明),displacement,kin,,0,0,1,0,0
 southern_ming,Southern Ming (南明),kingdom_of_tungning,Kingdom of Tungning (东宁),unknown,kin,,0,0,1,0,0
-spanish_florida,Spanish Florida,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,0
-spanish_florida,Spanish Florida,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,0
 texas_republic,Republic of Texas,california_republic,California Republic,displacement,kin,,0,0,1,0,0
 united_kingdom,United Kingdom of Great Britain and Ireland,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,0
 united_kingdom,United Kingdom of Great Britain and Ireland,british_raj,British Raj,displacement,kin,,0,0,1,0,0
@@ -3041,7 +2768,6 @@ united_states,United States of America,canada,Canada,displacement,kin,,0,0,1,0,0
 united_states,United States of America,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,0
 united_states,United States of America,united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,0
 uruguay,Oriental Republic of Uruguay,colombia,Republic of Colombia,displacement,kin,,0,0,1,0,0
-uruguay,Oriental Republic of Uruguay,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,0
 uruguay,Oriental Republic of Uruguay,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,0
 uruguay,Oriental Republic of Uruguay,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,0
 uruguay,Oriental Republic of Uruguay,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
@@ -3049,239 +2775,120 @@ uruguay,Oriental Republic of Uruguay,venezuela,Republic of Venezuela,displacemen
 venezuela,Republic of Venezuela,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,0
 first_mexican_empire,First Mexican Empire,peru,Republic of Peru,displacement,kin,,0,0,1,0,1
 louisiana_territory,Louisiana Territory (French),french_first_empire,French First Empire,displacement,kin,,0,0,1,0,1
-louisiana_territory,Louisiana Territory (French),haiti,Republic of Haiti,displacement,kin,,0,0,1,0,1
 confederate_states,Confederate States of America,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,2
 first_mexican_empire,First Mexican Empire,bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,2
 italian_east_africa,Italian East Africa,italian_social_republic,Italian Social Republic,displacement,kin,,0,0,1,0,2
-japanese_korea,Japanese-Occupied Korea,modern_japan,Modern Japan (Postwar),displacement,kin,,0,0,1,0,2
-viceroyalty_of_new_granada,Viceroyalty of New Granada,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,2
-viceroyalty_of_new_granada,Viceroyalty of New Granada,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,2
 company_rule_in_india,Company Rule in India (East India Company),confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,3
-ikhshidid_dynasty,Ikhshidid Dynasty,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,3
 italian_albania,Italian Albania,italian_republic,Italian Republic,displacement,kin,,0,0,1,0,3
-kartid_dynasty,Kartid Dynasty,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,3
-new_spain,Viceroyalty of New Spain,peru,Republic of Peru,displacement,kin,,0,0,1,0,3
-spanish_florida,Spanish Florida,peru,Republic of Peru,displacement,kin,,0,0,1,0,3
 austrian_empire,Austrian Empire,german_empire,German Empire (Deutsches Reich),displacement,kin,,0,0,1,0,4
-new_spain,Viceroyalty of New Spain,bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,4
-spanish_florida,Spanish Florida,bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,4
-viceroyalty_of_peru,Viceroyalty of Peru,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,4
 xueyantuo,Xueyantuo,khazar_khaganate,Khazar Khaganate,displacement,kin,,0,0,1,0,4
 yarkand_khanate,Yarkand Khanate,khanate_of_kokand,Khanate of Kokand,displacement,kin,,0,0,1,0,4
-darfur_sultanate,Darfur Sultanate,kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,5
 first_mexican_empire,First Mexican Empire,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,5
 italian_east_africa,Italian East Africa,italian_republic,Italian Republic,displacement,kin,,0,0,1,0,5
-kartid_dynasty,Kartid Dynasty,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,5
 kingdom_of_iraq,Kingdom of Iraq,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,5
 latin_empire,Latin Empire,angevin_kingdom_of_naples,Angevin Kingdom of Naples,displacement,kin,,0,0,1,0,5
 muhammad_ali_dynasty,Muhammad Ali dynasty,republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,5
-viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,5
-viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,5
 kingdom_of_egypt,Kingdom of Egypt,republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,6
-rawwadid_dynasty,Rawwadid Dynasty,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,6
-sajid_dynasty,Sajid dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,6
 first_mexican_empire,First Mexican Empire,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,7
 first_mexican_empire,First Mexican Empire,venezuela,Republic of Venezuela,displacement,kin,,0,0,1,0,7
-new_spain,Viceroyalty of New Spain,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,7
-spanish_florida,Spanish Florida,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,7
-zengid_dynasty,Zengid Dynasty,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,7
 first_mexican_empire,First Mexican Empire,colombia,Republic of Colombia,displacement,kin,,0,0,1,0,8
 company_rule_in_india,Company Rule in India (East India Company),dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,9
-new_spain,Viceroyalty of New Spain,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,9
 samanid_empire,Samanid Empire,kakuyid_dynasty,Kakuyid Dynasty,displacement,kin,,0,0,1,0,9
-spanish_florida,Spanish Florida,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,9
-spanish_florida,Spanish Florida,venezuela,Republic of Venezuela,displacement,kin,,0,0,1,0,9
-viceroyalty_of_new_granada,Viceroyalty of New Granada,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,9
 muhammad_ali_dynasty,Muhammad Ali dynasty,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,10
-spanish_florida,Spanish Florida,colombia,Republic of Colombia,displacement,kin,,0,0,1,0,10
-sulayhid_dynasty,Sulayhid Dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,10
 kingdom_of_egypt,Kingdom of Egypt,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,11
 louisiana_territory,Louisiana Territory (French),bourbon_restoration,Bourbon Restoration (Kingdom of France),displacement,kin,,0,0,1,0,11
 spanish_duchy_of_milan,Spanish Duchy of Milan,viceroyalty_of_new_granada,Viceroyalty of New Granada,displacement,kin,,0,0,1,0,11
-al_andalus,Al-Andalus,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,12
 california_republic,California Republic,british_raj,British Raj,displacement,kin,,0,0,1,0,12
-dulafid_dynasty,Dulafid Dynasty,fatimid_caliphate,Fatimid Caliphate,displacement,kin,,0,0,1,0,12
-kingdom_of_france,Kingdom of France,haiti,Republic of Haiti,displacement,kin,,0,0,1,0,12
 seljuk_empire,Seljuk Empire,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,12
 texas_republic,Republic of Texas,british_raj,British Raj,displacement,kin,,0,0,1,0,12
-banu_ghaniya,Banu Ghaniya,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,13
 ghaznavid_empire,Ghaznavid Empire,khwarazmian_empire,Khwarazmian Empire,contraction,kin,,0,1,1,1,14
 madurai_sultanate,Madurai Sultanate,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,14
 austria_hungary,Austria-Hungary / Italian occupation zones,nazi_germany,Nazi Germany (Third Reich),displacement,kin,,0,0,1,0,15
-buyid_dynasty,Buyid Dynasty,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,15
 california_republic,California Republic,confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,15
 khalji_dynasty,Khalji Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,15
-almohad_caliphate,Almohad Caliphate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,16
 bagratid_armenia,Bagratid Armenia,cilician_armenia,Cilician Armenia,displacement,kin,,0,0,1,0,16
-darfur_sultanate,Darfur Sultanate,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,16
 madurai_sultanate,Madurai Sultanate,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,16
 plymouth_colony,Plymouth Colony,kingdom_of_great_britain,Kingdom of Great Britain,displacement,kin,,0,0,1,0,16
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,17
-tahirid_dynasty,Tahirid dynasty,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,17
-kartid_dynasty,Kartid Dynasty,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,18
 mahdist_state,Mahdist State,hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,18
 shun,Shun Dynasty (顺),kingdom_of_tungning,Kingdom of Tungning (东宁),unknown,kin,,0,0,1,0,18
 timurid_empire,Timurid Empire,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,19
 british_caribbean,British Caribbean,canada,Canada,displacement,kin,,0,0,1,0,20
-eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,20
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,20
-viceroyalty_of_peru,Viceroyalty of Peru,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,20
 california_republic,California Republic,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,21
 first_mexican_empire,First Mexican Empire,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,21
 texas_republic,Republic of Texas,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,21
-bahmani_sultanate,Bahmani Sultanate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,22
-jaunpur_sultanate,Jaunpur Sultanate,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,22
-zengid_dynasty,Zengid Dynasty,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,22
-ziyadid_dynasty,Ziyadid Dynasty,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,22
 mahdist_state,Mahdist State,kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,23
-spanish_florida,Spanish Florida,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,23
-zirid_dynasty,Zirid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,23
-almoravid_dynasty,Almoravid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,24
 rupert_land,Rupert's Land (Hudson's Bay Company),hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,24
-ayyubid_sultanate,Ayyubid Sultanate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,25
-khwarazmian_empire,Khwarazmian Empire,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,25
 kingdom_of_lysimachus,Kingdom of Lysimachus (Thrace),greco_bactrian_kingdom,Greco-Bactrian Kingdom,displacement,kin,,0,0,1,0,25
 thirteen_colonies,Thirteen Colonies,united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,25
-adal_sultanate,Adal Sultanate,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,26
-aghlabid_dynasty,Aghlabid Dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,26
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,26
-kakuyid_dynasty,Kakuyid Dynasty,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,26
 muhallabid_governors,Muhallabid governors,ziyadid_dynasty,Ziyadid Dynasty,displacement,kin,,0,0,1,0,26
-rustamid_dynasty,Rustamid Dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,26
-abbasid_caliphate,Abbasid Caliphate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,27
-darfur_sultanate,Darfur Sultanate,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,27
 louisiana_territory,Louisiana Territory (French),july_monarchy,July Monarchy (Kingdom of the French),displacement,kin,,0,0,1,0,27
-muhallabid_governors,Muhallabid governors,tahirid_dynasty,Tahirid dynasty,displacement,kin,,0,0,1,0,28
-seljuk_rum,Sultanate of Rum,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,28
-seljuk_rum,Sultanate of Rum,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,28
 seljuk_rum,Sultanate of Rum,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,28
-viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,28
 confederate_states,Confederate States of America,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,29
-hafsid_dynasty,Hafsid Dynasty,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,29
 madurai_sultanate,Madurai Sultanate,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,29
 shun,Shun Dynasty (顺),wu_zhou_1673,Zhou of Wu Sangui (吴周),displacement,kin,,0,0,1,0,29
 united_arab_republic,United Arab Republic,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,29
-darfur_sultanate,Darfur Sultanate,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,30
 austria_hungary,Austria-Hungary / Italian occupation zones,east_germany,German Democratic Republic (East Germany),displacement,kin,,0,0,1,0,31
 austria_hungary,Austria-Hungary / Italian occupation zones,federal_republic_germany,Federal Republic of Germany,displacement,kin,,0,0,1,0,31
 british_military_administration,British Military Administration,canada,Canada,displacement,kin,,0,0,1,0,31
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,32
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,32
 kingdom_of_iraq,Kingdom of Iraq,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,32
-mamluk_sultanate,Mamluk Sultanate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,32
-tahirid_sultanate,Tahirid Sultanate (Yemen),saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,32
-gran_colombia,Gran Colombia,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,33
-sulayhid_dynasty,Sulayhid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,33
-timurid_empire,Timurid Empire,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,33
 mahdist_state,Mahdist State,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,34
 british_raj,British Raj,canada,Canada,displacement,kin,,0,0,1,0,35
-injuid_dynasty,Injuid Dynasty,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,35
 kingdom_of_great_britain,Kingdom of Great Britain,texas_republic,Republic of Texas,displacement,kin,,0,0,1,0,35
-second_mexican_empire,Second Mexican Empire,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,35
 vandal_kingdom,Vandal Kingdom of North Africa,lombard_kingdom,Kingdom of the Lombards,displacement,kin,,0,0,1,0,35
-zangid_atabegate,Zangid Atabegate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,35
 company_rule_in_india,Company Rule in India (East India Company),hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,36
-darfur_sultanate,Darfur Sultanate,republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,36
-hamdanid_emirate,Hamdanid Emirate,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,36
-khwarazmian_empire,Khwarazmian Empire,ilkhanate,Ilkhanate,displacement,kin,,0,0,1,0,36
-tahirid_dynasty,Tahirid dynasty,fatimid_caliphate,Fatimid Caliphate,displacement,kin,,0,0,1,0,36
 hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,37
-injuid_dynasty,Injuid Dynasty,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,37
 muhammad_ali_dynasty,Muhammad Ali dynasty,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,37
 vandal_kingdom,Vandal Kingdom of North Africa,lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,displacement,kin,,0,0,1,0,37
-dulafid_dynasty,Dulafid Dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,38
 kingdom_of_egypt,Kingdom of Egypt,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,38
-moghulistan,Moghulistan Khanate,khanate_of_bukhara,Khanate of Bukhara,displacement,kin,,0,0,1,0,38
 vandal_kingdom,Vandal Kingdom of North Africa,lombard_duchy_of_benevento,Lombard Duchy of Benevento,displacement,kin,,0,0,1,0,38
-ifat_sultanate,Ifat Sultanate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,39
-marinid_dynasty,Marinid Dynasty,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,39
-viceroyalty_of_peru,Viceroyalty of Peru,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,40
 abbasid_caliphate,Abbasid Caliphate,ottoman_empire,Ottoman Empire,expansion,kin,,0,0,0,1,41
 new_france,New France,french_first_empire,French First Empire,displacement,kin,,0,0,1,0,41
-new_france,New France,haiti,Republic of Haiti,displacement,kin,,0,0,1,0,41
-darfur_sultanate,Darfur Sultanate,republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,42
-darfur_sultanate,Darfur Sultanate,united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,42
 hamdanid_emirate,Hamdanid Emirate,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,43
-sajid_dynasty,Sajid dynasty,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,43
-spanish_florida,Spanish Florida,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,43
-visigothic_kingdom,Visigothic Kingdom,papal_states,Papal States,displacement,kin,,0,0,1,0,43
 hawaii_republic,Republic of Hawaiʻi,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,45
 kingdom_of_great_britain,Kingdom of Great Britain,california_republic,California Republic,displacement,kin,,0,0,1,0,45
 mahdist_state,Mahdist State,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,45
-viceroyalty_of_new_granada,Viceroyalty of New Granada,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,45
 jamestown_colony,Jamestown Colony,rupert_land,Rupert's Land (Hudson's Bay Company),displacement,kin,,0,0,1,0,46
-mauro_roman_kingdom,Mauro-Roman Kingdom,papal_states,Papal States,displacement,kin,,0,0,1,0,46
-darfur_sultanate,Darfur Sultanate,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,47
 first_turkic_khaganate,First Türkic Empire,khazar_khaganate,Khazar Khaganate,displacement,kin,,0,0,1,0,47
 muhallabid_governors,Muhallabid governors,dulafid_dynasty,Dulafid Dynasty,displacement,kin,,0,0,1,0,47
-banu_ghaniya,Banu Ghaniya,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,48
 california_republic,California Republic,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,48
 mahdist_state,Mahdist State,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,48
 texas_republic,Republic of Texas,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,48
-viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,48
-moghulistan,Moghulistan Khanate,khanate_of_khiva,Khanate of Khiva,displacement,kin,,0,0,1,0,49
 salgurid_dynasty,Salgurid Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,49
-wattasid_dynasty,Wattasid Dynasty,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,49
 zangid_atabegate,Zangid Atabegate,ottoman_empire,Ottoman Empire,expansion,kin,,0,1,0,0,49
-injuid_dynasty,Injuid Dynasty,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,50
 rashidun_caliphate,Rashidun Caliphate,al_andalus,Al-Andalus,displacement,kin,,0,0,1,0,50
 austrian_empire,Austrian Empire,weimar_republic,Weimar Republic,displacement,kin,,0,0,1,0,51
 new_france,New France,bourbon_restoration,Bourbon Restoration (Kingdom of France),displacement,kin,,0,0,1,0,51
 cao_wei,Cao Wei,eastern_jin,Eastern Jin Dynasty,displacement,kin,,0,0,1,0,52
 xueyantuo,Xueyantuo,turgesh_khaganate,Turgesh Khaganate,displacement,kin,,0,0,1,0,53
-adal_sultanate,Adal Sultanate,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,54
 mahdist_state,Mahdist State,republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,54
 shu_han,Shu Han,eastern_jin,Eastern Jin Dynasty,displacement,kin,,0,0,1,0,54
-russian_alaska,Russian America,soviet_union,Soviet Union,displacement,kin,,0,0,1,0,55
-al_andalus,Al-Andalus,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,57
-ifat_sultanate,Ifat Sultanate,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,57
-ilkhanate,Ilkhanate,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,57
 kingdom_of_great_britain,Kingdom of Great Britain,british_raj,British Raj,displacement,kin,,0,0,1,0,57
-ziyarid_dynasty,Ziyarid Dynasty,ghorid_dynasty,Ghorid Sultanate,displacement,kin,,0,0,1,0,58
-ilkhanate,Ilkhanate,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,59
 kingdom_of_great_britain,Kingdom of Great Britain,confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,60
 mahdist_state,Mahdist State,republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,60
 mahdist_state,Mahdist State,united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,60
 angevin_empire,Angevin Empire,angevin_kingdom_of_naples,Angevin Kingdom of Naples,displacement,kin,,0,0,1,0,62
-tahirid_dynasty,Tahirid dynasty,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,62
-seljuk_rum,Sultanate of Rum,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,63
 seljuk_rum,Sultanate of Rum,timurid_empire,Timurid Empire,displacement,kin,,0,0,1,0,63
-zengid_dynasty,Zengid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,63
 mahdist_state,Mahdist State,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,65
 austrian_empire,Austrian Empire,nazi_germany,Nazi Germany (Third Reich),displacement,kin,,0,0,1,0,66
 kingdom_of_great_britain,Kingdom of Great Britain,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,66
 plymouth_colony,Plymouth Colony,company_rule_in_india,Company Rule in India (East India Company),displacement,kin,,0,0,1,0,66
 new_france,New France,july_monarchy,July Monarchy (Kingdom of the French),displacement,kin,,0,0,1,0,67
-tulunid_dynasty,Tulunid Dynasty,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,67
 khwarazmian_empire,Khwarazmian Empire,khalji_dynasty,Khalji Dynasty,displacement,kin,,0,0,1,0,70
 spanish_duchy_of_milan,Spanish Duchy of Milan,viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,displacement,kin,,0,0,1,0,70
 thirteen_colonies,Thirteen Colonies,california_republic,California Republic,displacement,kin,,0,0,1,0,70
-ikhshidid_dynasty,Ikhshidid Dynasty,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,71
-ilkhanate,Ilkhanate,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,72
 khalji_dynasty,Khalji Dynasty,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,72
-idrisid_dynasty,Idrisid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,73
 rupert_land,Rupert's Land (Hudson's Bay Company),british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,73
-darfur_sultanate,Darfur Sultanate,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,74
 khalji_dynasty,Khalji Dynasty,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,74
-saffarid_dynasty,Saffarid Dynasty,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,74
-dulafid_dynasty,Dulafid Dynasty,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,75
-ghorid_dynasty,Ghorid Sultanate,khalji_dynasty,Khalji Dynasty,displacement,kin,,0,0,1,0,75
-muhallabid_governors,Muhallabid governors,tulunid_dynasty,Tulunid Dynasty,displacement,kin,,0,0,1,0,75
-bahmani_sultanate,Bahmani Sultanate,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,76
 grand_duchy_of_tuscany,Grand Duchy of Tuscany,italian_east_africa,Italian East Africa,displacement,kin,,0,0,1,0,77
-rawwadid_dynasty,Rawwadid Dynasty,ghorid_dynasty,Ghorid Sultanate,displacement,kin,,0,0,1,0,77
-rawwadid_dynasty,Rawwadid Dynasty,salgurid_dynasty,Salgurid Dynasty,displacement,kin,,0,0,1,0,77
 zengid_dynasty,Zengid Dynasty,ottoman_empire,Ottoman Empire,expansion,kin,,0,1,0,0,77
-almohad_caliphate,Almohad Caliphate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,78
-carolingian_kingdom_of_italy,Kingdom of Italy (Carolingian),kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,78
 confederate_states,Confederate States of America,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,78
-ikhshidid_dynasty,Ikhshidid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,78
-samanid_empire,Samanid Empire,seljuk_rum,Sultanate of Rum,displacement,kin,,0,0,1,0,78
 viceroyalty_of_peru,Viceroyalty of Peru,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,78
-first_mexican_empire,First Mexican Empire,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,79
-grand_duchy_of_lithuania,Grand Duchy of Lithuania,cossack_hetmanate,Cossack Hetmanate,displacement,kin,,0,0,1,0,80
 grand_duchy_of_tuscany,Grand Duchy of Tuscany,italian_albania,Italian Albania,displacement,kin,,0,0,1,0,80
-khwarazmian_empire,Khwarazmian Empire,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,80
 spanish_florida,Spanish Florida,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,81
 austrian_empire,Austrian Empire,east_germany,German Democratic Republic (East Germany),displacement,kin,,0,0,1,0,82
 austrian_empire,Austrian Empire,federal_republic_germany,Federal Republic of Germany,displacement,kin,,0,0,1,0,82
@@ -3289,169 +2896,62 @@ thirteen_colonies,Thirteen Colonies,british_raj,British Raj,displacement,kin,,0,
 jamestown_colony,Jamestown Colony,kingdom_of_great_britain,Kingdom of Great Britain,displacement,kin,,0,0,1,0,83
 hawaii_republic,Republic of Hawaiʻi,canada,Canada,displacement,kin,,0,0,1,0,84
 company_rule_in_india,Company Rule in India (East India Company),british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,85
-ghorid_dynasty,Ghorid Sultanate,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,85
 seljuk_rum,Sultanate of Rum,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,85
-buyid_dynasty,Buyid Dynasty,ghorid_dynasty,Ghorid Sultanate,displacement,kin,,0,0,1,0,86
-mamluk_sultanate,Mamluk Sultanate,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,86
-tahirid_sultanate,Tahirid Sultanate (Yemen),darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,86
 viceroyalty_of_rio_de_la_plata,Viceroyalty of Río de la Plata,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,86
-ayyubid_sultanate,Ayyubid Sultanate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,87
 seljuk_rum,Sultanate of Rum,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,87
-rashtrakuta_dynasty,Rashtrakuta Dynasty,sena_dynasty,Sena Dynasty,displacement,kin,,0,0,1,0,88
-abbasid_caliphate,Abbasid Caliphate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,89
-ifat_sultanate,Ifat Sultanate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,89
-visigothic_kingdom,Visigothic Kingdom,tuscan_march,March of Tuscany,displacement,kin,,0,0,1,0,89
-sulayhid_dynasty,Sulayhid Dynasty,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,91
 thirteen_colonies,Thirteen Colonies,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,91
 angevin_kingdom_of_naples,Angevin Kingdom of Naples,new_france,New France,displacement,kin,,0,0,1,0,92
 mahdist_state,Mahdist State,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,92
-mauro_roman_kingdom,Mauro-Roman Kingdom,tuscan_march,March of Tuscany,displacement,kin,,0,0,1,0,92
 kingdom_of_great_britain,Kingdom of Great Britain,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,93
-jalayirid_sultanate,Jalayirid Sultanate,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,94
-funj_sultanate,Funj Sultanate,hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,95
 muhallabid_governors,Muhallabid governors,sajid_dynasty,Sajid dynasty,displacement,kin,,0,0,1,0,96
-rashtrakuta_dynasty,Rashtrakuta Dynasty,gajapati_dynasty,Gajapati Dynasty (Odisha),displacement,kin,,0,0,1,0,96
 california_republic,California Republic,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,97
-kakuyid_dynasty,Kakuyid Dynasty,ghorid_dynasty,Ghorid Sultanate,displacement,kin,,0,0,1,0,97
 muhallabid_governors,Muhallabid governors,hamdanid_emirate,Hamdanid Emirate,displacement,kin,,0,0,1,0,97
 texas_republic,Republic of Texas,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,97
 zangid_atabegate,Zangid Atabegate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,97
-tahirid_dynasty,Tahirid dynasty,zirid_dynasty,Zirid Dynasty,displacement,kin,,0,0,1,0,99
-funj_sultanate,Funj Sultanate,kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,100
 seljuk_rum,Sultanate of Rum,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,100
 kingdom_of_lysimachus,Kingdom of Lysimachus (Thrace),indo_greek_kingdom,Indo-Greek Kingdom,displacement,kin,,0,0,1,0,101
-hormuz_kingdom,Hormuz Kingdom,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,102
-zirid_dynasty,Zirid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,102
-almoravid_dynasty,Almoravid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,103
-ziyadid_dynasty,Ziyadid Dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,103
-bahmani_sultanate,Bahmani Sultanate,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,104
 seljuk_empire,Seljuk Empire,ottoman_empire,Ottoman Empire,expansion,kin,,0,1,0,1,105
-spanish_duchy_of_milan,Spanish Duchy of Milan,paraguay,Republic of Paraguay,displacement,kin,,0,0,1,0,105
-eastern_wu,Eastern Wu,northern_wei,Northern Wei tributary,displacement,kin,,0,0,1,0,106
-harsha_empire,Harsha Empire,rashtrakuta_dynasty,Rashtrakuta Dynasty,displacement,kin,,0,0,1,0,106
 salgurid_dynasty,Salgurid Dynasty,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,106
-sulayhid_dynasty,Sulayhid Dynasty,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,106
 vakataka_dynasty,Vakataka Dynasty,harsha_empire,Harsha Empire,displacement,kin,,0,0,1,0,106
-jalayirid_sultanate,Jalayirid Sultanate,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,108
 salgurid_dynasty,Salgurid Dynasty,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,108
-ziyadid_dynasty,Ziyadid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,109
-ziyadid_dynasty,Ziyadid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,109
-banu_ghaniya,Banu Ghaniya,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,110
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,110
 plymouth_colony,Plymouth Colony,united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,110
-rashidun_caliphate,Rashidun Caliphate,muhallabid_governors,Muhallabid governors,displacement,kin,,0,0,1,0,110
 spanish_duchy_of_milan,Spanish Duchy of Milan,argentina,Argentine Republic,displacement,kin,,0,0,1,0,110
-ziyarid_dynasty,Ziyarid Dynasty,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,110
-al_andalus,Al-Andalus,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,111
-funj_sultanate,Funj Sultanate,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,111
-sajid_dynasty,Sajid dynasty,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,111
-carolingian_kingdom_of_italy,Kingdom of Italy (Carolingian),kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,112
-spanish_duchy_of_milan,Spanish Duchy of Milan,chile,Republic of Chile,displacement,kin,,0,0,1,0,112
-sulayhid_dynasty,Sulayhid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,112
 spanish_duchy_of_milan,Spanish Duchy of Milan,gran_colombia,Gran Colombia,displacement,kin,,0,0,1,0,113
-fatimid_caliphate,Fatimid Caliphate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,114
-ghaznavid_empire,Ghaznavid Empire,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,114
-mamluk_sultanate,Mamluk Sultanate,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,114
-tahirid_sultanate,Tahirid Sultanate (Yemen),alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,114
-eastern_jin,Eastern Jin Dynasty,western_wei,Western Wei / Northern Zhou tributary,displacement,kin,,0,0,1,0,115
-khwarazmian_empire,Khwarazmian Empire,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,115
-khwarazmian_empire,Khwarazmian Empire,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,115
 khwarazmian_empire,Khwarazmian Empire,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,115
-rashidun_caliphate,Rashidun Caliphate,rustamid_dynasty,Rustamid Dynasty,displacement,kin,,0,0,1,0,115
-spanish_duchy_of_milan,Spanish Duchy of Milan,first_mexican_empire,First Mexican Empire,displacement,kin,,0,0,1,0,115
-spanish_duchy_of_milan,Spanish Duchy of Milan,mexico,Mexico (United Mexican States),displacement,kin,,0,0,1,0,115
-ziyarid_dynasty,Ziyarid Dynasty,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,116
 confederate_states,Confederate States of America,canada,Canada,displacement,kin,,0,0,1,0,117
-hamdanid_emirate,Hamdanid Emirate,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,117
 sajid_dynasty,Sajid dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,118
-spanish_duchy_of_milan,Spanish Duchy of Milan,peru,Republic of Peru,displacement,kin,,0,0,1,0,118
 thirteen_colonies,Thirteen Colonies,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,118
-spanish_duchy_of_milan,Spanish Duchy of Milan,bolivia,Republic of Bolivia,displacement,kin,,0,0,1,0,119
-ghorid_dynasty,Ghorid Sultanate,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,120
-ghorid_dynasty,Ghorid Sultanate,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,120
-ghorid_dynasty,Ghorid Sultanate,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,120
 salgurid_dynasty,Salgurid Dynasty,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,121
-funj_sultanate,Funj Sultanate,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,122
-nanda_empire,Nanda Empire,indo_scythian_kingdom,Indo-Scythian Kingdom,displacement,kin,,0,0,1,0,122
-spanish_duchy_of_milan,Spanish Duchy of Milan,uruguay,Oriental Republic of Uruguay,displacement,kin,,0,0,1,0,122
-carolingian_empire,Frankish Kingdom / Carolingian Empire,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,123
-madurai_sultanate,Madurai Sultanate,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,123
 company_rule_in_india,Company Rule in India (East India Company),canada,Canada,displacement,kin,,0,0,1,0,124
-russian_alaska,Russian America,russian_federation,Russian Federation,displacement,kin,,0,0,1,0,124
-spanish_duchy_of_milan,Spanish Duchy of Milan,ecuador,Republic of Ecuador,displacement,kin,,0,0,1,0,124
-spanish_duchy_of_milan,Spanish Duchy of Milan,venezuela,Republic of Venezuela,displacement,kin,,0,0,1,0,124
-funj_sultanate,Funj Sultanate,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,125
-spanish_duchy_of_milan,Spanish Duchy of Milan,colombia,Republic of Colombia,displacement,kin,,0,0,1,0,125
 zengid_dynasty,Zengid Dynasty,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,125
-rashidun_caliphate,Rashidun Caliphate,idrisid_dynasty,Idrisid Dynasty,displacement,kin,,0,0,1,0,127
 zangid_atabegate,Zangid Atabegate,aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,kin,,0,1,0,1,128
-rawwadid_dynasty,Rawwadid Dynasty,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,129
-ziyadid_dynasty,Ziyadid Dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,130
 cisalpine,Cisalpine / Italian Republic,italian_east_africa,Italian East Africa,displacement,kin,,0,0,1,0,131
-funj_sultanate,Funj Sultanate,republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,131
-karkiya_dynasty,Kar-Kiya Dynasty,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,132
 visigothic_kingdom,Visigothic Kingdom,carolingian_kingdom_of_italy,Kingdom of Italy (Carolingian),displacement,kin,,0,0,1,0,132
 byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,later_byzantine_empire,Byzantine Empire (Nicaea and Palaiologan),displacement,kin,,0,0,1,0,133
 byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,trebizond_empire,Empire of Trebizond,displacement,kin,,0,0,1,0,133
 jamestown_colony,Jamestown Colony,company_rule_in_india,Company Rule in India (East India Company),displacement,kin,,0,0,1,0,133
-byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,despotate_of_epirus,Despotate of Epirus,displacement,kin,,0,0,1,0,134
 cisalpine,Cisalpine / Italian Republic,italian_albania,Italian Albania,displacement,kin,,0,0,1,0,134
-ifat_sultanate,Ifat Sultanate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,134
-mauro_roman_kingdom,Mauro-Roman Kingdom,carolingian_kingdom_of_italy,Kingdom of Italy (Carolingian),displacement,kin,,0,0,1,0,135
-rawwadid_dynasty,Rawwadid Dynasty,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,135
-tulunid_dynasty,Tulunid Dynasty,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,135
 california_republic,California Republic,canada,Canada,displacement,kin,,0,0,1,0,136
 texas_republic,Republic of Texas,canada,Canada,displacement,kin,,0,0,1,0,136
-funj_sultanate,Funj Sultanate,republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,137
-funj_sultanate,Funj Sultanate,united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,137
-kartid_dynasty,Kartid Dynasty,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,137
-kievan_rus,Kievan Rus,bosnian_kingdom,Bosnian Kingdom,displacement,kin,,0,0,1,0,137
 louisiana_territory,Louisiana Territory (French),vichy_france,Vichy France,displacement,kin,,0,0,1,0,137
-samanid_empire,Samanid Empire,eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),displacement,kin,,0,0,1,0,137
-zirid_dynasty,Zirid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,137
 aghlabid_dynasty,Aghlabid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,138
-almoravid_dynasty,Almoravid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,138
-buyid_dynasty,Buyid Dynasty,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,138
-marinid_dynasty,Marinid Dynasty,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,138
-rustamid_dynasty,Rustamid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,138
-spanish_duchy_of_milan,Spanish Duchy of Milan,dominican_republic,Dominican Republic,displacement,kin,,0,0,1,0,138
-al_andalus,Al-Andalus,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,139
-rashidun_caliphate,Rashidun Caliphate,aghlabid_dynasty,Aghlabid Dynasty,displacement,kin,,0,0,1,0,139
 republic_of_genoa,Republic of Genoa,italian_east_africa,Italian East Africa,displacement,kin,,0,0,1,0,139
 republic_of_venice,Venice,italian_east_africa,Italian East Africa,displacement,kin,,0,0,1,0,139
 visigothic_kingdom,Visigothic Kingdom,principality_of_salerno,Principality of Salerno,displacement,kin,,0,0,1,0,140
-crimean_khanate,Crimean Khanate,mongolian_peoples_republic,Mongolian People's Republic,displacement,kin,,0,0,1,0,141
 seljuk_empire,Seljuk Empire,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,141
-funj_sultanate,Funj Sultanate,baathist_syrian_arab_republic,Ba'athist Syria (Syrian Arab Republic),displacement,kin,,0,0,1,0,142
 kingdom_of_great_britain,Kingdom of Great Britain,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,142
-muhallabid_governors,Muhallabid governors,ikhshidid_dynasty,Ikhshidid Dynasty,displacement,kin,,0,0,1,0,142
 republic_of_genoa,Republic of Genoa,italian_albania,Italian Albania,displacement,kin,,0,0,1,0,142
-tulunid_dynasty,Tulunid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,142
-dulafid_dynasty,Dulafid Dynasty,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,143
 macedonian_empire,Macedonian Empire (Alexander),indo_greek_kingdom,Indo-Greek Kingdom,displacement,kin,,0,0,1,0,143
-mauro_roman_kingdom,Mauro-Roman Kingdom,principality_of_salerno,Principality of Salerno,displacement,kin,,0,0,1,0,143
-buyid_dynasty,Buyid Dynasty,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,144
-hamdanid_emirate,Hamdanid Emirate,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,144
 plymouth_colony,Plymouth Colony,texas_republic,Republic of Texas,displacement,kin,,0,0,1,0,145
-almohad_caliphate,Almohad Caliphate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,146
-saadian_dynasty,Saadian Dynasty,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,146
-saadian_dynasty,Saadian Dynasty,muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,146
-sulayhid_dynasty,Sulayhid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,147
-ghaznavid_empire,Ghaznavid Empire,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,149
-ghaznavid_empire,Ghaznavid Empire,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,149
 ghaznavid_empire,Ghaznavid Empire,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,149
-kakuyid_dynasty,Kakuyid Dynasty,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,149
-samanid_empire,Samanid Empire,salgurid_dynasty,Salgurid Dynasty,displacement,kin,,0,0,1,0,149
 dulafid_dynasty,Dulafid Dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,150
-khwarazmian_empire,Khwarazmian Empire,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,150
 crown_of_aragon,Crown of Aragon,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,kin,,0,0,0,1,151
 gujarat_sultanate,Gujarat Sultanate,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,151
 huan_chu,Huan Chu (桓楚),western_liang_555,Western Liang (西梁; Later Liang of Jiangling),same,kin,,0,1,1,1,151
-kartid_dynasty,Kartid Dynasty,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,151
 ritsuryo_japan,Ritsuryō Japan (律令国家),ashikaga_shogunate,Ashikaga Shogunate,same,kin,,0,1,1,1,151
 ritsuryo_japan,Ritsuryō Japan (律令国家),southern_court,Southern Court (南朝),same,kin,,0,1,1,1,151
 bavandid_dynasty,Bavandid Dynasty,safavid_empire,Safavid Empire,expansion,kin,,0,1,0,0,152
-ikhshidid_dynasty,Ikhshidid Dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,152
 jamestown_colony,Jamestown Colony,united_states,United States of America,expansion,kin,,0,1,1,1,152
 norman_county_of_apulia,Norman County of Apulia and Calabria,aragonese_kingdom_of_sicily,Aragonese Kingdom of Sicily,same,kin,,0,0,0,1,152
 norman_county_of_apulia,Norman County of Apulia and Calabria,kingdom_of_naples,Kingdom of Naples,same,kin,,0,0,0,1,152
@@ -3461,29 +2961,19 @@ xianbei,Xianbei,northern_wei,Northern Wei tributary,same,kin,,0,1,0,0,152
 zengid_dynasty,Zengid Dynasty,kara_koyunlu,Kara Koyunlu (Black Sheep Turkmen),same,kin,,0,1,0,0,152
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,kin,,0,1,0,1,153
 huan_chu,Huan Chu (桓楚),chen,Chen Dynasty (陈),same,kin,,0,1,1,1,153
-idrisid_dynasty,Idrisid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,153
-idrisid_dynasty,Idrisid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,153
-ziyadid_dynasty,Ziyadid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,153
 nabataean_kingdom,Nabataean Kingdom,palmyrene_empire,Palmyrene Empire,displacement,kin,,0,0,1,0,154
-ayyubid_sultanate,Ayyubid Sultanate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,155
-ghorid_dynasty,Ghorid Sultanate,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,155
 ghorid_dynasty,Ghorid Sultanate,timurid_empire,Timurid Empire,same,kin,,0,0,1,0,155
-kakuyid_dynasty,Kakuyid Dynasty,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,155
 later_zhou,Later Zhou (后周),jin_dynasty,Jin Dynasty,expansion,kin,,0,0,0,1,155
 northern_wei,Northern Wei tributary,wu_zhou,Wu Zhou (武周),contraction,kin,,0,0,0,1,155
 plymouth_colony,Plymouth Colony,california_republic,California Republic,displacement,kin,,0,0,1,0,155
 ziyarid_dynasty,Ziyarid Dynasty,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,155
 principality_of_transylvania,Principality of Transylvania,austria_hungary,Austria-Hungary / Italian occupation zones,expansion,kin,,0,0,0,1,156
 zengid_dynasty,Zengid Dynasty,aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),expansion,kin,,0,1,0,1,156
-abbasid_caliphate,Abbasid Caliphate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,157
-carolingian_empire,Frankish Kingdom / Carolingian Empire,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,157
-kazan_khanate,Kazan Khanate,khanate_of_kokand,Khanate of Kokand,displacement,kin,,0,0,1,0,157
 aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),kalat_khanate,Kalat Khanate,contraction,kin,,0,0,0,1,158
 ikhshidid_dynasty,Ikhshidid Dynasty,zangid_atabegate,Zangid Atabegate,same,kin,,0,1,1,1,158
 ikhshidid_dynasty,Ikhshidid Dynasty,zengid_dynasty,Zengid Dynasty,same,kin,,0,1,1,1,158
 kara_khanid_khanate,Kara-Khanid Khanate,timurid_empire,Timurid Empire,expansion,kin,,0,1,0,0,158
 rashidun_caliphate,Rashidun Caliphate,ziyadid_dynasty,Ziyadid Dynasty,contraction,kin,,0,0,1,1,158
-spanish_duchy_of_milan,Spanish Duchy of Milan,second_mexican_empire,Second Mexican Empire,displacement,kin,,0,0,1,0,158
 turk_shahis,Türk Shahis,seljuk_empire,Seljuk Empire,expansion,kin,,0,1,0,0,158
 karkiya_dynasty,Kar-Kiya Dynasty,zand_dynasty,Zand Dynasty,same,kin,,0,1,1,1,159
 umayyad_caliphate,Umayyad Caliphate,fatimid_caliphate,Fatimid Caliphate,contraction,kin,,0,1,1,0,159
@@ -3494,13 +2984,11 @@ rashidun_caliphate,Rashidun Caliphate,tahirid_dynasty,Tahirid dynasty,contractio
 yuezhi,Yuezhi,kushan_empire,Kushan Empire,expansion,kin,,0,1,0,0,160
 eastern_jin,Eastern Jin Dynasty,sui_dynasty,Sui Dynasty,expansion,kin,,0,1,0,0,161
 carolingian_empire,Frankish Kingdom / Carolingian Empire,republic_of_genoa,Republic of Genoa,contraction,kin,,0,0,0,1,162
-madurai_sultanate,Madurai Sultanate,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,162
 malwa_sultanate,Malwa Sultanate,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,162
 northern_wei,Northern Wei tributary,balhae,Balhae (Bohai),contraction,kin,,0,0,0,1,163
 western_jin,Western Jin Dynasty,southern_qi,Southern Qi (南齐),contraction,kin,,0,1,0,0,163
 later_han,Later Han,jin_dynasty,Jin Dynasty,expansion,kin,,0,0,0,1,164
 kingdom_of_saba,Kingdom of Saba (Sheba),himyarite_kingdom,Himyarite Kingdom,same,kin,,0,1,1,0,165
-zangid_atabegate,Zangid Atabegate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,165
 ilkhanate,Ilkhanate,safavid_empire,Safavid Empire,contraction,kin,,0,0,1,0,166
 marinid_dynasty,Marinid Dynasty,alawite_dynasty,Alawite Dynasty (Morocco),same,kin,,0,1,1,1,166
 ziyarid_dynasty,Ziyarid Dynasty,ilkhanate,Ilkhanate,expansion,kin,,0,0,1,0,166
@@ -3510,17 +2998,13 @@ hamdanid_emirate,Hamdanid Emirate,ayyubid_sultanate,Ayyubid Sultanate,same,kin,,
 khazar_khaganate,Khazar Khaganate,eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),same,kin,,0,1,0,0,167
 later_zhou,Later Zhou (后周),southern_song,Southern Song Dynasty,displacement,kin,,0,0,1,0,167
 plymouth_colony,Plymouth Colony,british_raj,British Raj,displacement,kin,,0,0,1,0,167
-tahirid_dynasty,Tahirid dynasty,almoravid_dynasty,Almoravid Dynasty,displacement,kin,,0,0,1,0,167
 thirteen_colonies,Thirteen Colonies,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,167
 kangju,Kangju,avar_khaganate,Avar Khaganate,same,kin,,0,1,0,0,168
 kingdom_of_tungning,Kingdom of Tungning (东宁),taiping_heavenly_kingdom,Taiping Heavenly Kingdom (太平天国),unknown,kin,,0,0,1,0,168
 later_jin,Later Jin,jin_dynasty,Jin Dynasty,expansion,kin,,0,0,0,1,168
 sassanid_empire,Sassanid Empire,samanid_empire,Samanid Empire,contraction,kin,,0,1,0,0,168
-sur_empire,Sur Empire,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,168
 wusun,Wusun,avar_khaganate,Avar Khaganate,expansion,kin,,0,1,0,1,168
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,169
-funj_sultanate,Funj Sultanate,republic_of_yemen,Republic of Yemen,displacement,kin,,0,0,1,0,169
-injuid_dynasty,Injuid Dynasty,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,169
 dabuyid_dynasty,Dabuyid Dynasty,ziyarid_dynasty,Ziyarid Dynasty,same,kin,,0,1,0,0,170
 plymouth_colony,Plymouth Colony,confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,170
 sassanid_empire,Sassanid Empire,tahirid_dynasty,Tahirid dynasty,contraction,kin,,0,1,0,0,170
@@ -3536,11 +3020,7 @@ gujarat_sultanate,Gujarat Sultanate,durrani_empire,Durrani Empire,expansion,kin,
 hormuz_kingdom,Hormuz Kingdom,qajar_dynasty,Qajar Dynasty,expansion,kin,,0,1,0,0,174
 idrisid_dynasty,Idrisid Dynasty,banu_ghaniya,Banu Ghaniya,same,kin,,0,1,1,1,174
 khwarazmian_empire,Khwarazmian Empire,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,174
-rawwadid_dynasty,Rawwadid Dynasty,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,174
-tahirid_dynasty,Tahirid dynasty,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,174
-hunnic_empire,Hunnic Empire,xueyantuo,Xueyantuo,displacement,kin,,0,0,1,0,175
 roman_empire,Roman Empire,lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,contraction,kin,,0,0,1,0,175
-fatimid_caliphate,Fatimid Caliphate,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,176
 hohenstaufen,Hohenstaufen Imperial Italy,aragonese_kingdom_of_naples,Aragonese Kingdom of Naples,same,kin,,0,0,0,1,176
 hohenstaufen_sicily,Hohenstaufen Kingdom of Sicily,aragonese_kingdom_of_naples,Aragonese Kingdom of Naples,same,kin,,0,0,0,1,176
 plymouth_colony,Plymouth Colony,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,176
@@ -3552,12 +3032,8 @@ ghorid_dynasty,Ghorid Sultanate,malwa_sultanate,Malwa Sultanate,contraction,kin,
 huan_chu,Huan Chu (桓楚),sui_dynasty,Sui Dynasty,expansion,kin,,0,1,1,1,177
 jamestown_colony,Jamestown Colony,united_kingdom,United Kingdom of Great Britain and Ireland,displacement,kin,,0,0,1,0,177
 new_france,New France,vichy_france,Vichy France,displacement,kin,,0,0,1,0,177
-banu_ghaniya,Banu Ghaniya,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,178
-gujarat_sultanate,Gujarat Sultanate,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,178
-kalmar_union,Kalmar Union,kingdom_of_prussia,Kingdom of Prussia,displacement,kin,,0,0,1,0,178
 later_tang,Later Tang (后唐),jin_dynasty,Jin Dynasty,expansion,kin,,0,0,0,1,178
 ghorid_dynasty,Ghorid Sultanate,jaunpur_sultanate,Jaunpur Sultanate,contraction,kin,,0,0,1,1,179
-ikhshidid_dynasty,Ikhshidid Dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,179
 muhallabid_governors,Muhallabid governors,zirid_dynasty,Zirid Dynasty,same,kin,,0,0,1,1,179
 rashidun_caliphate,Rashidun Caliphate,dulafid_dynasty,Dulafid Dynasty,contraction,kin,,0,0,1,1,179
 gupta_empire,Gupta Empire,pratihara_dynasty,Pratihara Dynasty,expansion,kin,,0,1,1,1,180
@@ -3572,11 +3048,8 @@ afsharid_dynasty,Afsharid Dynasty,islamic_republic_iran,Islamic Republic of Iran
 buyid_dynasty,Buyid Dynasty,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,183
 eastern_han,Eastern Han (东汉),huan_chu,Huan Chu (桓楚),contraction,kin,,0,1,1,0,183
 giudicati_torres,Giudicato of Torres,aragonese_kingdom_of_naples,Aragonese Kingdom of Naples,same,kin,,0,0,0,1,183
-injuid_dynasty,Injuid Dynasty,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,183
-ghaznavid_empire,Ghaznavid Empire,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,184
 ghaznavid_empire,Ghaznavid Empire,timurid_empire,Timurid Empire,contraction,kin,,0,1,1,0,184
 seljuk_empire,Seljuk Empire,aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),contraction,kin,,0,1,0,0,184
-almohad_caliphate,Almohad Caliphate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,185
 rawwadid_dynasty,Rawwadid Dynasty,ilkhanate,Ilkhanate,expansion,kin,,0,0,1,0,185
 umayyad_caliphate,Umayyad Caliphate,ikhshidid_dynasty,Ikhshidid Dynasty,contraction,kin,,0,0,1,1,185
 zand_dynasty,Zand Dynasty,islamic_republic_iran,Islamic Republic of Iran,expansion,kin,,0,1,0,1,185
@@ -3587,58 +3060,40 @@ first_bulgarian_empire,First Bulgarian Empire,despotate_of_epirus,Despotate of E
 former_qin,Former Qin (前秦),sui_dynasty,Sui Dynasty,expansion,kin,,0,0,0,1,187
 kazakh_khanate,Kazakh Khanate,turkestan_assr,Turkestan ASSR,expansion,kin,,0,1,0,0,187
 khwarazmian_empire,Khwarazmian Empire,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,187
-ifat_sultanate,Ifat Sultanate,darfur_sultanate,Darfur Sultanate,displacement,kin,,0,0,1,0,188
 lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,holy_roman_empire,Holy Roman Empire,expansion,kin,,0,0,1,1,188
 lombard_kingdom,Kingdom of the Lombards,holy_roman_empire,Holy Roman Empire,expansion,kin,,0,0,1,1,188
 southern_qi,Southern Qi (南齐),wu_zhou,Wu Zhou (武周),expansion,kin,,0,1,1,1,188
 balhae,Balhae (Bohai),jin_dynasty,Jin Dynasty,same,kin,,0,0,0,1,189
 lombard_duchy_of_benevento,Lombard Duchy of Benevento,angevin_kingdom_of_naples,Angevin Kingdom of Naples,same,kin,,0,0,0,1,189
-malwa_sultanate,Malwa Sultanate,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,189
 principality_of_salerno,Principality of Salerno,angevin_kingdom_of_naples,Angevin Kingdom of Naples,same,kin,,0,0,0,1,189
 safavid_empire,Safavid Empire,pahlavi_dynasty,Pahlavi Dynasty,contraction,kin,,0,1,0,0,189
 southern_ming,Southern Ming (南明),taiping_heavenly_kingdom,Taiping Heavenly Kingdom (太平天国),same,kin,,0,1,1,0,189
 later_tang,Later Tang (后唐),southern_song,Southern Song Dynasty,displacement,kin,,0,0,1,0,190
-ilkhanate,Ilkhanate,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,191
 sur_empire,Sur Empire,durrani_empire,Durrani Empire,expansion,kin,,0,1,0,1,191
-ghorid_dynasty,Ghorid Sultanate,gujarat_sultanate,Gujarat Sultanate,displacement,kin,,0,0,1,0,192
 later_liang,Later Liang (後梁; Five Dynasties),jin_dynasty,Jin Dynasty,expansion,kin,,0,0,0,1,192
-lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,192
-lombard_kingdom,Kingdom of the Lombards,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,192
-sajid_dynasty,Sajid dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,192
 yueban,Yueban (悅般),second_turkic_khaganate,Second Türkic Khaganate,expansion,kin,,0,1,0,1,192
 angevin_kingdom_of_naples,Angevin Kingdom of Naples,french_caribbean,French Caribbean,displacement,kin,,0,0,1,0,193
-kazakh_khanate,Kazakh Khanate,mongolian_peoples_republic,Mongolian People's Republic,displacement,kin,,0,0,1,0,193
 norman_county_of_apulia,Norman County of Apulia and Calabria,aragonese_sardinia,Aragonese Sardinia,same,kin,,0,0,0,1,193
-zengid_dynasty,Zengid Dynasty,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,193
-ayyubid_sultanate,Ayyubid Sultanate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,194
 buyid_dynasty,Buyid Dynasty,ilkhanate,Ilkhanate,expansion,kin,,0,0,1,0,194
 kakuyid_dynasty,Kakuyid Dynasty,kartid_dynasty,Kartid Dynasty,displacement,kin,,0,0,1,0,194
 norman_county_of_apulia,Norman County of Apulia and Calabria,kingdom_of_sardinia,Kingdom of Sardinia,same,kin,,0,0,0,1,194
-seljuk_rum,Sultanate of Rum,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,194
-sur_empire,Sur Empire,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,195
 xuan_han,Xuan Han (玄汉),cao_wei,Cao Wei,same,kin,,0,1,1,0,195
 abbasid_caliphate,Abbasid Caliphate,tahirid_sultanate,Tahirid Sultanate (Yemen),contraction,kin,,0,0,1,0,196
 spanish_duchy_of_milan,Spanish Duchy of Milan,cuba,Republic of Cuba,displacement,kin,,0,0,1,0,196
 xuan_han,Xuan Han (玄汉),shu_han,Shu Han,same,kin,,0,1,1,0,196
 bahmani_sultanate,Bahmani Sultanate,hyderabad_state,Nizam of Hyderabad,same,kin,,0,1,0,1,197
 hunnic_empire,Hunnic Empire,khazar_khaganate,Khazar Khaganate,contraction,kin,,0,0,1,0,197
-idrisid_dynasty,Idrisid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,197
-saffarid_dynasty,Saffarid Dynasty,khwarazmian_empire,Khwarazmian Empire,displacement,kin,,0,0,1,0,197
 xin,Xin Dynasty (新),cao_wei,Cao Wei,contraction,kin,,0,1,1,0,197
 xuan_han,Xuan Han (玄汉),eastern_wu,Eastern Wu,displacement,kin,,0,0,1,0,197
 byzantine_empire,Byzantine Empire,serbian_despotate,Serbian Despotate,contraction,kin,,0,0,0,1,198
 delhi_sultanate,Delhi Sultanate,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,198
 eastern_jin,Eastern Jin Dynasty,tang_dynasty,Tang Dynasty,expansion,kin,,0,1,0,0,198
 kidarites,Kidarites,turk_shahis,Türk Shahis,contraction,kin,,0,0,0,1,198
-sajid_dynasty,Sajid dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,198
-sajid_dynasty,Sajid dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,198
 seljuk_empire,Seljuk Empire,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,198
 tuscan_march,March of Tuscany,duchy_of_milan,Duchy of Milan,same,kin,,0,1,0,1,198
 xin,Xin Dynasty (新),shu_han,Shu Han,contraction,kin,,0,1,1,0,198
 eastern_wu,Eastern Wu,southern_qi,Southern Qi (南齐),same,kin,,0,1,0,0,199
 xin,Xin Dynasty (新),eastern_wu,Eastern Wu,contraction,kin,,0,1,1,0,199
-zirid_dynasty,Zirid Dynasty,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,199
-almoravid_dynasty,Almoravid Dynasty,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,200
 eastern_han,Eastern Han (东汉),liu_song,Liu Song (刘宋),contraction,kin,,0,1,1,0,200
 gupta_empire,Gupta Empire,pala_empire,Pala Empire,contraction,kin,,0,1,0,0,200
 rashidun_caliphate,Rashidun Caliphate,saffarid_dynasty,Saffarid Dynasty,contraction,kin,,0,0,0,1,200
@@ -3651,14 +3106,10 @@ ikhshidid_dynasty,Ikhshidid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,same,kin
 timurid_empire,Timurid Empire,khanate_of_kokand,Khanate of Kokand,contraction,kin,,0,1,0,0,202
 wu_zhou,Wu Zhou (武周),later_liang,Later Liang (後梁; Five Dynasties),contraction,kin,,0,1,0,0,202
 almohad_caliphate,Almohad Caliphate,wattasid_dynasty,Wattasid Dynasty,contraction,kin,,0,1,1,0,203
-gupta_empire,Gupta Empire,rashtrakuta_dynasty,Rashtrakuta Dynasty,displacement,kin,,0,0,1,0,203
 harsha_empire,Harsha Empire,yadava_dynasty,Yadava Dynasty (Devagiri),displacement,kin,,0,0,1,0,203
 old_babylonian,Old Babylonian Empire,middle_assyrian_empire,Middle Assyrian Empire,expansion,kin,,0,0,1,0,203
 plymouth_colony,Plymouth Colony,hawaii_republic,Republic of Hawaiʻi,displacement,kin,,0,0,1,0,203
-saffarid_dynasty,Saffarid Dynasty,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,203
 karkiya_dynasty,Kar-Kiya Dynasty,qajar_dynasty,Qajar Dynasty,expansion,kin,,0,1,0,0,204
-zangid_atabegate,Zangid Atabegate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,204
-ilkhanate,Ilkhanate,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,205
 kakuyid_dynasty,Kakuyid Dynasty,ilkhanate,Ilkhanate,expansion,kin,,0,0,1,0,205
 ghaznavid_empire,Ghaznavid Empire,malwa_sultanate,Malwa Sultanate,displacement,kin,,0,0,1,0,206
 khalji_dynasty,Khalji Dynasty,mughal_empire,Mughal Empire,expansion,kin,,0,1,1,0,206
@@ -3666,10 +3117,8 @@ thirteen_colonies,Thirteen Colonies,canada,Canada,displacement,kin,,0,0,1,0,206
 xianbei,Xianbei,hephthalites,Hephthalites,same,kin,,0,1,0,0,206
 ming_dynasty,Ming Dynasty,taiping_heavenly_kingdom,Taiping Heavenly Kingdom (太平天国),contraction,kin,,0,1,0,0,207
 rashidun_caliphate,Rashidun Caliphate,tulunid_dynasty,Tulunid Dynasty,contraction,kin,,0,0,1,0,207
-samanid_empire,Samanid Empire,delhi_sultanate,Delhi Sultanate,displacement,kin,,0,0,1,0,207
 shun,Shun Dynasty (顺),taiping_heavenly_kingdom,Taiping Heavenly Kingdom (太平天国),displacement,kin,,0,0,1,0,207
 ghaznavid_empire,Ghaznavid Empire,jaunpur_sultanate,Jaunpur Sultanate,displacement,kin,,0,0,1,0,208
-sulayhid_dynasty,Sulayhid Dynasty,bahmani_sultanate,Bahmani Sultanate,displacement,kin,,0,0,1,0,209
 yueban,Yueban (悅般),turgesh_khaganate,Turgesh Khaganate,expansion,kin,,0,1,0,0,209
 sassanid_empire,Sassanid Empire,saffarid_dynasty,Saffarid Dynasty,contraction,kin,,0,1,0,0,210
 western_chalukya,Western Chalukya Empire,mysore_kingdom,Mysore Kingdom,same,kin,,0,1,0,0,210
@@ -3678,9 +3127,7 @@ liu_song,Liu Song (刘宋),wu_zhou,Wu Zhou (武周),expansion,kin,,0,1,1,0,211
 southern_court,Southern Court (南朝),tokugawa_shogunate,Tokugawa Shogunate,same,kin,,0,1,1,0,211
 turgesh_khaganate,Turgesh Khaganate,ghaznavid_empire,Ghaznavid Empire,expansion,kin,,0,1,0,0,211
 western_han,Western Han,cao_wei,Cao Wei,contraction,kin,,0,1,1,0,211
-ziyadid_dynasty,Ziyadid Dynasty,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,211
 aghlabid_dynasty,Aghlabid Dynasty,almohad_caliphate,Almohad Caliphate,expansion,kin,,0,0,1,0,212
-ayyubid_sultanate,Ayyubid Sultanate,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,212
 jamestown_colony,Jamestown Colony,texas_republic,Republic of Texas,displacement,kin,,0,0,1,0,212
 rustamid_dynasty,Rustamid Dynasty,almohad_caliphate,Almohad Caliphate,expansion,kin,,0,0,1,0,212
 western_han,Western Han,shu_han,Shu Han,contraction,kin,,0,1,1,0,212
@@ -3695,85 +3142,52 @@ qin_dynasty,Qin Dynasty,xin,Xin Dynasty (新),same,kin,,0,1,1,0,215
 salgurid_dynasty,Salgurid Dynasty,safavid_empire,Safavid Empire,expansion,kin,,0,0,1,0,215
 carolingian_empire,Frankish Kingdom / Carolingian Empire,norman_county_of_apulia,Norman County of Apulia and Calabria,contraction,kin,,0,0,1,0,216
 chalukya_dynasty,Chalukya Dynasty (Badami),western_chalukya,Western Chalukya Empire,same,kin,,0,1,1,0,216
-ifat_sultanate,Ifat Sultanate,alawite_dynasty,Alawite Dynasty (Morocco),displacement,kin,,0,0,1,0,216
-tulunid_dynasty,Tulunid Dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,216
-banu_ghaniya,Banu Ghaniya,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,217
 timurid_empire,Timurid Empire,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,217
-aghlabid_dynasty,Aghlabid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,218
-aghlabid_dynasty,Aghlabid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,218
-rustamid_dynasty,Rustamid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,218
-rustamid_dynasty,Rustamid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,218
 wu_zhou,Wu Zhou (武周),later_tang,Later Tang (后唐),contraction,kin,,0,1,1,0,218
-rawwadid_dynasty,Rawwadid Dynasty,khalji_dynasty,Khalji Dynasty,displacement,kin,,0,0,1,0,219
-sajid_dynasty,Sajid dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,219
 seljuk_rum,Sultanate of Rum,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,219
 western_jin,Western Jin Dynasty,western_wei,Western Wei / Northern Zhou tributary,contraction,kin,,0,0,1,0,219
-khalji_dynasty,Khalji Dynasty,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,220
 tang_dynasty,Tang Dynasty,southern_song,Southern Song Dynasty,contraction,kin,,0,1,1,0,220
 ghaznavid_empire,Ghaznavid Empire,gujarat_sultanate,Gujarat Sultanate,contraction,kin,,0,1,1,0,221
-vandal_kingdom,Vandal Kingdom of North Africa,papal_states,Papal States,displacement,kin,,0,0,1,0,221
 eastern_wu,Eastern Wu,liang,Liang Dynasty (梁),same,kin,,0,1,0,0,222
 jamestown_colony,Jamestown Colony,california_republic,California Republic,displacement,kin,,0,0,1,0,222
 tulunid_dynasty,Tulunid Dynasty,zangid_atabegate,Zangid Atabegate,same,kin,,0,1,1,0,222
 tulunid_dynasty,Tulunid Dynasty,zengid_dynasty,Zengid Dynasty,same,kin,,0,1,1,0,222
 umayyad_caliphate,Umayyad Caliphate,zirid_dynasty,Zirid Dynasty,contraction,kin,,0,0,1,0,222
 uruk,Uruk,ur_iii,Third Dynasty of Ur (Neo-Sumerian),same,kin,,0,1,1,0,222
-zangid_atabegate,Zangid Atabegate,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,222
 countyduchy_of_savoy,County and Duchy of Savoy,italian_social_republic,Italian Social Republic,same,kin,,0,1,0,0,223
 yuezhi,Yuezhi,xianbei,Xianbei,expansion,kin,,0,1,0,0,223
-dulafid_dynasty,Dulafid Dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,224
-delhi_sultanate,Delhi Sultanate,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,225
-hamdanid_emirate,Hamdanid Emirate,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,225
 himyarite_kingdom,Himyarite Kingdom,abbasid_caliphate,Abbasid Caliphate,expansion,kin,,0,1,0,0,225
 countyduchy_of_savoy,County and Duchy of Savoy,italian_republic,Italian Republic,same,kin,,0,1,0,0,226
-kara_khanid_khanate,Kara-Khanid Khanate,kazan_khanate,Kazan Khanate,displacement,kin,,0,0,1,0,226
-lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,226
-lombard_kingdom,Kingdom of the Lombards,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,226
-saadian_dynasty,Saadian Dynasty,mahdist_state,Mahdist State,displacement,kin,,0,0,1,0,226
-ziyadid_dynasty,Ziyadid Dynasty,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,226
-adal_sultanate,Adal Sultanate,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,228
-adal_sultanate,Adal Sultanate,muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,228
 buyid_dynasty,Buyid Dynasty,khalji_dynasty,Khalji Dynasty,same,kin,,0,0,1,0,228
 kadamba_dynasty,Kadamba Dynasty,rashtrakuta_dynasty,Rashtrakuta Dynasty,same,kin,,0,1,0,0,228
 rashidun_caliphate,Rashidun Caliphate,sajid_dynasty,Sajid dynasty,contraction,kin,,0,0,1,0,228
 hunnic_empire,Hunnic Empire,second_turkic_khaganate,Second Türkic Khaganate,contraction,kin,,0,0,1,0,229
 qin_dynasty,Qin Dynasty,xuan_han,Xuan Han (玄汉),contraction,kin,,0,1,1,0,229
 rashidun_caliphate,Rashidun Caliphate,hamdanid_emirate,Hamdanid Emirate,contraction,kin,,0,0,1,0,229
-rawwadid_dynasty,Rawwadid Dynasty,hormuz_kingdom,Hormuz Kingdom,displacement,kin,,0,0,1,0,229
-dulafid_dynasty,Dulafid Dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,230
-dulafid_dynasty,Dulafid Dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,230
 vakataka_dynasty,Vakataka Dynasty,pratihara_dynasty,Pratihara Dynasty,displacement,kin,,0,0,1,0,230
-hafsid_dynasty,Hafsid Dynasty,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,231
-hafsid_dynasty,Hafsid Dynasty,muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,231
 qin_dynasty,Qin Dynasty,eastern_han,Eastern Han (东汉),same,kin,,0,1,0,0,231
 wu_zhou,Wu Zhou (武周),later_jin,Later Jin,contraction,kin,,0,1,0,0,231
 wu_zhou_1673,Zhou of Wu Sangui (吴周),beiyang_government,Beiyang Government (北洋政府),expansion,kin,,0,1,0,0,231
 wu_zhou_1673,Zhou of Wu Sangui (吴周),republic_of_china,Republic of China,expansion,kin,,0,1,0,0,231
 goguryeo,Goguryeo,later_baekje,Later Baekje (Hubaekje),contraction,kin,,0,1,1,0,232
 silla,Silla,later_baekje,Later Baekje (Hubaekje),same,kin,,0,1,1,0,232
-zengid_dynasty,Zengid Dynasty,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,232
-ziyadid_dynasty,Ziyadid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,232
 goguryeo,Goguryeo,taebong,Taebong (Later Goguryeo),contraction,kin,,0,1,1,0,233
-seljuk_rum,Sultanate of Rum,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,233
 silla,Silla,taebong,Taebong (Later Goguryeo),same,kin,,0,1,1,0,233
 avar_khaganate,Avar Khaganate,western_xia,Western Xia (Tangut Empire),contraction,kin,,0,1,0,0,234
 chera_dynasty,Chera Dynasty,vijayanagara_empire,Vijayanagara Empire,same,kin,,0,1,0,0,234
 jamestown_colony,Jamestown Colony,british_raj,British Raj,displacement,kin,,0,0,1,0,234
 wu_zhou_1673,Zhou of Wu Sangui (吴周),chinese_empire,Empire of China (Yuan Shikai) (中华帝国),expansion,kin,,0,1,0,0,234
-almohad_caliphate,Almohad Caliphate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,235
 banu_ghaniya,Banu Ghaniya,wattasid_dynasty,Wattasid Dynasty,same,kin,,0,1,1,0,235
 first_turkic_khaganate,First Türkic Empire,kara_khanid_khanate,Kara-Khanid Khanate,contraction,kin,,0,1,0,0,237
 jamestown_colony,Jamestown Colony,confederate_states,Confederate States of America,displacement,kin,,0,0,1,0,237
 kenmu_government,Kenmu Government,oda_toyotomi_government,Oda-Toyotomi Government (織豊政権),same,kin,,0,1,1,0,237
 buyid_dynasty,Buyid Dynasty,hormuz_kingdom,Hormuz Kingdom,contraction,kin,,0,1,1,0,238
 aghlabid_dynasty,Aghlabid Dynasty,banu_ghaniya,Banu Ghaniya,same,kin,,0,0,1,0,239
-aq_qoyunlu,Aq Qoyunlu (White Sheep Turkmen),karabakh_khanate,Karabakh Khanate,displacement,kin,,0,0,1,0,239
 kakuyid_dynasty,Kakuyid Dynasty,khalji_dynasty,Khalji Dynasty,expansion,kin,,0,0,1,0,239
 rustamid_dynasty,Rustamid Dynasty,banu_ghaniya,Banu Ghaniya,same,kin,,0,0,1,0,239
 western_jin,Western Jin Dynasty,western_liang_555,Western Liang (西梁; Later Liang of Jiangling),contraction,kin,,0,1,0,0,239
 angevin_kingdom_of_naples,Angevin Kingdom of Naples,louisiana_territory,Louisiana Territory (French),displacement,kin,,0,0,1,0,240
 baekje,Baekje,later_baekje,Later Baekje (Hubaekje),same,kin,,0,1,1,0,240
-hamdanid_emirate,Hamdanid Emirate,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,240
 kamakura_shogunate,Kamakura Shogunate,oda_toyotomi_government,Oda-Toyotomi Government (織豊政権),same,kin,,0,1,1,0,240
 salgurid_dynasty,Salgurid Dynasty,mughal_empire,Mughal Empire,displacement,kin,,0,0,1,0,240
 xuan_han,Xuan Han (玄汉),western_jin,Western Jin Dynasty,expansion,kin,,0,1,1,0,240
@@ -3782,34 +3196,26 @@ northern_song,Northern Song Dynasty,ming_dynasty,Ming Dynasty,expansion,kin,,0,1
 western_jin,Western Jin Dynasty,chen,Chen Dynasty (陈),contraction,kin,,0,1,0,0,241
 carolingian_kingdom_of_italy,Kingdom of Italy (Carolingian),norman_kingdom_of_sicily,Norman Kingdom of Sicily,same,kin,,0,0,1,0,242
 saffarid_dynasty,Saffarid Dynasty,kartid_dynasty,Kartid Dynasty,contraction,kin,,0,1,1,0,242
-sajid_dynasty,Sajid dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,242
 wu_zhou,Wu Zhou (武周),later_han,Later Han,contraction,kin,,0,1,0,0,242
 xin,Xin Dynasty (新),western_jin,Western Jin Dynasty,same,kin,,0,1,1,0,242
 jamestown_colony,Jamestown Colony,dominion_of_canada,Dominion of Canada,displacement,kin,,0,0,1,0,243
 kingdom_of_jerusalem,Kingdom of Jerusalem,new_france,New France,displacement,kin,,0,0,1,0,243
 safavid_empire,Safavid Empire,islamic_republic_iran,Islamic Republic of Iran,contraction,kin,,0,1,0,0,243
-tulunid_dynasty,Tulunid Dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,243
-ayyubid_sultanate,Ayyubid Sultanate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,244
-fatimid_caliphate,Fatimid Caliphate,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,244
 timurid_empire,Timurid Empire,zand_dynasty,Zand Dynasty,contraction,kin,,0,0,1,0,244
 jaunpur_sultanate,Jaunpur Sultanate,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,245
 ziyarid_dynasty,Ziyarid Dynasty,injuid_dynasty,Injuid Dynasty,same,kin,,0,1,1,0,245
 ziyarid_dynasty,Ziyarid Dynasty,jalayirid_sultanate,Jalayirid Sultanate,expansion,kin,,0,0,1,0,245
-ziyarid_dynasty,Ziyarid Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,245
-abbasid_caliphate,Abbasid Caliphate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,246
 hamdanid_emirate,Hamdanid Emirate,mamluk_sultanate,Mamluk Sultanate,same,kin,,0,0,1,0,246
 hunnic_empire,Hunnic Empire,turgesh_khaganate,Turgesh Khaganate,contraction,kin,,0,0,1,0,246
 pisan_county_of_cagliari,Pisan County of Cagliari,grand_duchy_of_tuscany,Grand Duchy of Tuscany,same,kin,,0,1,1,0,246
 samanid_empire,Samanid Empire,kartid_dynasty,Kartid Dynasty,contraction,kin,,0,1,1,0,246
 wu_zhou,Wu Zhou (武周),later_zhou,Later Zhou (后周),contraction,kin,,0,1,1,0,246
 wu_zhou_1673,Zhou of Wu Sangui (吴周),wuhan_government,Wuhan Government (武汉政府),same,kin,,0,1,0,0,246
-moghulistan,Moghulistan Khanate,khanate_of_kokand,Khanate of Kokand,displacement,kin,,0,0,1,0,247
 muhallabid_governors,Muhallabid governors,almoravid_dynasty,Almoravid Dynasty,expansion,kin,,0,0,1,0,247
 ostrogothic_kingdom,Ostrogothic Kingdom of Italy,tuscan_march,March of Tuscany,same,kin,,0,0,1,0,247
 wu_zhou_1673,Zhou of Wu Sangui (吴周),nationalist_government,Nationalist Government (国民政府),expansion,kin,,0,1,0,0,247
 dabuyid_dynasty,Dabuyid Dynasty,kakuyid_dynasty,Kakuyid Dynasty,same,kin,,0,1,0,0,248
 rashidun_caliphate,Rashidun Caliphate,fatimid_caliphate,Fatimid Caliphate,contraction,kin,,0,1,1,0,248
-tahirid_dynasty,Tahirid dynasty,almohad_caliphate,Almohad Caliphate,displacement,kin,,0,0,1,0,248
 chalukya_dynasty,Chalukya Dynasty (Badami),hoysala_dynasty,Hoysala Empire,same,kin,,0,1,1,0,249
 kakuyid_dynasty,Kakuyid Dynasty,hormuz_kingdom,Hormuz Kingdom,same,kin,,0,1,1,0,249
 goguryeo,Goguryeo,goryeo,Goryeo Dynasty,contraction,kin,,0,1,0,0,250
@@ -3817,49 +3223,28 @@ silla,Silla,goryeo,Goryeo Dynasty,same,kin,,0,1,0,0,250
 southern_ming,Southern Ming (南明),beiyang_government,Beiyang Government (北洋政府),expansion,kin,,0,1,0,0,250
 southern_ming,Southern Ming (南明),republic_of_china,Republic of China,expansion,kin,,0,1,0,0,250
 wu_zhou_1673,Zhou of Wu Sangui (吴周),chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),same,kin,,0,1,0,0,250
-zengid_dynasty,Zengid Dynasty,wattasid_dynasty,Wattasid Dynasty,displacement,kin,,0,0,1,0,250
-dulafid_dynasty,Dulafid Dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,251
-visigothic_kingdom,Visigothic Kingdom,holy_roman_empire,Holy Roman Empire,displacement,kin,,0,0,1,0,251
-wattasid_dynasty,Wattasid Dynasty,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,251
-wattasid_dynasty,Wattasid Dynasty,muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,251
 plymouth_colony,Plymouth Colony,british_military_administration,British Military Administration,displacement,kin,,0,0,1,0,252
 kara_khanid_khanate,Kara-Khanid Khanate,kazakh_khanate,Kazakh Khanate,contraction,kin,,0,1,0,0,253
 saffarid_dynasty,Saffarid Dynasty,ilkhanate,Ilkhanate,expansion,kin,,0,0,1,0,253
 southern_ming,Southern Ming (南明),chinese_empire,Empire of China (Yuan Shikai) (中华帝国),expansion,kin,,0,1,0,0,253
 vakataka_dynasty,Vakataka Dynasty,rashtrakuta_dynasty,Rashtrakuta Dynasty,same,kin,,0,0,1,0,253
-mauro_roman_kingdom,Mauro-Roman Kingdom,holy_roman_empire,Holy Roman Empire,displacement,kin,,0,0,1,0,254
 muhallabid_governors,Muhallabid governors,sulayhid_dynasty,Sulayhid Dynasty,displacement,kin,,0,0,1,0,254
-salgurid_dynasty,Salgurid Dynasty,sur_empire,Sur Empire,displacement,kin,,0,0,1,0,254
-tahirid_dynasty,Tahirid dynasty,zangid_atabegate,Zangid Atabegate,displacement,kin,,0,0,1,0,254
-tahirid_dynasty,Tahirid dynasty,zengid_dynasty,Zengid Dynasty,displacement,kin,,0,0,1,0,254
 yueban,Yueban (悅般),uyghur_khaganate,Uyghur Khaganate,expansion,kin,,0,1,0,0,254
-zangid_atabegate,Zangid Atabegate,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,254
-eastern_wu,Eastern Wu,western_wei,Western Wei / Northern Zhou tributary,displacement,kin,,0,0,1,0,255
 idrisid_dynasty,Idrisid Dynasty,hafsid_dynasty,Hafsid Dynasty,same,kin,,0,1,1,0,255
-visigothic_kingdom,Visigothic Kingdom,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,255
 wu_zhou,Wu Zhou (武周),northern_song,Northern Song Dynasty,same,kin,,0,1,1,0,255
 wu_zhou,Wu Zhou (武周),song_dynasty,Song Dynasty,same,kin,,0,1,1,0,255
 western_han,Western Han,western_jin,Western Jin Dynasty,same,kin,,0,1,1,0,256
-saadian_dynasty,Saadian Dynasty,hashimite_kingdom_of_hejaz,Kingdom of Hejaz (Hashemite),displacement,kin,,0,0,1,0,257
 samanid_empire,Samanid Empire,ilkhanate,Ilkhanate,expansion,kin,,0,0,1,0,257
 xiongnu,Xiongnu Confederation,hunnic_empire,Hunnic Empire,expansion,kin,,0,0,1,0,257
 baekje,Baekje,goryeo,Goryeo Dynasty,same,kin,,0,1,0,0,258
-mauro_roman_kingdom,Mauro-Roman Kingdom,kingdom_of_poland,Kingdom of Poland,displacement,kin,,0,0,1,0,258
 eastern_han,Eastern Han (东汉),southern_qi,Southern Qi (南齐),contraction,kin,,0,1,1,0,259
 wu_zhou_1673,Zhou of Wu Sangui (吴周),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),same,kin,,0,1,0,0,259
 ajuran_sultanate,Ajuran Sultanate,somali_republic,Somali Republic,same,kin,,0,1,0,0,260
 akkadian_empire,Akkadian Empire,old_babylonian,Old Babylonian Empire,contraction,kin,,0,0,1,0,260
-ikhshidid_dynasty,Ikhshidid Dynasty,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,260
 toltec_empire,Toltec Empire,aztec_empire,Aztec Empire (Mexico-Tenochtitlan),same,kin,,0,1,1,0,260
 odoacer_kingdom,Kingdom of Odoacer,papal_states,Papal States,same,kin,,0,0,1,0,261
-aghlabid_dynasty,Aghlabid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,262
 duchy_of_milan,Duchy of Milan,cisalpine,Cisalpine / Italian Republic,same,kin,,0,1,0,0,262
-rustamid_dynasty,Rustamid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,262
-saadian_dynasty,Saadian Dynasty,kingdom_of_iraq,Kingdom of Iraq,displacement,kin,,0,0,1,0,262
 mauro_roman_kingdom,Mauro-Roman Kingdom,zirid_dynasty,Zirid Dynasty,same,kin,,0,1,0,0,264
-rawwadid_dynasty,Rawwadid Dynasty,injuid_dynasty,Injuid Dynasty,displacement,kin,,0,0,1,0,264
-rawwadid_dynasty,Rawwadid Dynasty,jalayirid_sultanate,Jalayirid Sultanate,displacement,kin,,0,0,1,0,264
-rawwadid_dynasty,Rawwadid Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,264
 byzantine_sardinia,Byzantine Sardinia,byzantine_catepanate_of_italy,Byzantine Catepanate of Italy,same,kin,,0,1,1,0,265
 eastern_zhou,Eastern Zhou (东周),xin,Xin Dynasty (新),same,kin,,0,1,1,0,265
 oda_toyotomi_government,Oda-Toyotomi Government (織豊政権),empire_of_japan,Empire of Japan (Meiji),expansion,kin,,0,1,0,0,265
@@ -3870,12 +3255,7 @@ zhou_dynasty,Zhou Dynasty,xin,Xin Dynasty (新),same,kin,,0,1,1,0,265
 mongol_empire,Mongol Empire,dzungar_khanate,Dzungar Khanate,contraction,kin,,0,1,0,0,266
 southern_ming,Southern Ming (南明),nationalist_government,Nationalist Government (国民政府),expansion,kin,,0,1,0,0,266
 tulunid_dynasty,Tulunid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,same,kin,,0,0,1,0,266
-banu_ghaniya,Banu Ghaniya,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,267
 kenmu_government,Kenmu Government,tokugawa_shogunate,Tokugawa Shogunate,same,kin,,0,1,1,0,267
-vandal_kingdom,Vandal Kingdom of North Africa,tuscan_march,March of Tuscany,displacement,kin,,0,0,1,0,267
-zirid_dynasty,Zirid Dynasty,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,267
-ziyadid_dynasty,Ziyadid Dynasty,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,267
-almoravid_dynasty,Almoravid Dynasty,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,268
 ming_dynasty,Ming Dynasty,beiyang_government,Beiyang Government (北洋政府),contraction,kin,,0,1,1,0,268
 ming_dynasty,Ming Dynasty,republic_of_china,Republic of China,same,kin,,0,1,0,0,268
 shun,Shun Dynasty (顺),beiyang_government,Beiyang Government (北洋政府),expansion,kin,,0,1,0,0,268
@@ -3890,31 +3270,19 @@ kamakura_shogunate,Kamakura Shogunate,tokugawa_shogunate,Tokugawa Shogunate,same
 ming_dynasty,Ming Dynasty,chinese_empire,Empire of China (Yuan Shikai) (中华帝国),contraction,kin,,0,1,1,0,271
 shun,Shun Dynasty (顺),chinese_empire,Empire of China (Yuan Shikai) (中华帝国),expansion,kin,,0,1,0,0,271
 turgesh_khaganate,Turgesh Khaganate,seljuk_empire,Seljuk Empire,expansion,kin,,0,1,0,0,271
-jaunpur_sultanate,Jaunpur Sultanate,zand_dynasty,Zand Dynasty,displacement,kin,,0,0,1,0,272
 shu_han,Shu Han,western_wei,Western Wei / Northern Zhou tributary,same,kin,,0,0,1,0,272
 buyid_dynasty,Buyid Dynasty,injuid_dynasty,Injuid Dynasty,contraction,kin,,0,1,1,0,273
 buyid_dynasty,Buyid Dynasty,jalayirid_sultanate,Jalayirid Sultanate,same,kin,,0,0,1,0,273
-buyid_dynasty,Buyid Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,273
 latin_empire,Latin Empire,new_france,New France,displacement,kin,,0,0,1,0,273
-saadian_dynasty,Saadian Dynasty,saudi_arabia,Kingdom of Saudi Arabia,displacement,kin,,0,0,1,0,273
-dulafid_dynasty,Dulafid Dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,274
 rashidun_caliphate,Rashidun Caliphate,ikhshidid_dynasty,Ikhshidid Dynasty,contraction,kin,,0,0,1,0,274
 eastern_wu,Eastern Wu,western_liang_555,Western Liang (西梁; Later Liang of Jiangling),same,kin,,0,1,0,0,275
-ikhshidid_dynasty,Ikhshidid Dynasty,marinid_dynasty,Marinid Dynasty,displacement,kin,,0,0,1,0,275
-tahirid_dynasty,Tahirid dynasty,banu_ghaniya,Banu Ghaniya,displacement,kin,,0,0,1,0,275
 eldiguzid_dynasty,Eldiguzid Dynasty (Ildeguzids),safavid_empire,Safavid Empire,expansion,kin,,0,0,1,0,276
-idrisid_dynasty,Idrisid Dynasty,mamluk_sultanate,Mamluk Sultanate,displacement,kin,,0,0,1,0,276
 shang_dynasty,Shang Dynasty,eastern_zhou,Eastern Zhou (东周),expansion,kin,,0,1,1,0,276
 eastern_wu,Eastern Wu,chen,Chen Dynasty (陈),same,kin,,0,1,0,0,277
 kushano_sasanian_kingdom,Kushano-Sasanian Kingdom,dabuyid_dynasty,Dabuyid Dynasty,displacement,kin,,0,0,1,0,277
-sulayhid_dynasty,Sulayhid Dynasty,adal_sultanate,Adal Sultanate,displacement,kin,,0,0,1,0,277
-bahmani_sultanate,Bahmani Sultanate,kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,278
-bahmani_sultanate,Bahmani Sultanate,muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,278
-great_moravia,Great Moravia,second_bulgarian_empire,Second Bulgarian Empire,displacement,kin,,0,0,1,0,278
 southern_ming,Southern Ming (南明),wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),same,kin,,0,1,0,0,278
 western_roman_empire,Western Roman Empire,papal_states,Papal States,contraction,kin,,0,0,1,0,278
 eastern_zhou,Eastern Zhou (东周),xuan_han,Xuan Han (玄汉),contraction,kin,,0,1,1,0,279
-kara_koyunlu,Kara Koyunlu (Black Sheep Turkmen),karabakh_khanate,Karabakh Khanate,displacement,kin,,0,0,1,0,279
 sassanid_empire,Sassanid Empire,ziyarid_dynasty,Ziyarid Dynasty,contraction,kin,,0,1,0,0,279
 teutonic_order,Teutonic Order (Monastic State),austrian_empire,Austrian Empire,displacement,kin,,0,0,1,0,279
 zhou_dynasty,Zhou Dynasty,xuan_han,Xuan Han (玄汉),contraction,kin,,0,1,1,0,279
@@ -3924,23 +3292,15 @@ ziyarid_dynasty,Ziyarid Dynasty,karkiya_dynasty,Kar-Kiya Dynasty,same,kin,,0,1,1
 ziyarid_dynasty,Ziyarid Dynasty,timurid_empire,Timurid Empire,expansion,kin,,0,0,1,0,280
 duchy_of_milan,Duchy of Milan,kingdom_of_the_two_sicilies,Kingdom of the Two Sicilies,same,kin,,0,1,0,0,281
 eastern_zhou,Eastern Zhou (东周),eastern_han,Eastern Han (东汉),same,kin,,0,1,0,0,281
-hamdanid_emirate,Hamdanid Emirate,ifat_sultanate,Ifat Sultanate,displacement,kin,,0,0,1,0,281
 ikhshidid_dynasty,Ikhshidid Dynasty,mamluk_sultanate,Mamluk Sultanate,same,kin,,0,1,1,0,281
-kalmar_union,Kalmar Union,austrian_empire,Austrian Empire,displacement,kin,,0,0,1,0,281
-khwarazmian_empire,Khwarazmian Empire,safavid_empire,Safavid Empire,displacement,kin,,0,0,1,0,281
 zhou_dynasty,Zhou Dynasty,eastern_han,Eastern Han (东汉),same,kin,,0,1,0,0,281
 eastern_han,Eastern Han (东汉),liang,Liang Dynasty (梁),contraction,kin,,0,1,1,0,282
-zengid_dynasty,Zengid Dynasty,funj_sultanate,Funj Sultanate,displacement,kin,,0,0,1,0,282
-fatimid_caliphate,Fatimid Caliphate,tahirid_sultanate,Tahirid Sultanate (Yemen),displacement,kin,,0,0,1,0,283
-great_moravia,Great Moravia,serbian_empire,Serbian Empire (Nemanjić Dynasty),displacement,kin,,0,0,1,0,283
 ming_dynasty,Ming Dynasty,wuhan_government,Wuhan Government (武汉政府),contraction,kin,,0,1,1,0,283
 sassanid_empire,Sassanid Empire,buyid_dynasty,Buyid Dynasty,contraction,kin,,0,1,0,0,283
 kakuyid_dynasty,Kakuyid Dynasty,injuid_dynasty,Injuid Dynasty,same,kin,,0,1,1,0,284
 kakuyid_dynasty,Kakuyid Dynasty,jalayirid_sultanate,Jalayirid Sultanate,expansion,kin,,0,0,1,0,284
-kakuyid_dynasty,Kakuyid Dynasty,madurai_sultanate,Madurai Sultanate,displacement,kin,,0,0,1,0,284
 ming_dynasty,Ming Dynasty,nationalist_government,Nationalist Government (国民政府),contraction,kin,,0,1,1,0,284
 republic_of_florence,Republic of Florence,kingdom_of_the_two_sicilies,Kingdom of the Two Sicilies,same,kin,,0,1,0,0,284
-saadian_dynasty,Saadian Dynasty,lebanese_republic,Lebanese Republic,displacement,kin,,0,0,1,0,284
 shun,Shun Dynasty (顺),nationalist_government,Nationalist Government (国民政府),expansion,kin,,0,1,0,0,284
 lombard_duchy_of_spoleto,Lombard Duchy of Spoleto,norman_county_of_apulia,Norman County of Apulia and Calabria,same,kin,,0,0,1,0,285
 lombard_kingdom,Kingdom of the Lombards,norman_county_of_apulia,Norman County of Apulia and Calabria,same,kin,,0,0,1,0,285
@@ -3950,7 +3310,6 @@ kushano_sasanian_kingdom,Kushano-Sasanian Kingdom,bavandid_dynasty,Bavandid Dyna
 carolingian_empire,Frankish Kingdom / Carolingian Empire,norman_kingdom_of_sicily,Norman Kingdom of Sicily,contraction,kin,,0,0,1,0,287
 chagatai_khanate,Chagatai Khanate,dzungar_khanate,Dzungar Khanate,contraction,kin,,0,1,0,0,287
 ming_dynasty,Ming Dynasty,chinese_soviet_republic,Chinese Soviet Republic (中华苏维埃),contraction,kin,,0,1,1,0,287
-saadian_dynasty,Saadian Dynasty,kingdom_of_jordan,Hashemite Kingdom of Jordan,displacement,kin,,0,0,1,0,287
 saffarid_dynasty,Saffarid Dynasty,khalji_dynasty,Khalji Dynasty,same,kin,,0,0,1,0,287
 southern_ming,Southern Ming (南明),peoples_republic_of_china,People's Republic of China,expansion,kin,,0,1,0,0,287
 kara_khanid_khanate,Kara-Khanid Khanate,khanate_of_bukhara,Khanate of Bukhara,contraction,kin,,0,1,1,0,288
@@ -3960,23 +3319,16 @@ mamluk_sultanate,Mamluk Sultanate,muhammad_ali_dynasty,Muhammad Ali dynasty,same
 ming_dynasty,Ming Dynasty,manchukuo,Manchukuo,contraction,kin,,0,1,0,0,288
 tahirid_sultanate,Tahirid Sultanate (Yemen),kingdom_of_egypt,Kingdom of Egypt,displacement,kin,,0,0,1,0,288
 tahirid_sultanate,Tahirid Sultanate (Yemen),muhammad_ali_dynasty,Muhammad Ali dynasty,displacement,kin,,0,0,1,0,288
-ayyubid_sultanate,Ayyubid Sultanate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,289
 north_yuan,North Yuan,mongolian_peoples_republic,Mongolian People's Republic,same,kin,,0,1,1,0,289
 northern_yuan,Northern Yuan,mongolian_peoples_republic,Mongolian People's Republic,same,kin,,0,1,0,0,289
 sui_dynasty,Sui Dynasty,later_liang,Later Liang (後梁; Five Dynasties),contraction,kin,,0,1,0,0,289
-visigothic_kingdom,Visigothic Kingdom,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,289
 ostrogothic_kingdom,Ostrogothic Kingdom of Italy,carolingian_kingdom_of_italy,Kingdom of Italy (Carolingian),same,kin,,0,1,1,0,290
 teutonic_order,Teutonic Order (Monastic State),german_confederation,German Confederation (Deutscher Bund),displacement,kin,,0,0,1,0,290
 umayyad_caliphate,Umayyad Caliphate,almoravid_dynasty,Almoravid Dynasty,contraction,kin,,0,0,1,0,290
 abbasid_caliphate,Abbasid Caliphate,saadian_dynasty,Saadian Dynasty,contraction,kin,,0,0,1,0,291
 khwarazmian_empire,Khwarazmian Empire,khanate_of_khiva,Khanate of Khiva,same,kin,,0,1,0,0,291
 plymouth_colony,Plymouth Colony,canada,Canada,displacement,kin,,0,0,1,0,291
-samanid_empire,Samanid Empire,khalji_dynasty,Khalji Dynasty,displacement,kin,,0,0,1,0,291
-jalayirid_sultanate,Jalayirid Sultanate,hyderabad_state,Nizam of Hyderabad,displacement,kin,,0,0,1,0,292
-kalmar_union,Kalmar Union,german_confederation,German Confederation (Deutscher Bund),displacement,kin,,0,0,1,0,292
-mauro_roman_kingdom,Mauro-Roman Kingdom,kingdom_of_hungary,Kingdom of Hungary,displacement,kin,,0,0,1,0,292
 xuan_han,Xuan Han (玄汉),eastern_jin,Eastern Jin Dynasty,displacement,kin,,0,0,1,0,292
-saadian_dynasty,Saadian Dynasty,republic_of_egypt,Republic of Egypt,displacement,kin,,0,0,1,0,293
 xin,Xin Dynasty (新),eastern_jin,Eastern Jin Dynasty,contraction,kin,,0,1,1,0,294
 ashikaga_shogunate,Ashikaga Shogunate,empire_of_japan,Empire of Japan (Meiji),expansion,kin,,0,1,0,0,295
 ming_dynasty,Ming Dynasty,wang_jingwei_regime,Wang Jingwei Regime (汪精卫政权),contraction,kin,,0,1,1,0,296
@@ -3984,14 +3336,7 @@ chera_dynasty,Chera Dynasty,mysore_kingdom,Mysore Kingdom,same,kin,,0,1,0,0,297
 saffarid_dynasty,Saffarid Dynasty,hormuz_kingdom,Hormuz Kingdom,contraction,kin,,0,1,1,0,297
 umayyad_caliphate,Umayyad Caliphate,sulayhid_dynasty,Sulayhid Dynasty,contraction,kin,,0,0,1,0,297
 ostrogothic_kingdom,Ostrogothic Kingdom of Italy,principality_of_salerno,Principality of Salerno,same,kin,,0,1,1,0,298
-tahirid_dynasty,Tahirid dynasty,ayyubid_sultanate,Ayyubid Sultanate,displacement,kin,,0,0,1,0,298
 kara_khanid_khanate,Kara-Khanid Khanate,khanate_of_khiva,Khanate of Khiva,contraction,kin,,0,1,1,0,299
-rawwadid_dynasty,Rawwadid Dynasty,karkiya_dynasty,Kar-Kiya Dynasty,displacement,kin,,0,0,1,0,299
-rawwadid_dynasty,Rawwadid Dynasty,timurid_empire,Timurid Empire,displacement,kin,,0,0,1,0,299
-saadian_dynasty,Saadian Dynasty,republic_of_iraq,Republic of Iraq,displacement,kin,,0,0,1,0,299
-saadian_dynasty,Saadian Dynasty,united_arab_republic,United Arab Republic,displacement,kin,,0,0,1,0,299
-zangid_atabegate,Zangid Atabegate,saadian_dynasty,Saadian Dynasty,displacement,kin,,0,0,1,0,299
 croatian_kingdom,Croatian Kingdom,serbian_despotate,Serbian Despotate,same,kin,,0,0,1,0,300
 galicia_volhynia,Principality of Galicia-Volhynia,cossack_hetmanate,Cossack Hetmanate,displacement,kin,,0,0,1,0,300
 gupta_empire,Gupta Empire,yadava_dynasty,Yadava Dynasty (Devagiri),displacement,kin,,0,0,1,0,300
-sajid_dynasty,Sajid dynasty,hafsid_dynasty,Hafsid Dynasty,displacement,kin,,0,0,1,0,300

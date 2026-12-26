@@ -514,7 +514,11 @@ for (const r of T.polity_territory) {
 const sortsNoLater = (a, b) => a.start < b.start || (a.start === b.start && a.end >= b.end);
 for (const e of succ) {
   const key = `${e.from_polity_id} → ${e.to_polity_id}`;
-  if (!csv.toBool(e.same_ethnicity) && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
+  // "No people" reads the two polities' ruling ethnicity, not the same_ethnicity
+  // flag, which only the ethnicity strategy sets and only with shared land.
+  const fromP = polityById.get(e.from_polity_id), toP = polityById.get(e.to_polity_id);
+  const samePeople = !!fromP && !!toP && fromP.id_ruling_ethnicity !== '' && fromP.id_ruling_ethnicity === toP.id_ruling_ethnicity;
+  if (!samePeople && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
   if (+e.temporal_gap_years > 200) plaus.gap_over_200.push(`${key} (gap ${e.temporal_gap_years}y)`);
   const terrs = csv.splitPipe(e.shared_territories);
   if (terrs.length) {

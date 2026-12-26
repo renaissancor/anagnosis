@@ -55,7 +55,8 @@ is **only** expressed by `parent_id`.
 
 `generate-successions.js` computes one edge per polity pair from territory
 adjacency (consecutive or overlapping control of the same territory) plus
-attribute matches (same ethnicity, same language, same religion). It writes
+attribute matches (same ethnicity, same language, same religion; same
+language also needs a shared territory or the same ruling ethnicity). It writes
 `derived/polity_succession.csv` with `territorial_direction` and one `relation`
 class per edge, applied in order: `kin` (no shared territory), `coexisted`
 (gap below -10 years), `continuation` / `replacement` (gap up to 50 years; same

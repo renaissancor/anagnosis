@@ -8,7 +8,7 @@
  * Signals that make a pair an edge:
  *   1. TERRITORY:  Consecutive or overlapping control of the same territory
  *   2. ETHNICITY:  Same ruling ethnicity and a shared territory
- *   3. LANGUAGE:   Same ruling language
+ *   3. LANGUAGE:   Same ruling language, and a shared territory or the same ruling ethnicity
  *   4. RELIGION:   Same ruling religion and a shared territory
  *
  * Each edge gets one `relation` class (decided 2026-12-03, docs/model/graph.md):
@@ -173,7 +173,14 @@ Object.values(politiesByLang).forEach(group => {
     for (let j = i + 1; j < group.length; j++) {
       const gap = group[j].start - (group[i].end || group[j].start);
       if (gap > 300) break;
-      addEdge(group[i].id, group[j].id, { same_language: true });
+      // Same language alone is not enough (owner, 2026-12-26, TODO #147): the
+      // pair must also share a territory anywhere in either lifetime, or have
+      // the same ruling ethnicity. The two conditions are independent.
+      const sameEth = !!group[i].ethStr && group[i].ethStr === group[j].ethStr;
+      const aTerrs = new Set((polityTerritories[group[i].id] || []).map(t => t.territory_id));
+      const bTerrs = (polityTerritories[group[j].id] || []).map(t => t.territory_id);
+      const shared = bTerrs.some(t => aTerrs.has(t));
+      if (shared || sameEth) addEdge(group[i].id, group[j].id, { same_language: true });
     }
   }
 });
