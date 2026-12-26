@@ -13,7 +13,7 @@ Routes, as defined in [`../../model/api.md`](../../model/api.md): `/api/claim`, 
 ## Rules
 
 1. `?id=<polity>` chooses a polity; `&evidence=chosen|all` adds candidates (`public/graph.js:10`).
-2. Candidates appear only on request, as faint undirected pencil lines, one per pair (`public/graph.js:5`, `:164`).
+2. Candidates appear only on request, as faint undirected pencil lines, one per pair (`public/graph.js:5`, `:228`).
 3. Decided claims are glowing arrows coloured by transfer mode, with a tick at the transfer year (loop, 2026-12-08).
 4. The chosen polity and its claim partners are never covered by the panel or a name (loop round 15).
 
@@ -25,14 +25,15 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `graph.js` 964, `graph.html` 53, `graph-view.css` 99 (`wc -l`) |
+| Lines | `graph.js` 1028, `graph.html` 55, `graph-view.css` 99 (`wc -l`) |
+| Claim-arrow crossings, greedy rows against RowOrder rows | 0 and 0, so the greedy rows stay; pass-overs 0 and 0; both layouts 9–10 ms; page load 643–796 ms against 633–783 before (`#graph` `data-crossings`, `data-passovers`, `data-layout-ms`; headless, 1440 and 390, bare, Ottoman `chosen` and `all`) |
 | Pairs with more than one decided claim | 0 of 14 claims (`/api/claim`), so no arc shows today |
 | sigma stage height against `#graph` | 658 vs 657.9 at 1440 (DPR 1); 470 vs 469.7 at 390 (DPR 2) (canvas CSS height, set from sigma's dimensions; 750 and 554 before the #114 strip took 92 and 84 pixels; 583 at 390 before #140) |
 | sigma instances | 1 (`grep -c "new Sigma" public/graph.js`) |
 
 ## Queued
 
-Kept by this view's `view-builder` since 2026-12-26 (#138). TODO rows: #122, #125 (PROPOSED, stays in the lab); defects #53, #55. Done 2026-12-26 on this view: #114, #115, #116, #117 (view part), #119, #121 (view part), #126, #131, #140. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+Kept by this view's `view-builder` since 2026-12-26 (#138). TODO rows: #125 (PROPOSED, stays in the lab); defects #53, #55. Done 2026-12-26 on this view: #114, #115, #116, #117 (view part), #119, #121 (view part), #122 (step 2), #126, #131, #140. The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
@@ -43,6 +44,7 @@ Kept by this view's `view-builder` since 2026-12-26 (#138). TODO rows: #122, #12
 - With a polity chosen under `evidence=chosen` and no range, every legend glyph is on screen, so the 6-item cap drops the "no decided claim" ring item (the last resort in `legend()`); the rings are then unkeyed. The cap is a README rule, not this contract's to change.
 - Left as they are after the #114 audit: a strip bin that crosses a brush edge is drawn whole, so a block can stand half outside the band; a claim polity alive in the range but in no claim in it ("quiet") takes the candidate-neighbour star style.
 - The #114 brush takes a pointer drag only (mouse or touch; touch not run headless); keyboard readers keep the claim list (`#graph-reading`).
+- #122: RowOrder rows put two unrelated claims of one connected group on one row when dagre gives them one; the greedy rows forbid that within 600 graph units (`sameLevel`). The guard counts crossings and pass-overs only, so such a row is not refused.
 - The #114 strip takes 84 of the 390 view's height: the stage is 470 pixels tall, and under `?id=ottoman_empire&evidence=chosen` the polity panel covers its lower half.
 
 ## Decision log
@@ -63,3 +65,4 @@ Kept by this view's `view-builder` since 2026-12-26 (#138). TODO rows: #122, #12
 - 2026-12-26 (#114): the year histogram from `/lab/claim-histogram/` sits under the stage: one block per decided claim in its transfer-year bin, stacked by mode, following the graph camera. A drag sets a year range; a click without a drag, or Escape with no panel open, clears it. The range only restyles (no star moves, the camera holds still, #116): claims outside it dim as a chosen polity's do; stars neither joined by a claim in it nor alive in it dim; a claim polity alive in it but in no claim in it is drawn lit, not as ink; a candidate line stays only if both ends are alive in it. With a polity chosen, both dimmings apply. Transfer-year ticks show only for lit claims: under a range, the axis keeps ticks (and a dashed line up the chart) for the claims in it, and the strip ticks them under its baseline; with no range the axis is as before. Range years are kept between 3000 BCE and the present. The strip's one line gives the range and its claim count. Hovering a block shows the claim's card in the panel. The PNG call and its key are unchanged; ten exports were taken at 1440 (DPR 1) and 390 (DPR 2), with and without a range; the three looked at (1440 bare with a range, 390 Ottoman with a range, 390 bare) put stars beside their names, and every key matched its legend.
 - 2026-12-26 (#114 audit round): while a range is set, the legend and the PNG key end with one item from the same triple, a dimmed dot (opacity 0.35, the dimmed claim's) reading "outside <range>" (e.g. "outside 1888–2026", "outside 3000–713 BCE", at most 3 words); at 6 items the "polity start year" dot gives way. The strip's count and its block opacity and ticks follow the chart's lit rule, both dimmings ("1 of 14 claims" under the Ottoman Empire for 1888–2026). A drag wholly after the present or before 3000 BCE sets no range; one that crosses an end is clamped to it. A strip block's hover card is no longer cleared by sigma's later leave event: the leave handler clears only a card an arrow set (`hoverFrom`). That ordering was not reproduced headless before or after the fix; star-to-block and arrow-to-block moves showed the block's card 10 of 10 times and gave back the polity panel on leave.
 - 2026-12-26 (#114 second audit round): the dimmed item is worded for what dims: "outside 1888–2026" under a range only, "beyond chosen polity" with a polity chosen and no range, "outside selection" with both. Its glyph is a faded neutral arrow, not a dot, so it no longer looks like the start-year dot. "polity start year" always stays; when room is needed an item whose glyph is not on screen gives way first (a mode with no lit claim in view, candidates or rings with none in view), then the ring item. The legend is recomputed after each render and redrawn only when it changes, so the PNG key is the legend as shown. A drag is tested on the graph x, since `timeYear` clamps at 3000 BCE: a drag wholly before it or wholly after the present sets no range. The strip also takes a block's hover on `pointerover`. Rule line references updated to `graph.js:10` and `:164` (numbers only).
+- 2026-12-26 (#122 step 2): `RowOrder` (`model/api.md` 2.12) is loaded and laid out once in `build()` with the drawn claims only, one dagre run per connected group of claims, groups stacked in bands with the earliest start on top. Its rows replace the greedy rows only when they cross fewer claim arrows (`RowOrder.crossings`) and pass within 26 graph units of no more claim polities than the greedy rows; a tie keeps the greedy rows. Candidates stay out of the layout: those under `chosen` depend on the chosen polity, which a click changes without a reload, and #116 keeps every star where it is. Today both orders cross 0 times, so the page is unchanged: all ten screenshots and exports match the before ones byte for byte. With injected test claims (route intercept, not data) RowOrder won one set (4 crossings to 1, no pass-overs; stars held still across a candidate toggle; the PNG at 1440 and 390 put stars beside their names) and lost another (11 to 8 crossings, but 15 pass-overs to 0).
