@@ -3,7 +3,7 @@
   "metrics": {
     "no_people_no_land_edges": 1204,
     "gap_over_200": 324,
-    "start_inversions": 24,
+    "start_inversions": 0,
     "long_lived_polities": 7
   }
 }

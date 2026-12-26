@@ -496,12 +496,37 @@ if (!groups.size) ok(`${T.inheritance_claim.length} claims, ${T.axis_terminus.le
 section('Plausibility metrics');
 const polityById = new Map(T.polity.map(p => [p.id, p]));
 const plaus = { no_people_no_land_edges: [], gap_over_200: [], start_inversions: [], long_lived_polities: [] };
+// start_inversions compares tenure with tenure, as the generator orders pairs:
+// on each territory it sorts tenures by start, then the longer end first (an
+// open end counts as longest). An edge that lists shared territories is in
+// order when, on at least one of them, some from-polity tenure sorts no later
+// than some to-polity tenure: an earlier start, or the same start with an end
+// no shorter. When start and end are both equal, the generator falls back to
+// input order, which this check cannot see, so such a pair passes either way.
+// An edge with no shared territory came from an attribute match and is ordered
+// by polity start_year.
+const tenures = new Map(); // `${polity}|${territory}` → [{ start, end }, …]
+for (const r of T.polity_territory) {
+  const k = `${r.polity_id}|${r.territory_id}`;
+  if (!tenures.has(k)) tenures.set(k, []);
+  tenures.get(k).push({ start: +r.start_year, end: r.end_year === '' ? Infinity : +r.end_year });
+}
+const sortsNoLater = (a, b) => a.start < b.start || (a.start === b.start && a.end >= b.end);
 for (const e of succ) {
   const key = `${e.from_polity_id} → ${e.to_polity_id}`;
   if (!csv.toBool(e.same_ethnicity) && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
   if (+e.temporal_gap_years > 200) plaus.gap_over_200.push(`${key} (gap ${e.temporal_gap_years}y)`);
-  const f = polityById.get(e.from_polity_id), t = polityById.get(e.to_polity_id);
-  if (f && t && +t.start_year < +f.start_year) plaus.start_inversions.push(`${key} (${t.start_year} < ${f.start_year})`);
+  const terrs = csv.splitPipe(e.shared_territories);
+  if (terrs.length) {
+    const inOrder = terrs.some(tr => {
+      const fromT = tenures.get(`${e.from_polity_id}|${tr}`) || [], toT = tenures.get(`${e.to_polity_id}|${tr}`) || [];
+      return fromT.some(a => toT.some(b => sortsNoLater(a, b)));
+    });
+    if (!inOrder) plaus.start_inversions.push(`${key} (tenure on ${terrs.join('|')})`);
+  } else {
+    const f = polityById.get(e.from_polity_id), t = polityById.get(e.to_polity_id);
+    if (f && t && +t.start_year < +f.start_year) plaus.start_inversions.push(`${key} (${t.start_year} < ${f.start_year})`);
+  }
 }
 for (const p of T.polity) {
   if (p.end_year !== '' && +p.end_year - +p.start_year > 1200) plaus.long_lived_polities.push(`${p.id} (${p.start_year}..${p.end_year})`);
