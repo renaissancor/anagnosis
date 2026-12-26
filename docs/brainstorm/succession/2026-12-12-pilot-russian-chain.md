@@ -17,7 +17,7 @@ The transfer year of `russia_from_byzantine` stays 1547 as approved. The owner w
 
 ### To apply
 
-Progress 2026-12-26 (`succession-curator`): in step 2, the break-away test and the three Decision log entries are written in `inheritance.md`, and the recheck is in section 12.4. Waiting: `russia_from_byzantine` on steps 1 and 3; `roc_from_qing` on a librarian reading of the Mongolian source. Steps 1, 3 and 5 (rows) belong to `build-owner` and `curator` and are not started. The three claims of step 5 are drafted in section 12.
+Progress 2026-12-26 (`succession-curator`): in step 2, the break-away test and the three Decision log entries are written in `inheritance.md`, and the recheck is in section 12.4. `roc_from_qing` is written as `fission`, citing *Mongolian Revolution of 1911* (live oldid 1366270452). Waiting: `russia_from_byzantine` on steps 1 and 3. Steps 1, 3 and 5 (rows) belong to `build-owner` and `curator` and are not started. The three claims of step 5 are drafted in section 12.
 
 1. **build-owner:** `start_inversions` in `scripts/validate.js` compares whole-row start years, while the generator orders territory pairs by tenure. In a scratch merge it rose from 24 to 36. Compare tenure with tenure, show that a reversed edge is still caught, then reset the baseline. Add `grand_duchy_moscow`, `tsardom_russia` and `principality_of_moscow` → `russian_empire` to the synonym maps in `scripts/dedup_and_link.js` and `scripts/normalize_labels.js` (model: commit `ac64f59`). Do not run those scripts.
 2. **succession-curator:** `russia_from_byzantine` takes heir `russian_empire` and notes from section 11, with the dispute in the key row's note. `roc_from_qing` becomes `fission`, citing Outer Mongolia's declaration of 1 December 1911 (*Mongolian Revolution of 1911*, oldid 1366270452, still to be read). Add the break-away test beside the same-event test and one Decision log entry per decision. Recheck the other claims against it (1922, 1947, 395 above all) and return any that would change.
@@ -460,7 +460,7 @@ Derived, not decided. Only `roc_from_qing` changes (decision 7).
 | `byzantine_from_roman` 395 | `fission` | unchanged | Already `fission` |
 | `latin_from_byzantine`, `later_byzantine_from_byzantine` 1204 | `fission` | unchanged | Already `fission` |
 | `russian_federation_from_soviet_union` 1991 | `fission` | unchanged | Decision 7 says so. Correction to section 11.4: the Baltic states, which left in September 1991 [flag], now count, within a year of the end |
-| `roc_from_qing` 1912 | `continuation` | `fission` | Outer Mongolia, 1 December 1911; waits on a librarian reading of *Mongolian Revolution of 1911*, oldid 1366270452 |
+| `roc_from_qing` 1912 | `continuation` | `fission`, written 2026-12-26 | The Provisional Government of Khalkha proclaimed the end of Qing rule on 1 December 1911 [live *Mongolian Revolution of 1911*, oldid 1366270452]. Limits: the article does not say "independence" and does not mention the abdication of 12 February 1912, only the "impending collapse" of the Qing |
 | `ottoman_from_byzantine`, `ottoman_from_mamluk` | `absorption` | unchanged | The heir already existed; step 3 comes before counting |
 | `prc_from_roc` 1949 | `secession` | unchanged | The source went on |
 | `mamluk_from_abbasid`, `hre_from_byzantine`, `russia_from_byzantine` | `continuation` | unchanged | Assertions; step 1 |
