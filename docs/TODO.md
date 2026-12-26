@@ -132,11 +132,6 @@ From the graph library research of 2026-12-25; the evidence is in [`frontend/gra
 | # | View | Idea | Owner role | Approval |
 |---|---|---|---|---|
 | 114 | succession-graph (prototype in lab) | Year histogram with a range brush: built and audited 2026-12-26 as `/lab/claim-histogram/`. Open: promote into `/graph.html`; transfer-year ticks show only for lit claims there | owner (promote), then view-builder (succession-graph) | Yes |
-| 115 | succession-graph | Several decided claims on one pair drawn as curved parallel edges; hover card with transfer year, mode and one "because" line from a single vocabulary. Check label attachments on sigma 4.0.6 first | view-builder (succession-graph) | Yes |
-| 116 | succession-graph | Positions computed once and kept when candidates are toggled on and off, so the map does not reshuffle | view-builder (succession-graph) | Yes |
-| 117 | succession-graph, polity, territory | A click dims everything but the chosen polity and its 1–2 step neighbours instead of opening a page; chosen polity, year and toggles live in the URL and survive a switch between views | ui-kit (URL helper in `site.js`), then each view-builder | Yes |
-| 118 | lab | One switch moves the same nodes from the galaxy layout to year × region axes. Region lanes are approximate (#82) | view-builder (lab) | Yes |
-| 119 | succession-graph | Halo or ring on a polity that has candidate pairs and no decided claim: an open question, not a ranking | view-builder (succession-graph) | Yes |
 | 120 | all network views | "Open in Gephi Lite" link: a route serving graphology JSON (claims and candidates, kind as an edge attribute) with a CORS header, opened through `lite.gephi.org/v1.1.2/?file=`. Loading from localhost untested | build-owner (data), ui-kit (route, link) | Yes |
 | 122 | succession-graph, strata | Row order with fewer crossings from d3-dag or dagre, with x still the year | ui-kit (vendor), then view-builder | Yes |
 | 124 | all | Doc drift check in `npm run validate`. Paths and links: done 2026-12-26 as a printed target (7 cited paths missing, all deliberate mentions). Still open: commands named in docs; `~~~` and four-backtick fences; links with a title | build-owner | Yes |
