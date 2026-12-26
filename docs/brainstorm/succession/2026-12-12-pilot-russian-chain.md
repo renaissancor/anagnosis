@@ -56,6 +56,10 @@ Remaining after step 5:
 - The Baltic month (librarian): the Baltic exit is put at September 1991 without a citation; the timing branch needs it against the Russian Federation's start in December 1991.
 - The Republic's religion (librarian, then `curator`): `russian_republic` has no religion, so claim B's draft `state_religion` `repudiated` row cannot be judged.
 
+Owner questions, open and not decided (rule gaps found in the audit of commit `efa2d41`):
+- (a) Mechanism has no rule. Claims A and B take `transformation` by following `roc_from_qing` and `turkey_from_ottoman`; claim C's `unification` has no precedent among the written claims.
+- (b) When no sole-government act by the heir is cited, does the claim default to `shared`? Claims A–C are `shared` on that basis. The exclusivity question asks what the heir asserts, and says nothing about an assertion that is not yet cited.
+
 **Other pairs that may be the same case** (to check; none decided): `silla`/`unified_silla` 668 and `croatian_principality`/`croatian_kingdom` 925 look strongest; `dominion_of_canada`/`canada` 1982, `norman_county_of_apulia`/`norman_kingdom_of_sicily` 1130 and `hungarian_grand_principality`/`kingdom_of_hungary` 1000 are medium; Yuan 1368 and Zhou -770 involve a lost or moved seat; Sardinia–Italy 1861, Great Britain–United Kingdom 1801 and Austria–Hungary 1867 look weaker.
 
 **Still open:** the librarian items for claims B and C listed in the progress note of 2026-12-26 below; the three claims of 1917–1922 are written. Sections 1–10 are the first pass as drafted; section 11 holds the live evidence and corrects them. The rules live in `docs/model/inheritance.md`.
@@ -413,7 +417,7 @@ To be asked with the merge plan, in this order:
 
 Update 2026-12-26: the owner answered open questions A, B and C (decisions 8–11 at the top). The decided fields are marked below. The claims are written only after the `curator` adds the two heir rows.
 
-Drafted 2026-12-26 by `succession-curator`, one claim at a time, for the owner to decide each. Written to the CSVs on 2026-12-26 under the final ids `russian_republic_from_russian_empire`, `russian_sfsr_from_russian_republic` and `soviet_union_from_russian_sfsr`; the drafts below keep the long panel id. The two heir rows do not exist yet: the ids below are the panel ids named in section 4 (`russian_republic`, `russian_soviet_federative_socialist_republic`), and the `curator` who writes the rows picks the final ids and dates. The merged `russian_empire` (1283–1917, decision 5) is assumed as the source of claim A; its end year 1917 is the same before and after the merge.
+Drafted 2026-12-26 by `succession-curator`, one claim at a time, for the owner to decide each. Written to the CSVs on 2026-12-26 under the final ids `russian_republic_from_russian_empire`, `russian_sfsr_from_russian_republic` and `soviet_union_from_russian_sfsr`; the drafts below keep the long panel id. The `curator` wrote the two heir rows as `russian_republic` (1917–1917) and `russian_sfsr` (1917–1922); the drafts below were written before that and use the panel ids of section 4 (`russian_republic`, `russian_soviet_federative_socialist_republic`). The merged `russian_empire` (1283–1917, decision 5) is assumed as the source of claim A; its end year 1917 is the same before and after the merge.
 
 No new source was opened. Evidence tags as above: [S] snapshot, [L] live pages of section 11, [R] the 2026-12-03 sheet (case 7). [flag] needs a librarian.
 
