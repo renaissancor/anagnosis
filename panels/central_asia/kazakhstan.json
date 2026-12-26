@@ -366,7 +366,8 @@
           "stack": [
             {
               "label": "Yueban Kingdom (remnant Xiongnu)",
-              "note": "c.350–490"
+              "note": "c.350–490",
+              "polity": "yueban"
             },
             {
               "label": "Hephthalites (eastern branch)",

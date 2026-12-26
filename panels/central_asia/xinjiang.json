@@ -159,7 +159,8 @@
             },
             {
               "label": "Yueban (悅般 — Northern Xiongnu remnant)",
-              "note": "c.180–480 CE"
+              "note": "c.180–480 CE",
+              "polity": "yueban"
             },
             {
               "label": "Wusun (Ili Valley, semi-autonomous)",
@@ -188,7 +189,8 @@
             },
             {
               "label": "Later Liang · Northern Liang",
-              "note": "386–439"
+              "note": "386–439",
+              "polity": "later_liang_386"
             },
             {
               "label": "Rouran (Avars) suzerainty",

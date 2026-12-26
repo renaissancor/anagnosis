@@ -1020,6 +1020,7 @@
               "note": null
             },
             {
+              "polity": "company_rule_in_india",
               "label": "British Bengal (Company rule)",
               "note": "from 1757; Battle of Plassey (1757) — British East India Company"
             }
@@ -1091,6 +1092,7 @@
         {
           "stack": [
             {
+              "polity": "company_rule_in_india",
               "label": "British East India Company — Company Raj",
               "note": "Anglo-Maratha Wars · Anglo-Mysore Wars · Anglo-Sikh Wars; Colonisation of the Indian subcontinent"
             }
