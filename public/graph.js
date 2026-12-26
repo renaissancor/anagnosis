@@ -91,24 +91,28 @@
   function place(W, H) {
     const pos = new Map();
     const segs = [];
-    const CLAIM_GAP = 46, SEG_GAP = 26, STAR_GAP = 9, LANE = 34;
+    const CLAIM_GAP = 46, SEG_GAP = 26, STAR_GAP = 9, LANE = 34, MAX_TRIES = 400;
     const partners = id => drawn.filter(c => touches(c, id)).map(c => (c.heir_polity_id === id ? c.source_id : c.heir_polity_id));
     const inClaims = [...claimIds].map(id => P.get(id)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
     for (const p of inClaims) {
       const x = Xc(p.start), mates = partners(p.id).filter(o => pos.has(o));
       const base = mates.length ? mates.reduce((s, o) => s + pos.get(o).y, 0) / mates.length : 0;
       const own = new Set(partners(p.id));
+      // The search is bounded (#122 audit: a star beside a partner can block every height). Past the bound the height
+      // with the fewest arrows over a star is taken, the nearest on a tie.
+      let n = 0, fallback = null;
+      const set = y => { pos.set(p.id, { x, y }); for (const o of mates) segs.push([pos.get(o).x, pos.get(o).y, x, y]); };
       for (const off of offsets(LANE)) {
+        if (n++ >= MAX_TRIES) { set(fallback ? fallback.y : base); break; }
         const y = base + off;
+        const onSeg = segs.filter(s => segDist(x, y, ...s) < SEG_GAP).length;
+        const crosses = mates.reduce((k, o) => { const m = pos.get(o); return k + [...pos].filter(([qid, q]) => qid !== o && segDist(q.x, q.y, x, y, m.x, m.y) < SEG_GAP).length; }, 0);
+        if (!fallback || onSeg + crosses < fallback.over) fallback = { y, over: onSeg + crosses };
         const nearStar = [...pos.values()].some(q => Math.hypot(q.x - x, q.y - y) < CLAIM_GAP);
         // Two unrelated claims on one level would read as one chain; only a claim's own parties share a level.
         const sameLevel = [...pos].some(([qid, q]) => !own.has(qid) && Math.abs(q.y - y) < LANE * 0.6 && Math.abs(q.x - x) < 600);
-        if (sameLevel) continue;
-        const onSeg = segs.some(s => segDist(x, y, ...s) < SEG_GAP);
-        const crosses = mates.some(o => { const m = pos.get(o); return [...pos].some(([qid, q]) => qid !== o && segDist(q.x, q.y, x, y, m.x, m.y) < SEG_GAP); });
-        if (nearStar || onSeg || crosses) continue;
-        pos.set(p.id, { x, y });
-        for (const o of mates) segs.push([pos.get(o).x, pos.get(o).y, x, y]);
+        if (sameLevel || nearStar || onSeg || crosses) continue;
+        set(y);
         break;
       }
     }
