@@ -85,13 +85,14 @@
   const offsets = function* (step) { yield 0; for (let k = 1; ; k++) { yield k * step; yield -k * step; } };
 
   /**
-   * The claim polities by the original greedy pass: each in claim order of start year, next to the partners already placed,
-   * at the nearest height where no ink arrow passes over a polity it does not join and no unrelated claim shares its level.
+   * x is the start year. y carries no meaning: claim polities are placed first so no ink arrow
+   * passes over a polity it does not join; every other star is then set at the nearest free height.
    */
-  function greedyRows(CLAIM_GAP, SEG_GAP, LANE) {
+  function place(W, H) {
     const pos = new Map();
-    const partners = id => drawn.filter(c => touches(c, id)).map(c => (c.heir_polity_id === id ? c.source_id : c.heir_polity_id));
     const segs = [];
+    const CLAIM_GAP = 46, SEG_GAP = 26, STAR_GAP = 9, LANE = 34;
+    const partners = id => drawn.filter(c => touches(c, id)).map(c => (c.heir_polity_id === id ? c.source_id : c.heir_polity_id));
     const inClaims = [...claimIds].map(id => P.get(id)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
     for (const p of inClaims) {
       const x = Xc(p.start), mates = partners(p.id).filter(o => pos.has(o));
@@ -111,71 +112,6 @@
         break;
       }
     }
-    return pos;
-  }
-
-  /**
-   * The claim polities by RowOrder (api.md 2.12, #122): dagre orders the rows of each connected group of claims with x
-   * fixed at the start year; the groups are stacked in bands, the group with the earliest start on top (sigma's y runs up),
-   * so no arrow of one group meets another group's. A row is an order that crosses fewer arrows, never a rank.
-   */
-  function rowOrderRows(ROW) {
-    const pos = new Map();
-    if (!self.RowOrder) return pos;
-    const edges = drawn.map(c => ({ source: c.source_id, target: c.heir_polity_id }));
-    const group = new Map();
-    const find = id => { while (group.get(id) !== id) id = group.get(id); return id; };
-    for (const id of claimIds) group.set(id, id);
-    for (const e of edges) group.set(find(e.source), find(e.target));
-    const groups = new Map();
-    for (const id of claimIds) { const r = find(id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(P.get(id)); }
-    const first = g => Math.min(...g.map(p => p.start));
-    const order = [...groups.values()].sort((a, b) => first(a) - first(b) || a[0].id.localeCompare(b[0].id));
-    let top = 0;
-    for (const g of order) {
-      const ids = new Set(g.map(p => p.id));
-      const rows = RowOrder.layout(g.map(p => ({ id: p.id, x: p.start })), edges.filter(e => ids.has(e.source)));
-      let deep = 0;
-      for (const p of g) { const r = rows.get(p.id); deep = Math.max(deep, r); pos.set(p.id, { x: Xc(p.start), y: -(top + r) * ROW }); }
-      top += deep + 1.5;
-    }
-    // Centre the bands on 0, where the other stars gather.
-    const mid = (top - 1.5) * ROW / 2;
-    for (const q of pos.values()) q.y += mid;
-    return pos;
-  }
-
-  /** Straight-line crossings among the drawn claim arrows for one placement (RowOrder.crossings), or null without RowOrder. */
-  const claimCrossings = pos => (self.RowOrder ? RowOrder.crossings(drawn.map(c => ({ source: c.source_id, target: c.heir_polity_id })), pos) : null);
-  /** Claim arrows that pass within `gap` of a claim polity they do not join, the greedy pass's own rule. */
-  const passOvers = (pos, gap) => drawn.reduce((n, c) => {
-    const a = pos.get(c.source_id), b = pos.get(c.heir_polity_id);
-    if (!a || !b) return n;
-    for (const [id, q] of pos) if (!touches(c, id) && segDist(q.x, q.y, a.x, a.y, b.x, b.y) < gap) n++;
-    return n;
-  }, 0);
-
-  /**
-   * x is the start year. y carries no meaning. The claim polities take the RowOrder rows only when they cross fewer claim
-   * arrows than the greedy rows and pass over no more claim polities (an arrow over a star reads as joining it);
-   * otherwise the greedy rows. Every other star is then set at the nearest free height.
-   * #graph keeps the counts, greedy then RowOrder, as data-crossings and data-passovers, the one kept as data-layout,
-   * and the time both took as data-layout-ms.
-   */
-  function place(W, H) {
-    const CLAIM_GAP = 46, SEG_GAP = 26, STAR_GAP = 9, LANE = 34, ROW = 80;
-    const t0 = performance.now();
-    const greedy = greedyRows(CLAIM_GAP, SEG_GAP, LANE), ordered = rowOrderRows(ROW);
-    const was = claimCrossings(greedy), now = ordered.size === claimIds.size ? claimCrossings(ordered) : null;
-    const overWas = passOvers(greedy, SEG_GAP), overNow = passOvers(ordered, SEG_GAP);
-    const useOrder = now != null && was != null && now < was && overNow <= overWas;
-    const pos = useOrder ? ordered : greedy;
-    Object.assign($('graph').dataset, {
-      crossings: `${was} ${now}`, passovers: `${overWas} ${overNow}`, layout: useOrder ? 'roworder' : 'greedy',
-      layoutMs: Math.round(performance.now() - t0),
-    });
-    const segs = drawn.filter(c => pos.has(c.source_id) && pos.has(c.heir_polity_id))
-      .map(c => { const a = pos.get(c.source_id), b = pos.get(c.heir_polity_id); return [a.x, a.y, b.x, b.y]; });
     const claimPos = [...pos.values()];
     const cell = new Map(), key = x => Math.floor(x / 20);
     const rest = polities.filter(p => !claimIds.has(p.id)).sort((a, b) => a.start - b.start || a.id.localeCompare(b.id));
