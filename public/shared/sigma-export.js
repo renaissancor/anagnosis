@@ -26,10 +26,11 @@
  * for the families the SVG uses are fetched (same origin) and embedded as data URLs. A face
  * whose file cannot be fetched falls back to the next font in the stack.
  *
- * `key`: up to 6 items `{ label, color, kind, size?, glow?, opacity? }`, kind 'line' | 'dashed' |
+ * `key`: items `{ label, color, kind, size?, glow?, opacity? }`, as many as given, kind 'line' | 'dashed' |
  * 'dot' | 'dim' | 'ring' | 'arrow' (`size` is a dot's radius or a line's width; 'dim' is a dot
  * at `opacity`, default 0.22; `glow: true` on a dot is a radial fade with no core, elsewhere and
- * as `glow: 'shadow'` a shadow; see paintGlyph), each label cut to 3 words;
+ * as `glow: 'shadow'` a shadow; see paintGlyph), each label cut to 3 words, wrapping to as
+ * many rows as they need;
  * `keyFrom(triples)` builds them from the [colour, legend class, word] triples the graph and
  * polity pages give their HTML legend. `credit`: one line; default 'Anagnosis · data CC BY-SA 4.0'.
  * When either is given, the key and the credit are drawn in a strip of the page colour
@@ -286,7 +287,7 @@
 
   // ── Key strip and credit ──
   const DEFAULT_CREDIT = 'Anagnosis · data CC BY-SA 4.0';
-  const KEY_MAX = 6, KEY_WORDS = 3;
+  const KEY_WORDS = 3;
   const sansOf = el => getComputedStyle(document.documentElement).getPropertyValue('--sans').trim()
     || getComputedStyle(el).fontFamily || 'sans-serif';
 
@@ -343,11 +344,11 @@
   const KEY_PAD = 10, KEY_ROW = 18, KEY_GAP = 14;
 
   /**
-   * Lays out the key and credit for an image `width` CSS pixels wide: at most 6 items, each
-   * label cut to 3 words, wrapping to more rows. Returns the strip's height and its rows.
+   * Lays out the key and credit for an image `width` CSS pixels wide: every item, each label
+   * cut to 3 words, wrapping to as many rows as needed. Returns the strip's height and its rows.
    */
   function layoutKey(container, width, key, credit) {
-    const items = key.slice(0, KEY_MAX).map(k => ({ ...k, label: String(k.label ?? '').split(/\s+/).filter(Boolean).slice(0, KEY_WORDS).join(' ') }));
+    const items = key.map(k => ({ ...k, label: String(k.label ?? '').split(/\s+/).filter(Boolean).slice(0, KEY_WORDS).join(' ') }));
     const sans = sansOf(container);
     const labelFont = `12px ${sans}`, creditFont = `11px ${sans}`;
     const m = document.createElement('canvas').getContext('2d');
