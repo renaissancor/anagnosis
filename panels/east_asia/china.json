@@ -455,8 +455,7 @@
             },
             {
               "label": "Later Liang (後梁)",
-              "note": "555–587, Western Wei vassal",
-              "polity": "later_liang"
+              "note": "555–587, Western Wei vassal"
             },
             {
               "label": "Chen (陈)",
@@ -776,8 +775,7 @@
             },
             {
               "label": "Wu Zhou (吴周) — Wu Sangui",
-              "note": "1673–1681",
-              "polity": "wu_zhou"
+              "note": "1673–1681"
             },
             {
               "label": "Kingdom of Tungning (东宁)",
@@ -791,8 +789,7 @@
           "stack": [
             {
               "label": "Later Jin (后金) → Qing",
-              "note": "1616/1636–",
-              "polity": "later_jin"
+              "note": "1616/1636–"
             }
           ],
           "span": 1

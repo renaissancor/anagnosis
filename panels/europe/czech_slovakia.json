@@ -279,7 +279,6 @@
         {
           "stack": [
             {
-              "polity": "kingdom_of_bohemia",
               "label": "Kingdom of Bohemia — Habsburg dynasty",
               "note": "1526–1918"
             },
@@ -303,7 +302,7 @@
         {
           "stack": [
             {
-              "polity": "kingdom_of_hungary",
+              "polity": "hungary",
               "label": "Kingdom of Hungary — Habsburg rule",
               "note": "1526–"
             },

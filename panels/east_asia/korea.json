@@ -45,8 +45,7 @@
       "cells": [
         {
           "label": "Gojoseon",
-          "span": 2,
-          "polity": "joseon"
+          "span": 2
         },
         {
           "label": "Jin state (south tribes)",
@@ -155,16 +154,14 @@
         },
         {
           "label": "Later Goguryeo (Taebong)",
-          "span": 1,
-          "polity": "goguryeo"
+          "span": 1
         },
         {
           "label": "Later Baekje",
-          "span": 1,
-          "polity": "baekje"
+          "span": 1
         },
         {
-          "polity": "silla",
+          "polity": "unified_silla",
           "label": "Silla (declining)",
           "span": 1
         },
