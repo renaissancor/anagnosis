@@ -133,6 +133,9 @@ const SYNONYM_MAP = new Map([
   ['hephthalite_empire', 'hephthalites'],
   ['lysimachus', 'kingdom_of_lysimachus'],
   ['egyptian_new_kingdom', 'new_kingdom_egypt'],
+  ['grand_duchy_moscow', 'russian_empire'],
+  ['tsardom_russia', 'russian_empire'],
+  ['principality_of_moscow', 'russian_empire'],
 
   // ── Roman Empire merge ──
   ['roman_empire_pagan', 'roman_empire'],
