@@ -28,7 +28,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 
 - **Plan:** build several graphs from the ideas in [`frontend/graph-libraries.md`](frontend/graph-libraries.md), sent out from the main session as described in [`frontend/views/README.md`](frontend/views/README.md).
 - **Queue:** [TODO "Viewer ideas"](TODO.md#viewer-ideas), #114–#125. Roles: `ui-kit` for shared code, one `view-builder` per view.
-- **State 2026-12-26:** PNG export on every network view, the territory map on sigma 4.1, #115–#119 and the RowOrder helper (#122 step 1) are merged. Next: #114 histogram (in audit), then #122 step 2 (apply RowOrder in `/graph.html`).
+- **State 2026-12-26:** PNG export on every network view, the territory map on sigma 4.1, #115–#119 and the RowOrder helper (#122 step 1) are merged. #114 histogram merged. #122 stopped at step 1: RowOrder put unrelated claims on one row and the greedy rows already cross 0 times; the greedy search is now capped so it cannot hang. Next: #145, #146 (owner call on the legend cap first).
 
 ## Waiting on the owner
 
