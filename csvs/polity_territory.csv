@@ -47,6 +47,7 @@ caucasus,ilkhanate,1256,1335
 caucasus,ottoman_empire,1299,1922
 caucasus,safavid_empire,1501,1736
 caucasus,russian_empire,1801,1917
+caucasus,russian_republic,1917,1917
 caucasus,soviet_union,1922,1991
 central_asian_steppe,xiongnu,-209,93
 central_asian_steppe,hunnic_empire,350,453
@@ -57,6 +58,8 @@ central_asian_steppe,chagatai_khanate,1226,1347
 central_asian_steppe,golden_horde,1242,1502
 central_asian_steppe,kazakh_khanate,1465,1731
 central_asian_steppe,russian_empire,1731,1917
+central_asian_steppe,russian_republic,1917,1917
+central_asian_steppe,russian_sfsr,1918,1922
 central_asian_steppe,soviet_union,1922,1991
 deccan,maurya_empire,-322,-185
 deccan,satavahana_empire,-230,220
@@ -181,6 +184,8 @@ kievan_rus,kievan_rus,882,1240
 kievan_rus,golden_horde,1240,1480
 kievan_rus,grand_duchy_of_lithuania,1236,1569
 kievan_rus,russian_empire,1283,1917
+kievan_rus,russian_republic,1917,1917
+kievan_rus,russian_sfsr,1917,1922
 kievan_rus,polish_lithuanian_commonwealth,1569,1795
 kievan_rus,soviet_union,1922,1991
 kievan_rus,russian_federation,1991,
@@ -279,6 +284,7 @@ pontic_steppe,kievan_rus,882,1240
 pontic_steppe,golden_horde,1242,1502
 pontic_steppe,crimean_khanate,1441,1783
 pontic_steppe,russian_empire,1783,1917
+pontic_steppe,russian_republic,1917,1917
 pontic_steppe,soviet_union,1922,1991
 prussia,teutonic_order,1230,1525
 prussia,kingdom_of_prussia,1701,1918
@@ -316,6 +322,8 @@ transoxiana,mongol_empire,1206,1368
 transoxiana,chagatai_khanate,1226,1347
 transoxiana,timurid_empire,1370,1507
 transoxiana,russian_empire,1865,1917
+transoxiana,russian_republic,1917,1917
+transoxiana,russian_sfsr,1918,1922
 transoxiana,soviet_union,1924,1991
 yangtze,zhou_dynasty,-1046,-256
 yangtze,qin_dynasty,-221,-206
