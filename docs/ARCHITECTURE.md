@@ -201,7 +201,7 @@ The main session runs librarians, since role agents cannot start them, and passe
 | View `history`: `public/history/`, `public/shared/history.css` | role-owned | `view-builder` for `history` |
 | View `lab`: `public/lab/` (paused), `docs/frontend/lab.md` | role-owned; changes to the rules in `lab.md` are the project owner's | `view-builder` for `lab`: one lab folder per run, plus the lab index page and `lab.md`'s page table and notes |
 | `docs/frontend/views/<view>.md` | role-owned: measured state, Queued, open questions and the decision log (Queued added by the owner 2026-12-26, #138); rule changes are the project owner's | `view-builder` for that view |
-| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/frontend/views/README.md`, `docs/frontend/loop.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
+| Everything else, including `CLAUDE.md`, `README.md`, licences, `.gitignore`, `.claude/agents/`, this file, `docs/README.md`, `docs/frontend/views/README.md`, `docs/frontend/loop.md`, `docs/STATUS.md`, `docs/TODO.md`, `docs/brainstorm/` (except pilot cards in `docs/brainstorm/succession/`, which `succession-curator` drafts and updates; owner-sanctioned 2026-12-26) and `docs/model/` `data-model`, `civilization`, `ideology`, `naming`, `editorial-policy` | owner-maintained | the main session, for the project owner |
 | No path | read-only | `auditor`, `source-*` librarians |
 | `data/` output, `anagnosis.db`, `sources/` | built, untracked | `build-owner`'s scripts; never by hand |
 

@@ -1,11 +1,11 @@
 # Status — read this first
 
-The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-25.
+The supervisor's entry point. Where the work stands, what waits on the owner, and how to resume. It holds pointers, not facts. Updated 2026-12-26.
 
 ## Branches
 
-- `main` is pushed to GitHub (2026-12-14). It holds everything from `strata-3d` and `frontend-loop`.
-- `viewer-ownership` (2026-12-25, not merged, not pushed) splits the viewer role and adds the view contracts; it waits on the owner's merge.
+- `main` is pushed to GitHub (2026-12-26, after a history rewrite to the noreply email; SHAs before that date are dead). `viewer-ownership` is merged.
+- `held/polity-gephi-lite` and `held/graph-gephi-lite` (local) keep the Gephi Lite links deferred under TODO #120.
 - Abandoned or one-off branches are kept as `archive/*` tags (`git tag -l 'archive/*'`). A tag can be restored with `git branch <name> archive/<name>`. Do not merge them. Most predate the current model; `archive/rome-page` is a phone mock-up the owner rejected on 2026-12-14.
 
 ## Active work: succession curation
@@ -18,7 +18,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
   - Ottoman chain and Turkey, re-checked 2026-12-12
   - The Russian Federation from the Soviet Union, 1991
   - Evidence is in `docs/brainstorm/succession/*-pilot-*.md`.
-- **In progress, resume here:** the Russian chain. The owner's decisions 5–7 of 2026-12-12 are recorded but **not applied**; the steps, in order, are under "To apply" in the [card](brainstorm/succession/2026-12-12-pilot-russian-chain.md). After them come two new rows and three claims for 1917–1922.
+- **In progress, resume here:** the Russian chain. The owner's decisions 5–7 of 2026-12-12 are logged in `inheritance.md` (2026-12-26); decision 7 is applied (`roc_from_qing` is `fission`), the validator step is done, and the polity merge (step 3, `curator`) and `russia_from_byzantine` still wait. Steps are under "To apply" in the [card](brainstorm/succession/2026-12-12-pilot-russian-chain.md). After them come two new rows and three claims for 1917–1922.
 - **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`). Approvals are recorded in the `inheritance.md` decision log; a pilot file's own "PROPOSED" banner may predate them.
 - **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
@@ -28,7 +28,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
 
 - **Plan:** build several graphs from the ideas in [`frontend/graph-libraries.md`](frontend/graph-libraries.md), sent out from the main session as described in [`frontend/views/README.md`](frontend/views/README.md).
 - **Queue:** [TODO "Viewer ideas"](TODO.md#viewer-ideas), #114–#125. Roles: `ui-kit` for shared code, one `view-builder` per view.
-- **First role task (approved 2026-12-25):** #114, run by `view-builder` for `lab` in its own worktree, in a session the owner starts. What it has to ask or guess is the next doc fix.
+- **State 2026-12-26:** PNG export on every network view, the territory map on sigma 4.1, #115–#119 and the RowOrder helper (#122 step 1) are merged. Next: #114 histogram (in audit), then #122 step 2 (apply RowOrder in `/graph.html`).
 
 ## Waiting on the owner
 
