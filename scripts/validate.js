@@ -496,16 +496,22 @@ if (!groups.size) ok(`${T.inheritance_claim.length} claims, ${T.axis_terminus.le
 section('Plausibility metrics');
 const polityById = new Map(T.polity.map(p => [p.id, p]));
 const plaus = { no_people_no_land_edges: [], gap_over_200: [], start_inversions: [], long_lived_polities: [] };
-// start_inversions compares tenure with tenure, as the generator orders pairs.
-// An edge that lists shared territories is in order when, on at least one of
-// them, a from-polity tenure starts no later than a to-polity tenure. An edge
-// with none came from an attribute match and is ordered by polity start_year.
-const tenureStarts = new Map(); // `${polity}|${territory}` → [start_year, …]
+// start_inversions compares tenure with tenure, as the generator orders pairs:
+// on each territory it sorts tenures by start, then the longer end first (an
+// open end counts as longest). An edge that lists shared territories is in
+// order when, on at least one of them, some from-polity tenure sorts no later
+// than some to-polity tenure: an earlier start, or the same start with an end
+// no shorter. When start and end are both equal, the generator falls back to
+// input order, which this check cannot see, so such a pair passes either way.
+// An edge with no shared territory came from an attribute match and is ordered
+// by polity start_year.
+const tenures = new Map(); // `${polity}|${territory}` → [{ start, end }, …]
 for (const r of T.polity_territory) {
   const k = `${r.polity_id}|${r.territory_id}`;
-  if (!tenureStarts.has(k)) tenureStarts.set(k, []);
-  tenureStarts.get(k).push(+r.start_year);
+  if (!tenures.has(k)) tenures.set(k, []);
+  tenures.get(k).push({ start: +r.start_year, end: r.end_year === '' ? Infinity : +r.end_year });
 }
+const sortsNoLater = (a, b) => a.start < b.start || (a.start === b.start && a.end >= b.end);
 for (const e of succ) {
   const key = `${e.from_polity_id} → ${e.to_polity_id}`;
   if (!csv.toBool(e.same_ethnicity) && +e.shared_territory_count === 0) plaus.no_people_no_land_edges.push(key);
@@ -513,8 +519,8 @@ for (const e of succ) {
   const terrs = csv.splitPipe(e.shared_territories);
   if (terrs.length) {
     const inOrder = terrs.some(tr => {
-      const fromStarts = tenureStarts.get(`${e.from_polity_id}|${tr}`) || [], ts = tenureStarts.get(`${e.to_polity_id}|${tr}`) || [];
-      return fromStarts.length && ts.length && Math.min(...fromStarts) <= Math.max(...ts);
+      const fromT = tenures.get(`${e.from_polity_id}|${tr}`) || [], toT = tenures.get(`${e.to_polity_id}|${tr}`) || [];
+      return fromT.some(a => toT.some(b => sortsNoLater(a, b)));
     });
     if (!inOrder) plaus.start_inversions.push(`${key} (tenure on ${terrs.join('|')})`);
   } else {
