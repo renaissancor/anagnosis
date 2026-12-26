@@ -5,6 +5,8 @@
  * Computed candidates are added only on request, as faint undirected pencil lines; they never take the claim glyph.
  * A click on a star chooses it and dims all but its 1–2 step decided-claim neighbourhood; with candidates on, its own
  * candidate pairs also stay lit. The page does not navigate.
+ * A strip under the chart counts decided claims by transfer year (#114); dragging a year range on it lights the claims
+ * whose transfer year is in it, the polities they join and the polities alive then, and dims the rest. Nothing moves.
  * URL: ?id=<polity> chooses a polity; &evidence=chosen|all adds candidates. Reads only /api/* routes (api.md).
  */
 (function () {
@@ -33,12 +35,24 @@
   let open = new Set();               // polities in a drawn candidate pair with no decided claim: open questions, all alike
   let legendItems = [];               // [colour, legend class, word] triples the legend was last drawn from; the PNG key repeats them
   let G, renderer;
-  const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null };
+  const state = { hover: null, hoverClaim: null, pairLit: null, claim: null, pair: null, range: null, drag: null };
 
   const say = text => { status.textContent = text; };
   const pairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
   const touches = (c, id) => c.heir_polity_id === id || c.source_id === id;
   /** The claim's `mechanism`, the one word the hover card and the claim panel both give as "because". */
+  // A brushed range [from, to] (#114): claims whose transfer year is in it, the polities they join, the polities alive in it.
+  const inRange = c => !!state.range && Number.isInteger(c.transfer_year) && c.transfer_year >= state.range[0] && c.transfer_year <= state.range[1];
+  const alive = p => p.start <= state.range[1] && (p.end == null ? NOW : p.end) >= state.range[0];
+  let litParties = new Set(), litAlive = new Set();
+  function relight() {
+    litParties = new Set(); litAlive = new Set();
+    if (!state.range) return;
+    for (const c of drawn) if (inRange(c)) { litParties.add(c.heir_polity_id); litParties.add(c.source_id); }
+    for (const p of polities) if (alive(p)) litAlive.add(p.id);
+  }
+  /** A claim dimmed by the chosen polity's neighbourhood or by the brushed range; a picked claim never is. */
+  const dimClaim = (c, pick) => !pick && ((around && !around.claims.has(c.id)) || (state.range && !inRange(c)));
   const becauseText = c => (c.mechanism ? humanize(c.mechanism).toLowerCase() : 'not recorded');
 
   /**
@@ -185,10 +199,14 @@
     return { stars, claims: claimsLit, pairs: lit };
   }
   let around = null;
-  const dimStar = id => around && !around.stars.has(id) && id !== state.hover;
+  // Under a range, a star neither joined by a claim in it nor alive in it is dimmed; the chosen star never is.
+  const rangeOut = id => !!state.range && id !== chosenId && !litParties.has(id) && !litAlive.has(id);
+  const dimStar = id => id !== state.hover && ((around && !around.stars.has(id)) || rangeOut(id));
 
   function nodeStyle(a, near) {
-    const id = a.pid, chosen = id === chosenId, ink = claimIds.has(id), on = id === state.hover, dim = dimStar(id);
+    const id = a.pid, chosen = id === chosenId, on = id === state.hover, dim = dimStar(id);
+    // A claim polity alive in the range but joined by no claim in it is drawn lit, not as ink.
+    const ink = claimIds.has(id) && !(state.range && !litParties.has(id) && !dim), quiet = claimIds.has(id) && !ink;
     if (a.kind === 'halo') {
       if (!chosen && !ink) return { x: a.x, y: a.y, size: 0.1, color: 'rgba(0,0,0,0)', visibility: 'hidden' };
       return { x: a.x, y: a.y, color: chosen ? STAR.chosen : STAR.ink, size: chosen ? 18 : 12, opacity: chosen ? 0.24 : dim ? 0.04 : 0.14, zIndex: 1 };
@@ -196,14 +214,14 @@
     if (chosen) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.chosen, size: 7, zIndex: 10 };
     if (dim) return { x: a.x, y: a.y, color: ink ? STAR.ink : STAR.plain, size: ink ? 3.5 : 2, opacity: ink ? 0.35 : 0.3, zIndex: ink ? 4 : 2 };
     if (ink) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.ink, size: on ? 6 : 4.5, zIndex: 8 };
-    if (near.has(id)) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.near, size: on ? 4.5 : 3.2, zIndex: 6 };
+    if (near.has(id) || quiet) return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.near, size: on ? 4.5 : 3.2, zIndex: 6 };
     return { x: a.x, y: a.y, color: on ? '#ffffff' : STAR.plain, size: on ? 4 : 2.2, opacity: on ? 1 : 0.8, zIndex: 2 };
   }
 
   function edgeStyle(a, head) {
     if (a.kind === 'claim' || a.kind === 'claimglow') {
       const c = a.claim, pick = state.claim === c.id || state.hoverClaim === c.id;
-      const dim = around && !around.claims.has(c.id) && !pick;
+      const dim = dimClaim(c, pick);
       const path = a.curvature ? { path: 'curved', curvature: a.curvature } : { path: 'straight' };
       if (a.kind === 'claimglow') return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 24 : 18, opacity: dim ? 0.06 : 0.28, head: 'none', zIndex: 7 };
       return { ...path, color: MODE[c.transfer_mode] || '#ffffff', size: pick ? 6 : 4, opacity: dim ? 0.35 : 1, head: a.forward ? head : 'none', zIndex: 9 };
@@ -212,7 +230,8 @@
       const pr = pairs.get(a.pair), pick = state.pair === a.pair || state.pairLit === a.pair;
       const lit = state.hover && (pr.a === state.hover || pr.b === state.hover);
       if (pick) return { color: PENCIL.pick, size: 1.8, opacity: 1, head: 'none', zIndex: 5 };
-      if (around && !around.pairs.has(a.pair) && !lit) return { color: PENCIL.line, size: 0.6, opacity: 0.05, head: 'none', zIndex: 0 };
+      const rangeCut = state.range && !(litAlive.has(pr.a) && litAlive.has(pr.b));
+      if (((around && !around.pairs.has(a.pair)) || rangeCut) && !lit) return { color: PENCIL.line, size: 0.6, opacity: 0.05, head: 'none', zIndex: 0 };
       if (lit || evidence === 'chosen') return { color: PENCIL.near, size: 1, opacity: lit ? 0.95 : 0.7, head: 'none', zIndex: 3 };
       return { color: PENCIL.line, size: 0.6, opacity: state.hover ? 0.08 : 0.2, head: 'none', zIndex: 0 };
     }
@@ -306,14 +325,16 @@
         el('circle', { cx: p.x, cy: p.y, r: RING, fill: 'none', stroke: PENCIL.near, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: dimStar(id) ? 0.15 : ringOpacity }, grid);
       }
       // Stars stand at start years; each claim's transfer year is its own tick on the axis, in the claim's colour.
+      // Under a brushed range only the claims in it keep a tick, with a dashed line up the chart that ties an arrow to its year.
       const lit = state.claim || state.hoverClaim;
       for (const c of drawn) {
         if (!Number.isInteger(c.transfer_year)) continue;
         const px = vp(Xc(c.transfer_year), 0).x, on = c.id === lit;
         if (px < 0 || px > W) continue;
-        const dim = around && !around.claims.has(c.id) && !on;
+        if (state.range && !inRange(c) && !on) continue;
+        const dim = dimClaim(c, on);
         el('line', { x1: px, x2: px, y1: on ? 6 : 13, y2: 22, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-width': on ? 3 : 2, opacity: dim ? 0.35 : 1 }, axis);
-        if (on) el('line', { x1: px, x2: px, y1: 0, y2: H, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-dasharray': '3 4', opacity: 0.5 }, grid);
+        if (on || state.range) el('line', { x1: px, x2: px, y1: 0, y2: H, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-dasharray': '3 4', opacity: on ? 0.5 : dim ? 0.15 : 0.35 }, grid);
       }
       const near = renderer.near();
       const zoomed = renderer.getCamera().getState().ratio < 0.3;
@@ -363,6 +384,118 @@
     }
     renderer.on('afterRender', draw);
     window.addEventListener('resize', () => { dock(); draw(); });
+    requestAnimationFrame(draw);
+  }
+
+  // ── Year histogram and range brush (#114, from /lab/claim-histogram/) ──────
+
+  /**
+   * One block per decided claim, stacked in its transfer-year bin by mode (an order, not a rank). The strip follows the
+   * graph camera, so a year sits under the same x as on the chart. A drag sets the range; a click without a drag, or
+   * Escape with no panel open, clears it. The range only restyles: no star moves and the camera holds still (#116).
+   */
+  function histogram() {
+    const svg = $('hist'), GAP = 2;
+    const counted = claims.filter(c => P.has(c.heir_polity_id) && Number.isInteger(c.transfer_year));
+    const toPx = y => renderer.graphToViewport({ x: Xc(y), y: 0 }).x;
+    // A range stays inside the drawn years: the scale runs to 2030, past the present.
+    const toYear = px => clamp(Math.round(invXc(renderer.viewportToGraph({ x: px, y: 0 }).x)), -3000, NOW);
+    const binStep = () => {
+      const pxPerYear = (toPx(1500) - toPx(1000)) / 500;
+      for (const s of [1, 5, 10, 25, 50, 100, 250]) if (s * pxPerYear >= 9) return s;
+      return 500;
+    };
+
+    function draw() {
+      const W = svg.clientWidth, H = svg.clientHeight;
+      if (!W) return;
+      svg.innerHTML = '';
+      const el = (tag, attrs) => svgEl(tag, attrs, svg);
+      const base = H - 22;
+      // Year axis, steps chosen by spacing, as on the chart's axis.
+      const lo = invXc(renderer.viewportToGraph({ x: 0, y: 0 }).x), hi = invXc(renderer.viewportToGraph({ x: W, y: 0 }).x);
+      const ticks = [];
+      for (const step of [1000, 500, 250, 100, 50, 25, 10, 5]) {
+        for (let y = Math.ceil(Math.max(lo, -3000) / step) * step; y <= Math.min(hi, NOW); y += step) {
+          if (y === 0) continue;
+          const px = toPx(y);
+          if (px < 0 || px > W) continue;
+          if (ticks.every(t => t.y !== y && Math.abs(t.px - px) >= (W < 600 ? 56 : 70))) ticks.push({ y, px });
+        }
+      }
+      el('line', { x1: 0, x2: W, y1: base + 0.5, y2: base + 0.5, stroke: '#2a3547' });
+      for (const t of ticks) {
+        el('line', { x1: t.px, x2: t.px, y1: base, y2: base + 4, stroke: '#3b4a66' });
+        const label = yearText(t.y);
+        el('text', { x: clamp(t.px + 3, 2, W - 7 * label.length - 2), y: base + 16, 'font-size': 12, fill: '#8a96ab' }).textContent = label;
+      }
+      // Transfer-year ticks for the lit claims only, under the baseline, in the claim's colour.
+      const lit = state.claim || state.hoverClaim;
+      for (const c of counted) {
+        if (!(inRange(c) || c.id === lit)) continue;
+        const px = toPx(c.transfer_year);
+        if (px >= 0 && px <= W) el('line', { x1: px, x2: px, y1: base, y2: base + 7, stroke: MODE[c.transfer_mode] || '#ffffff', 'stroke-width': c.id === lit ? 3 : 2 });
+      }
+      // Brush band, under the blocks; the range and its claim count in one line.
+      if (state.range) {
+        const x0 = toPx(state.range[0]), x1 = toPx(state.range[1] + 1);
+        el('rect', { x: x0, y: 4, width: Math.max(2, x1 - x0), height: base - 4, fill: 'rgba(228,235,248,.08)', stroke: 'rgba(228,235,248,.45)', 'stroke-width': 1 });
+        const n = counted.filter(inRange).length;
+        el('text', { x: 12, y: 18, 'font-size': 12, fill: '#a7b0c0', stroke: '#0a0f19', 'stroke-width': 3, 'paint-order': 'stroke' }).textContent = `${yearText(state.range[0])} – ${yearText(state.range[1])}: ${n} of ${counted.length} claims`;
+      } else {
+        el('text', { x: 12, y: 18, 'font-size': 12, fill: '#5d6b84' }).textContent = 'drag a year range';
+      }
+      const step = binStep(), bins = new Map();
+      for (const c of counted) {
+        const b = Math.floor(c.transfer_year / step) * step;
+        if (!bins.has(b)) bins.set(b, []);
+        bins.get(b).push(c);
+      }
+      const tallest = Math.max(1, ...[...bins.values()].map(l => l.length));
+      const BLOCK = Math.min(11, (base - 8) / tallest - GAP);
+      const order = Object.keys(MODE);
+      for (const [b, list] of bins) {
+        const x0 = toPx(b), x1 = toPx(b + step);
+        if (x1 < 0 || x0 > W) continue;
+        const thin = x1 - x0 - 1 < 3, w = thin ? 3 : x1 - x0 - 1, x = thin ? (x0 + x1) / 2 - 1.5 : x0 + 0.5;
+        list.sort((p, q) => order.indexOf(p.transfer_mode) - order.indexOf(q.transfer_mode) || p.transfer_year - q.transfer_year || p.id.localeCompare(q.id));
+        list.forEach((c, i) => {
+          const dim = state.range && !inRange(c), pick = c.id === lit;
+          el('rect', { x, y: base - (i + 1) * (BLOCK + GAP), width: w, height: BLOCK, rx: 1.5, fill: MODE[c.transfer_mode] || '#fff', opacity: dim ? 0.2 : 1, stroke: pick ? '#ffffff' : 'none', 'stroke-width': 1.5, 'data-claim': c.id });
+        });
+      }
+    }
+
+    function setRange(r) {
+      state.range = r ? [Math.min(r[0], r[1]), Math.max(r[0], r[1])] : null;
+      relight();
+      renderer.refresh();
+    }
+    /** A block under the pointer shows its claim's card in the panel, as a claim arrow does. */
+    function hoverBlock(id) {
+      if (state.hoverClaim === id) return;
+      state.hoverClaim = id;
+      renderCard(id ? claimsById.get(id) : null);
+      renderer.refresh();
+    }
+    const xOf = e => e.clientX - svg.getBoundingClientRect().left;
+    svg.addEventListener('pointerdown', e => {
+      svg.setPointerCapture(e.pointerId);
+      state.drag = { x0: xOf(e), y0: toYear(xOf(e)), moved: false };
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!state.drag) { hoverBlock(e.target.getAttribute?.('data-claim') || null); return; }
+      if (!state.drag.moved && Math.abs(xOf(e) - state.drag.x0) < 4) return;
+      state.drag.moved = true;
+      setRange([state.drag.y0, toYear(xOf(e))]);
+    });
+    svg.addEventListener('pointerup', () => { if (state.drag && !state.drag.moved) setRange(null); state.drag = null; });
+    svg.addEventListener('pointercancel', () => { state.drag = null; });
+    svg.addEventListener('pointerleave', () => { if (!state.drag) hoverBlock(null); });
+    // Registered before keyboard(): Escape closes an open panel first, and clears the range only when none is open.
+    addEventListener('keydown', e => { if (e.key === 'Escape' && panel.hidden && state.range) setRange(null); });
+    renderer.on('afterRender', draw);
+    window.addEventListener('resize', draw);
     requestAnimationFrame(draw);
   }
 
@@ -746,6 +879,7 @@
 
     build();
     stage();
+    histogram();
     keyboard();
     const shown = chosenId ? polityPanel(chosenId) : null;
     await refreshEvidence();

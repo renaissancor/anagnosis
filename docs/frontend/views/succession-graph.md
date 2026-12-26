@@ -25,18 +25,23 @@ Run `npm start`, open the URL at 1440 and 390 wide, take before and after screen
 
 | Measure | Value (command) |
 |---|---|
-| Lines | `graph.js` 778, `graph.html` 52, `graph-view.css` 94 (`wc -l`) |
+| Lines | `graph.js` 912, `graph.html` 53, `graph-view.css` 99 (`wc -l`) |
 | Pairs with more than one decided claim | 0 of 14 claims (`/api/claim`), so no arc shows today |
-| sigma stage height against `#graph` | 750 vs 749.9 at 1440; 554 vs 553.7 at 390 (canvas CSS height, set from sigma's dimensions; was 583 at 390 before #140) |
+| sigma stage height against `#graph` | 658 vs 657.9 at 1440 (DPR 1); 470 vs 469.7 at 390 (DPR 2) (canvas CSS height, set from sigma's dimensions; 750 and 554 before the #114 strip took 92 and 84 pixels; 583 at 390 before #140) |
 | sigma instances | 1 (`grep -c "new Sigma" public/graph.js`) |
 
 ## Queued
 
-TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, #55. Done 2026-12-26 on this view: #115, #116, #117 (view part), #119, #121 (view part), #126, #131, #140. The rows themselves live in [`../../TODO.md`](../../TODO.md).
+Kept by this view's `view-builder` since 2026-12-26 (#138). TODO rows: #122, #125 (PROPOSED, stays in the lab); defects #53, #55. Done 2026-12-26 on this view: #114, #115, #116, #117 (view part), #119, #121 (view part), #126, #131, #140. The rows themselves live in [`../../TODO.md`](../../TODO.md).
 
 ## Open questions
 
 - On a phone a tapped star is kept clear of the panel, but its claim partners can sit under it (rule 4); the click only pans the least distance for the star itself. Unchanged by #117.
+
+- The #114 brush range is not in the address: `from`/`to` (the lab's keys) are not in `URL_KEYS`, and `range` is `/strata/`'s with the one value `full`. A key needs `ui-kit` (`site.js`, `model/presentation.md`). Brushing keeps `id` and `evidence` as they are.
+- The PNG holds the chart only, not the #114 strip, so an image taken with a range shows its dimming with no key item for it (a chosen polity's dimming has none either).
+- The #114 brush takes a pointer drag only (mouse or touch; touch not run headless); keyboard readers keep the claim list (`#graph-reading`).
+- The #114 strip takes 84 of the 390 view's height: the stage is 470 pixels tall, and under `?id=ottoman_empire&evidence=chosen` the polity panel covers its lower half.
 
 ## Decision log
 
@@ -53,3 +58,4 @@ TODO rows: #114 (as a lab prototype first), #122, #125 (PROPOSED); defects #53, 
 - 2026-12-26 (#131 re-check, unaudited merge): at 1440 and 390, a pair panel turns into the chosen polity's panel when candidates go off; a claim hover card gives way on leave to the polity panel, or to nothing when none was open; a pair panel with no chosen polity could not be opened to test: candidate lines never take a hover or a click (none found at 1440 under `all`, nor under `chosen` across 64 Ottoman lines), and the reading list gives pairs only for a chosen polity. That branch (`closePanel()`) was read, not run.
 - 2026-12-26 (#140): sigma measured `#graph` once, before the header, legend and zoom group settled, so at 390 its stage stayed 583 pixels tall in a 553.7 pixel container and stars sat about 15 pixels low until the next render (the same cause put them off their names in the PNG). A `ResizeObserver` on `#graph` now calls `renderer.resize()` and `refresh()` on every size change. The six exports at 1440 and 390 put stars beside their names.
 - 2026-12-26 (#121 audit round): the header is not in the PNG, so the legend's ink items, which the image key repeats, now say they are claims: "claim handed over", "claim by force", "claim declared" (view-local words; `MODE_WORD` is unchanged elsewhere). The tooltip reads "stars, claims, names, axis and key; candidates and rings when shown". Noted, not fixed: at 390 on `?id=ottoman_empire&evidence=chosen` the frame moved about 24 pixels with #140, and the Abbasid Caliphate star now sits unnamed at the left edge.
+- 2026-12-26 (#114): the year histogram from `/lab/claim-histogram/` sits under the stage: one block per decided claim in its transfer-year bin, stacked by mode, following the graph camera. A drag sets a year range; a click without a drag, or Escape with no panel open, clears it. The range only restyles (no star moves, the camera holds still, #116): claims outside it dim as a chosen polity's do; stars neither joined by a claim in it nor alive in it dim; a claim polity alive in it but in no claim in it is drawn lit, not as ink; a candidate line stays only if both ends are alive in it. With a polity chosen, both dimmings apply. Transfer-year ticks show only for lit claims: under a range, the axis keeps ticks (and a dashed line up the chart) for the claims in it, and the strip ticks them under its baseline; with no range the axis is as before. Range years are kept between 3000 BCE and the present. The strip's one line gives the range and its claim count. Hovering a block shows the claim's card in the panel. The PNG call and its key are unchanged; ten exports were taken at 1440 (DPR 1) and 390 (DPR 2), with and without a range; the three looked at (1440 bare with a range, 390 Ottoman with a range, 390 bare) put stars beside their names, and every key matched its legend.
