@@ -18,7 +18,7 @@ The step 9 pilot writes decided inheritance claims, one at a time.
   - Ottoman chain and Turkey, re-checked 2026-12-12
   - The Russian Federation from the Soviet Union, 1991
   - Evidence is in `docs/brainstorm/succession/*-pilot-*.md`.
-- **In progress, resume here:** the Russian chain. The owner's decisions 5–7 of 2026-12-12 are logged in `inheritance.md` (2026-12-26); decision 7 is applied (`roc_from_qing` is `fission`), the validator step is done, and the polity merge (step 3, `curator`) and `russia_from_byzantine` still wait. Steps are under "To apply" in the [card](brainstorm/succession/2026-12-12-pilot-russian-chain.md). After them come two new rows and three claims for 1917–1922.
+- **In progress, resume here:** the Russian chain. Steps 1–4 applied 2026-12-26: decisions 5–7 logged, `roc_from_qing` is `fission`, start_inversions compares tenures, the Moscow line is merged into `russian_empire` (1283–1917) and `russia_from_byzantine` names it. Waiting on the owner: claims A–C (1917 March, 1917 October, 1922; drafted in the card), the 1497 vs 1547 transfer year, and the merged row's ethnicity (#149).
 - **Open in the pilots:** C3 (Wang Jingwei) is not written (`2026-12-06-pilot-roc-prc.md`). Approvals are recorded in the `inheritance.md` decision log; a pilot file's own "PROPOSED" banner may predate them.
 - **Next pilot:** the remaining cases in [`inheritance.md` migration step 9](model/inheritance.md) (Mexico, Gran Colombia, Carthage, three caliphs, Han revival). The owner picks which.
 - **Rules:** [`model/inheritance.md`](model/inheritance.md) is the contract. The design history is indexed in [`brainstorm/succession/README.md`](brainstorm/succession/README.md).
