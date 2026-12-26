@@ -542,8 +542,7 @@
           "stack": [
             {
               "label": "Middle Kingdom of Italy (Carolingian split)",
-              "note": "843–888",
-              "polity": "kingdom_of_italy"
+              "note": "843–888"
             },
             {
               "polity": "holy_roman_empire",
@@ -874,8 +873,7 @@
             },
             {
               "label": "Kingdom of Italy (Napoleon)",
-              "note": "1805–1814",
-              "polity": "kingdom_of_italy"
+              "note": "1805–1814"
             },
             {
               "label": "Austrian Empire — Lombardy-Venetia",

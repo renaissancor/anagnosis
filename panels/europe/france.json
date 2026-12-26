@@ -621,7 +621,6 @@
         {
           "stack": [
             {
-              "polity": "kingdom_of_france",
               "label": "Restoration — Bourbon dynasty",
               "note": "1814–1830"
             },
@@ -631,7 +630,6 @@
               "polity": "hundred_days"
             },
             {
-              "polity": "kingdom_of_france",
               "label": "July Monarchy — Bourbon-Orléans",
               "note": "1830–1848"
             }
