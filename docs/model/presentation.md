@@ -58,6 +58,7 @@ See `api.md` section 6.
 
 ## Decision log
 
+- 2026-12-26: the PNG key has no item cap (it was 6), following the legend rule in `../frontend/views/README.md`; it wraps to as many rows as it needs and the image grows to fit (`api.md` section 2.11). A key of 6 or fewer items gives the same image as before.
 - 2026-12-26: `public/shared/row-order.js` (`RowOrder.layout`, `RowOrder.crossings`) orders rows with fewer crossings while x stays the year, by running the vendored dagre with `ranker: 'none'` (TODO #122, shared part; `api.md` section 2.12). No page loads it yet; `/graph.html` adopts it in its own commit.
 - 2026-12-26: `api.md` section 2.11 lists each view's PNG call as the code on main makes it, and says the image matches the screen only while the camera is still and that the tree glow matches `i.glow` only at the caller's alpha .45 (TODO #139, docs only; the camera race stays open).
 - 2026-12-26: with layers, the PNG export lets sigma resize its stage and the page redraw its overlays before copying, so names no longer sit under their stars on `/graph.html` at 390 wide (`api.md` section 2.11). The no-option call is unchanged.
