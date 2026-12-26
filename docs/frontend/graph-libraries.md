@@ -69,11 +69,27 @@ For a view-builder. Checked headless on 2026-12-26 at 1440 and 390 wide: 56 `/ap
 
 Coming from 4.0.6: the constructor takes the same `{ styles, settings }`, and the vendored files need WebGL2, as 4.0.6 does. sigma's changelog says styles changed after construction need `renderer.setStyles(...)` in 4.1; that path was not exercised in the check above.
 
+## Row order with the year fixed
+
+For a view-builder (TODO #122). `RowOrder` (`public/shared/row-order.js`, `../model/api.md` section 2.12) runs dagre 3.1.5 with `ranker: 'none'`: every node keeps the layer its year gives it, and dagre only reorders and places the rows (barycenter sweeps and transposes). No barycenter code of our own is needed.
+
+1. Load, after the page's other vendored files and before the view script:
+
+```html
+<script src="/shared/vendor/dagre.min.js"></script>
+<script src="/shared/row-order.js"></script>
+```
+
+2. Call `RowOrder.layout(nodes, edges)` with `{ id, x }` nodes (x the year the page draws, so the start year on `/graph.html`) and `{ source, target }` edges; set each node's y from the returned Map and keep x as it was. Pass the edges that are drawn: claims alone lay out in milliseconds; all 3839 candidates take 21 s, or about 1 s with `{ bucket: 100 }`.
+3. y is in row units with 0 at the top; scale it to the stage. Rows say nothing about a polity, so no label, legend or panel words them.
+
+What dagre 3.1.5 does with `ranker: 'none'` (read from `dagre.min.js` and run, 2026-12-26): it takes the node attribute `rank` as given, and throws in `translateGraph` on an edge that gets no dummy node, which is an edge within one rank, one pointing to a lower rank, or one spanning a single rank. `RowOrder` therefore turns each edge from the earlier layer to the later, drops edges inside a layer, and gives layer r the rank 2r, as dagre's own rankers do. Check: ten nodes in five years, eleven edges, rows from the list order cross 11 times and `RowOrder`'s cross 0, with every x unchanged (headless Chromium, 2026-12-26).
+
 ## Outside sigma
 
 | Library | Fit | Licence | Note |
 |---|---|---|---|
-| d3-dag, dagre | Row order with fewer crossings for time-axis pages; we set x = year ourselves | MIT | dagre 3.1.5 vendored 2026-12-26 (`vendor/ORIGIN.txt`), unused yet. With `rankdir: 'LR'` and each edge's `minlen` set to the year-bucket gap, a five-node test kept rank order equal to year order; dagre has no fixed rank per node, so slack edges can stretch. d3-dag's rank accessor fits better but bundles more licences |
+| d3-dag, dagre | Row order with fewer crossings for time-axis pages; we set x = year ourselves | MIT | dagre 3.1.5 vendored and wrapped by `public/shared/row-order.js` (below). d3-dag 2.0.0 could also fix the layers (its `sugiyama().layering()` takes any operator that sets each node's `y`), but its IIFE is 143 KB against dagre's 50 KB, merges into the global `d3`, and bundles javascript-lp-solver (Unlicense) and quadprog and stringify-object (BSD-2-Clause) |
 | ELK.js layered | Strong layered layout; the bundled file loads without a build | EPL-2.0 | Licence check needed |
 | Storyline layouts (PNNL Sven, iStoryline.js) | A region's polities as strands that split and merge | Unverified | Large effort |
 | `@cosmograph/cosmos` | Very large graphs | CC BY-NC | Blocked by our licence policy |

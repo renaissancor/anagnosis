@@ -239,6 +239,16 @@ The call each view makes, read from the code on 2026-12-26. The key and the page
 
 Consumers: `public/graph.js`, `public/polity/app.js`, `public/territory/app.js`, `public/shared/tree.js` (for `/religion/`, `/language/`, `/ethnicity/`).
 
+### 2.12 Row order (client, no route)
+
+`public/shared/row-order.js` (global `RowOrder`, load after `/shared/vendor/dagre.min.js`) chooses rows with fewer crossings for a page whose x is the year (TODO #122). It reads no route and adds no data; a row is layout and says nothing about a polity.
+
+- `RowOrder.layout(nodes, edges, { bucket })` → `Map` id → y. `nodes` are `{ id, x }` with x the year the page draws; `edges` are `{ source, target, weight? }`. Each distinct x is one layer, or each `bucket` years from the earliest x. dagre keeps every node in its layer (`ranker: 'none'`) and only orders and places the rows. y is in row units, 0 at the top, nodes in one layer at least 1 apart, and may be fractional. Edge direction does not matter, and an edge inside one layer does not count.
+- `RowOrder.crossings(edges, pos)` → the number of edge pairs whose straight segments cross away from a shared end, `pos` being a `Map` id → `{ x, y }`. It is O(E²), for comparing orders.
+- Measured 2026-12-26 in headless Chromium on the running server, x = `start` from `/api/polity`: the 14 polity-to-polity claims of `/api/claim` (18 polities) go from 10 crossings with rows sorted by start to 0, in 4 ms. All 3839 `/api/succession` candidates (493 polities) go from 530583 to 131918 but take 21 s with a layer per year, 4.3 s with `bucket: 25` (134081) and 1.1 s with `bucket: 100` (161429), so a view lays out the claims and the candidates it draws, not all of them.
+
+Consumers: none yet; `/graph.html` is to adopt it (TODO #122, view-builder).
+
 ## 3. Built files: generator and CSV provenance
 
 All generators are `code/makejson/*.js`, run by `npm run make:all` in the order: taxonomies, territories, polities, `code/generate-successions.js` (writes `derived/`), successions, dynasties, governments. CSV reading goes through `code/lib/csv.js`. Each generator **deletes** its output dir/files first.

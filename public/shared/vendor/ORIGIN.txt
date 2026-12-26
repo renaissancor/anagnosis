@@ -37,7 +37,7 @@ MIT, see LICENSE-dagre.txt. It bundles @dagrejs/graphlib 4.1.0 (exposed as dagre
 which carries the same MIT licence and author. Its last line names dagre.min.js.map, which
 is not vendored; a browser asks for it only with developer tools open. Needs structuredClone
 (every current browser). Layered layout for row order with fewer crossings on time-axis pages
-(TODO #122); no page loads it yet. Chosen over d3-dag 2.0.0, whose IIFE bundles
+(TODO #122); public/shared/row-order.js wraps it with ranker 'none' so x stays the year. No page loads either yet. Chosen over d3-dag 2.0.0, whose IIFE bundles
 javascript-lp-solver (Unlicense), quadprog and stringify-object (BSD-2-Clause) alongside its
 own MIT code and merges into the global `d3`.
 
